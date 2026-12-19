@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
-    "test:db": "node scripts/verify-live-db.mjs"
+    "test:db": "node scripts/verify-live-db.mjs",
+    "test:browser": "node scripts/verify-browser.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "^5.3.2",

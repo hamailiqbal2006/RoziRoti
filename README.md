@@ -39,6 +39,9 @@ npm run lint
 npm run test
 npm run test:db
 npm run build
+# Optional local Chromium smoke test (demo mode only)
+npx playwright install chromium
+npm run test:browser
 ```
 
 ---

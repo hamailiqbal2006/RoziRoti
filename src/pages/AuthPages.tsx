@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, KeyRound, ShieldCheck } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useCallback, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { RoziRotiLogo } from '../components/brand/RoziRotiLogo'
@@ -66,7 +66,7 @@ function AuthShell({
 
 export function SignInPage() {
   const { t, i18n } = useTranslation()
-  const { signIn, isDemoMode, authIntent, consumeAuthIntent } = useApp()
+  const { signIn, isDemoMode, authIntent, consumeAuthIntent, currentUser, currentWorkerProfile, isLoadingAuth } = useApp()
   const navigate = useNavigate()
   const routerLocation = useLocation()
   const stateRedirect = (routerLocation.state as { redirectTo?: string } | null)?.redirectTo
@@ -77,17 +77,24 @@ export function SignInPage() {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const handleRedirectAfterAuth = (role: 'customer' | 'worker' | 'admin') => {
+  const handleRedirectAfterAuth = useCallback((role: 'customer' | 'worker' | 'admin', needsOnboarding = false) => {
     const intent = consumeAuthIntent()
     const target = intent?.redirectTo ?? stateRedirect
-    if (target) {
+    if (target?.startsWith('/') && !target.startsWith('//') && !target.startsWith('/auth/')) {
       navigate(target, { replace: true })
       return
     }
-    if (role === 'worker') navigate('/worker/dashboard', { replace: true })
+    if (role === 'worker') navigate(needsOnboarding ? '/worker/onboarding' : '/worker/dashboard', { replace: true })
     else if (role === 'admin') navigate('/admin', { replace: true })
     else navigate('/dashboard', { replace: true })
-  }
+  }, [consumeAuthIntent, stateRedirect, navigate])
+
+  // An email confirmation link can create a session before credentials are entered.
+  useEffect(() => {
+    if (!isDemoMode && !isLoadingAuth && !submitting && currentUser && !currentUser.suspended) {
+      handleRedirectAfterAuth(currentUser.role, currentUser.role === 'worker' && !currentWorkerProfile)
+    }
+  }, [isDemoMode, isLoadingAuth, submitting, currentUser, currentWorkerProfile, handleRedirectAfterAuth])
 
   const submitCredentials = async (targetEmail: string, targetPassword: string) => {
     setError(null)
@@ -236,6 +243,7 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
   const [cityId, setCityId] = useState(PAKISTAN_CITIES[0].id)
   const [areaId, setAreaId] = useState(getAreasForCity(PAKISTAN_CITIES[0].id)[0].id)
   const [error, setError] = useState<string | null>(null)
+  const [confirmationSent, setConfirmationSent] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
   const cityAreas = getAreasForCity(cityId)
@@ -263,7 +271,7 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
         phone,
       })
       if (result.requiresEmailConfirmation) {
-        setError(isUrdu ? 'اپنے ای میل میں تصدیقی لنک کھولیں، پھر لاگ ان کریں۔' : 'Check your email for the confirmation link, then sign in.');
+        setConfirmationSent(true)
         return
       }
       const intent = consumeAuthIntent()
@@ -279,6 +287,19 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
     } finally {
       setSubmitting(false)
     }
+  }
+
+  if (confirmationSent) {
+    return (
+      <AuthShell title={isUrdu ? 'اپنا ای میل چیک کریں۔' : 'Check your email.'} subtitle={isUrdu ? 'اکاؤنٹ کی تصدیق کریں اور پھر لاگ ان کریں۔' : 'Confirm your new account, then continue to Rozi Roti.'}>
+        <div role="status" className="space-y-5 rounded-3xl border border-[#DCDDD5] bg-white p-6">
+          <ShieldCheck className="h-10 w-10 text-[#3044EE]" aria-hidden="true" />
+          <p className="text-sm leading-relaxed">{isUrdu ? 'تصدیقی لنک کے لیے اپنا ان باکس اور اسپیم فولڈر دیکھیں۔' : 'Look for the confirmation link in your inbox or spam folder.'}</p>
+          <Link to="/auth/sign-in" className="flex min-h-12 items-center justify-center rounded-full bg-[#3044EE] px-5 text-sm font-bold text-white">{t('auth.signInBtn')}</Link>
+          <button type="button" onClick={() => setConfirmationSent(false)} className="min-h-11 text-sm font-semibold text-[#3044EE] underline">{isUrdu ? 'ای میل درست کریں' : 'Change email address'}</button>
+        </div>
+      </AuthShell>
+    )
   }
 
   return (

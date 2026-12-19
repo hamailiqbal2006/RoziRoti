@@ -37,3 +37,9 @@
 - Seven supported cities, approximate GPS matching and manual fallback; whole-control English/Urdu switch.
 - Local checks: TypeScript, ESLint/oxlint, Vitest and production build; dedicated PGlite PostgreSQL permission and workflow tests.
 - **Outstanding:** Provision a dedicated Supabase project, apply all migrations, set browser-safe environment variables and auth redirect configuration, test real email confirmation, multi-device sync, private Storage and Realtime; final opening-animation and visual polish are separate from backend verification. No other application database is used.
+
+## Follow-up browser and authentication verification
+
+- Chromium smoke test passed at 360, 390, 768, 1440 and 1920 pixels: opening retained scroll position zero, simulated GPS matched Rahim Yar Khan, the whole language control switched LTR/RTL, public/registration pages had no horizontal overflow or page errors. Tests used local demo mode, not a hosted database.
+- Added a dedicated email-confirmation status screen and an authenticated-session redirect for live sign-in links, while preserving the guest hire intent within the same browser session. Live email delivery remains pending a dedicated Supabase project.
+- Run the browser test with `npx playwright install chromium` followed by `npm run test:browser`; optionally select an existing compatible Chromium executable via `RR_CHROMIUM_PATH`.
