@@ -2,12 +2,50 @@
 <html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta
       name="description"
-      content="Rozi Roti (روزی روٹی) — Local skills. Honest earnings. A bilingual local-services marketplace."
+      content="rozi roti. — Pakistani location-based service marketplace connecting customers with skilled local professionals."
     />
-    <title>Rozi Roti | روزی روٹی</title>
+    <title>rozi roti. — Good people. Nearby.</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background-color: #000000;
+      }
+      html[data-intro-ready="skip"],
+      html[data-intro-ready="done"] {
+        background-color: #f6f6f1;
+      }
+      html[data-intro-ready="skip"] body,
+      html[data-intro-ready="done"] body {
+        background-color: #f6f6f1;
+      }
+    </style>
+    <script>
+      (function () {
+        var reduced =
+          window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        var isHome = window.location.pathname === '/'
+        var played = false
+        var lang = 'en'
+        try {
+          played = window.sessionStorage.getItem('rr_intro_played') === '1'
+          var savedLang = window.localStorage.getItem('roziroti.language')
+          if (savedLang === 'ur' || savedLang === 'en') lang = savedLang
+        } catch (e) {}
+        document.documentElement.lang = lang
+        document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr'
+        if (reduced || !isHome || played) {
+          document.documentElement.setAttribute('data-intro-ready', 'skip')
+        } else {
+          document.documentElement.setAttribute('data-intro-ready', 'play')
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

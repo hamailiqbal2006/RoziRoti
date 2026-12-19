@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <radialGradient id="rotiGrad" cx="42%" cy="40%" r="58%">
+      <stop offset="0%" stop-color="#F0CA88" />
+      <stop offset="65%" stop-color="#DBA154" />
+      <stop offset="100%" stop-color="#B97B30" />
+    </radialGradient>
+  </defs>
+  <path
+    d="M49.5 6C36 5.8 22.8 11.2 14.5 21.5C6.2 31.8 4.2 46.8 6.8 60.2C9.5 73.9 18.4 85.8 31.5 91.2C44.9 96.7 61.3 95.3 73.4 87.3C84.8 79.8 92.4 67.2 93.8 53.6C94.4 48.2 93.2 43.2 88.2 42.3C84.1 41.6 80.5 39.4 79.5 35.4C78.6 31.7 75.2 29.8 71.2 29.5C66.9 29.1 63.9 26.2 63.5 21.8C63.1 17.5 60.5 14.4 58.6 10.6C56.9 7.2 53.6 6.1 49.5 6Z"
+    fill="url(#rotiGrad)"
+    stroke="#8A541D"
+    stroke-width="2"
+  />
+  <ellipse cx="32" cy="34" rx="5.5" ry="4" transform="rotate(-18 32 34)" fill="#8E541E" opacity="0.48" />
+  <ellipse cx="52" cy="56" rx="7" ry="5" transform="rotate(24 52 56)" fill="#7A4516" opacity="0.42" />
+  <ellipse cx="28" cy="64" rx="4.5" ry="3.2" transform="rotate(12 28 64)" fill="#6D3C12" opacity="0.52" />
+  <circle cx="44" cy="24" r="3" fill="#8E541E" opacity="0.38" />
+  <circle cx="71" cy="68" r="4.2" fill="#7A4516" opacity="0.44" />
+  <circle cx="43" cy="76" r="2.6" fill="#6D3C12" opacity="0.42" />
+  <circle cx="62" cy="43" r="2.4" fill="#8E541E" opacity="0.35" />
+</svg>

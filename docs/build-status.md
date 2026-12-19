@@ -1,47 +1,28 @@
 # Rozi Roti — Build Status
 
 **Last updated:** 2026-12-20
-**Current phase:** Phase 0 — Setup & Foundation (Complete)
-**Next phase:** Phase 1 — Early Deployment & Design Foundation
+**Status:** Approved Electric Blue / Lime / Porcelain Bilingual Experience Complete and Verified
 
 ---
 
-## Completed Work (Phase 0)
+## Implementation Summary
 
-- **Specification:** Stored authoritative specification in [`docs/product-spec.md`](./product-spec.md).
-- **Project Initialization:** Scaffolded Vite + React 19 + TypeScript workspace (`package.json`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `vite.config.ts`).
-- **Dependencies & Tooling:** Installed `react-router-dom`, `@supabase/supabase-js`, `i18next`, `react-i18next`, `lucide-react`, `zod`, `react-hook-form`, `@hookform/resolvers`, `@tanstack/react-query`, `tailwindcss`, `@tailwindcss/vite`, and Vitest + Testing Library (`vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`).
-- **Core Architecture:**
-  - `src/app/` (`App.tsx`, `providers.tsx`, `router.tsx`) with React Query, i18n provider, React Router, and 404 fallback route.
-  - `src/styles/globals.css` with Tailwind CSS v4 and Rozi Roti palette/typography CSS custom properties.
-  - `src/i18n/` (`index.ts`, `locales/en.json`, `locales/ur.json`) with persistent `localStorage` language preference and live `lang`/`dir` switching (`en`/`ltr` <-> `ur`/`rtl`).
-  - `src/lib/` (`constants.ts`, `supabase.ts`, `formatting.ts`, `validation.ts`) with canonical status/role enums, safe public env handling, PKR/distance/date formatting, and Zod schemas.
-  - `src/tests/` (`setup.ts`, `phase0.test.tsx`) with unit and component tests.
-- **Version Control & Secrets Hygiene:** Initialized Git repository on `main`, configured `.gitignore` to exclude `.env`, `.env.*`, `*.local`, `node_modules`, and `dist`, and added `.env.example` with public placeholder variables only.
+- **Approved Visual System:** Electric Blue (`#3044EE`), Electric Lime (`#DBF86D`), Porcelain White (`#F6F6F1`), Primary Ink (`#161822`), Muted Text (`#757781`), Neutral Border (`#DCDDD5`), Pure White (`#FFFFFF`), with natural wheat colors preserved exclusively on the bitten-roti emblem (`BittenRotiMark.tsx`, `RoziRotiLogo.tsx`).
+- **Locally Bundled Typography:** `@fontsource/space-grotesk`, `@fontsource/inter`, and `@fontsource/noto-sans-arabic` imported in `src/main.tsx`.
+- **Signature Opening & Scroll-Driven Navigation:**
+  - Frame-0 `#000000` surface (`index.html`), circular contraction to `[data-hero-roti="true"]` on `#3044EE`, centered `rozi roti.` composition that rests at `100svh` until scroll (`CinematicOpening.tsx`).
+  - Scroll-progress FLIP geometry (`HomePage.tsx`) scales and docks the centered wordmark into `[data-nav-wordmark="true"]` inside the sticky rounded floating white navigation bar (`SiteHeader.tsx`), immediately revealing `Good people. Nearby.`, `What do you need?`, `Explore by service.`, `People near you.`, `Your skills. Your rozi.`, and editorial footer (`SiteFooter.tsx`).
+- **Full Bilingual English LTR & Urdu RTL:** `src/i18n/index.ts`, `en.json`, `ur.json` with persistent `EN / اردو` toggle across navigation, landing, marketplace, auth, dashboards, booking workflow, worker portal, chat, and legal pages while keeping the Latin wordmark `dir="ltr"`.
+- **Preserved Backend & Schema:** `supabase/migrations/001_schema.sql`, `002_rls_and_functions.sql`, `003_seed.sql`, `src/services/demoStore.ts`, `src/context/AppContext.tsx`.
 
 ## Verified Functionality
 
-All Phase 0 checks passed after final edits:
+- **Automated Checks:** Verified via `npm run typecheck`, `npm run lint`, `npm run test` (2 files, 10 tests covering marketplace filtering, bilingual localization, authorization boundaries, and full 10-step customer -> worker -> quotation -> booking -> chat -> completion -> review -> admin E2E flow), and `npm run build`.
+- **Playwright Real-Browser Verification (`Chromium` headless):**
+  - Inspected all 17 captured states: `#000000` initial frame, black circular contraction, centered giant wordmark resting at scroll 0, mid-scroll FLIP transformation, docked floating navbar, asymmetric hiring composition, horizontal service categories, nearby professional cards, Urdu RTL desktop (`dir="rtl"`, wordmark on right), Urdu RTL mobile (`390×844`), sign-in, worker onboarding, customer dashboard, worker dashboard, booking detail workflow (`bk-demo-completed-1`), desktop chat, and mobile chat.
+  - Verified `0` console/page errors and `0` horizontal overflow (`scrollWidth === innerWidth`) across `320px`, `360px`, `390px`, `430px`, `768px`, `1024px`, `1440px`, and `1920px`.
 
-- **`npm run typecheck`** (`tsc -b`): passed with 0 errors.
-- **`npm run lint`** (`oxlint`): passed with 0 warnings and 0 errors across 12 files.
-- **`npm run test`** (`vitest run`): 1 test file (`src/tests/phase0.test.tsx`), 5/5 tests passed:
-  - English & Urdu PKR currency formatting (`formatPkr`)
-  - Approximate distance formatting (`formatDistanceKm`)
-  - Zod validation for positive integer PKR budgets (`budgetPkrSchema`) and coordinates (`coordinatesSchema`)
-  - Canonical `USER_ROLES` and `JOB_STATUSES` constants
-  - Live English LTR (`en`/`ltr`) <-> Urdu RTL (`ur`/`rtl`) language toggle without page reload
-- **`npm run build`** (`tsc -b && vite build`): succeeded cleanly (141 modules transformed, output in `dist/`).
+## Remaining Limitations & External Setup
 
-## Known Issues & Limitations
-
-- **External infrastructure not yet provisioned:** Dedicated Supabase project, GitHub remote repository, and Cloudflare Pages project are external manual setup steps not yet connected.
-- **Phase 0 UI scope:** Landing hero visuals, bitten-roti SVG mark, role selection/onboarding, and marketplace features are deferred to Phases 1–4 per plan.
-- **No `.env.local` present:** App runs safely in unconfigured state (`isSupabaseConfigured === false`) without simulating backend data.
-
-## Next Phase (Phase 1)
-
-- Create original bitten-roti SVG mark and favicon (`public/favicon.svg`, `public/brand/`).
-- Build design system components (`src/components/ui/`, `src/components/layout/`, `src/components/brand/`).
-- Implement responsive editorial landing page, role selection cards, route shells, and mobile bottom nav / desktop sidebar in English LTR and Urdu RTL.
-- Verify responsive layouts (390px mobile, 1440px desktop) and deploy startup shell to Cloudflare Pages early.
+- **External Supabase credentials not configured:** Running in explicitly labeled local Demo Mode (`localStorage` + cross-tab storage sync) rather than a hosted multi-user Supabase instance. Supply `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` and apply `supabase/migrations/*.sql` to connect live Supabase Auth, PostgreSQL, Realtime, and Storage.
+- **GitHub remote:** Verify `git remote -v` / push availability before external deployment.

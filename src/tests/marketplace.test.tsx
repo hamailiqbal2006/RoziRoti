@@ -1,0 +1,135 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import App from '../app/App'
+import { RoziRotiLogo } from '../components/brand/RoziRotiLogo'
+import { findNearestArea } from '../data/catalog'
+import { setAppLanguage } from '../i18n'
+import { formatPkr } from '../lib/formatting'
+import {
+  ALLOWED_BOOKING_TRANSITIONS,
+  createInitialDemoState,
+  DEMO_CREDENTIALS,
+  resetDemoState,
+} from '../services/demoStore'
+
+beforeEach(async () => {
+  window.localStorage.clear()
+  window.sessionStorage.clear()
+  window.sessionStorage.setItem('rr_intro_played', '1')
+  resetDemoState()
+  await setAppLanguage('en')
+})
+
+afterEach(() => {
+  cleanup()
+})
+
+describe('Rozi Roti Brand, i18n & Location Catalog', () => {
+  it('renders custom bitten-roti wordmark always in LTR', () => {
+    render(<RoziRotiLogo markHeroRoti />)
+    const logo = screen.getByLabelText('rozi roti.')
+    expect(logo).toBeInTheDocument()
+    expect(logo).toHaveAttribute('dir', 'ltr')
+  })
+
+  it('switches cleanly between English LTR and Urdu RTL', async () => {
+    window.history.pushState({}, '', '/')
+    render(<App />)
+
+    expect(document.documentElement.lang).toBe('en')
+    expect(document.documentElement.dir).toBe('ltr')
+    expect(await screen.findByText('Good people.')).toBeInTheDocument()
+    expect(screen.getByText('Nearby.')).toBeInTheDocument()
+    expect(screen.getByText('What do you need?')).toBeInTheDocument()
+
+    const urduBtns = screen.getAllByRole('button', { name: 'اردو' })
+    fireEvent.click(urduBtns[0])
+
+    expect(await screen.findByText('بہترین لوگ۔')).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('ur')
+    expect(document.documentElement.dir).toBe('rtl')
+    expect(screen.getByText('آپ کے قریب۔')).toBeInTheDocument()
+  })
+
+  it('matches Pakistani coordinates to nearest neighborhood', () => {
+    const khi = findNearestArea(24.8054, 67.0321)
+    expect(khi.city.slug).toBe('karachi')
+    expect(khi.area.name).toContain('DHA')
+
+    const lhr = findNearestArea(31.5117, 74.3497)
+    expect(lhr.city.slug).toBe('lahore')
+  })
+
+  it('formats PKR currency cleanly', () => {
+    expect(formatPkr(1600)).toBe('PKR 1,600')
+  })
+})
+
+describe('Booking Lifecycle & Demo Data Integrity', () => {
+  it('enforces strict booking lifecycle transitions', () => {
+    expect(ALLOWED_BOOKING_TRANSITIONS.Requested).toEqual(['Quoted', 'Cancelled'])
+    expect(ALLOWED_BOOKING_TRANSITIONS.Quoted).toEqual(['Confirmed', 'Cancelled'])
+    expect(ALLOWED_BOOKING_TRANSITIONS.Confirmed).toEqual(['In progress', 'Cancelled'])
+    expect(ALLOWED_BOOKING_TRANSITIONS['In progress']).toEqual(['Completed', 'Cancelled'])
+    expect(ALLOWED_BOOKING_TRANSITIONS.Completed).toEqual([])
+    expect(ALLOWED_BOOKING_TRANSITIONS.Cancelled).toEqual([])
+  })
+
+  it('labels seeded worker profiles explicitly as demo profiles', () => {
+    const state = createInitialDemoState()
+    expect(state.workerProfiles.length).toBeGreaterThanOrEqual(6)
+    expect(state.workerProfiles.every((w) => w.isDemo)).toBe(true)
+  })
+})
+
+describe('Marketplace, Auth Intent & Authorization Boundaries', () => {
+  it('allows guest browsing and signs in to customer dashboard', async () => {
+    window.history.pushState({}, '', '/marketplace')
+    render(<App />)
+
+    expect(await screen.findByText(/Professionals in Karachi\./i)).toBeInTheDocument()
+    expect(screen.getByText('Tariq Mahmood')).toBeInTheDocument()
+
+    fireEvent.click(screen.getAllByRole('link', { name: /Sign in/i })[0])
+    expect(await screen.findByText(/Welcome back\./i)).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: DEMO_CREDENTIALS.customer.email },
+    })
+    fireEvent.change(screen.getByLabelText(/Password/i), {
+      target: { value: DEMO_CREDENTIALS.customer.password },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }))
+
+    expect(await screen.findByText(/Customer Account/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Ayesha Khan' })).toBeInTheDocument()
+  })
+
+  it('preserves intended hire action across guest authentication', async () => {
+    window.history.pushState({}, '', '/pros/usr-wrk-tariq')
+    render(<App />)
+
+    const requestBtn = await screen.findByRole('button', { name: /Request service/i })
+    fireEvent.click(requestBtn)
+
+    expect(await screen.findByText(/Welcome back\./i)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: DEMO_CREDENTIALS.customer.email },
+    })
+    fireEvent.change(screen.getByLabelText(/Password/i), {
+      target: { value: DEMO_CREDENTIALS.customer.password },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }))
+
+    expect(await screen.findByRole('heading', { name: /Describe your job\./i })).toBeInTheDocument()
+  })
+
+  it('blocks unauthorized customer access to /admin route', async () => {
+    window.localStorage.setItem('roziroti.session.userId', 'usr-cust-ayesha')
+    window.history.pushState({}, '', '/admin')
+    render(<App />)
+
+    expect(await screen.findByText(/Customer Account/i)).toBeInTheDocument()
+    expect(screen.queryByText(/Platform Moderation/i)).not.toBeInTheDocument()
+  })
+})

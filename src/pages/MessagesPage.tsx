@@ -1,0 +1,396 @@
+import { ArrowLeft, Ban, Flag, ImagePlus, Send } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { SiteHeader } from '../components/layout/SiteHeader'
+import { useApp } from '../context/useApp'
+import { formatDateTime } from '../lib/formatting'
+
+export function MessagesPage() {
+  const { t, i18n } = useTranslation()
+  const { conversationId } = useParams<{ conversationId?: string }>()
+  const navigate = useNavigate()
+  const {
+    currentUser,
+    conversations,
+    messages,
+    bookings,
+    sendMessage,
+    markConversationRead,
+    toggleBlockConversation,
+    submitReport,
+  } = useApp()
+
+  const isUrdu = i18n.language === 'ur'
+
+  const myConversations = useMemo(
+    () =>
+      conversations
+        .filter((c) => (currentUser ? c.participantIds.includes(currentUser.id) : false))
+        .sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt)),
+    [conversations, currentUser],
+  )
+
+  const activeConversation = useMemo(() => {
+    if (conversationId) {
+      return myConversations.find((c) => c.id === conversationId) ?? null
+    }
+    return myConversations[0] ?? null
+  }, [conversationId, myConversations])
+
+  const threadMessages = useMemo(
+    () =>
+      activeConversation
+        ? messages.filter((m) => m.conversationId === activeConversation.id)
+        : [],
+    [activeConversation, messages],
+  )
+
+  const linkedBooking = activeConversation?.bookingId
+    ? bookings.find((b) => b.id === activeConversation.bookingId)
+    : undefined
+
+  const [draft, setDraft] = useState('')
+  const [attachment, setAttachment] = useState<string | undefined>(undefined)
+  const [error, setError] = useState<string | null>(null)
+  const [reportOpen, setReportOpen] = useState(false)
+  const [reportReason, setReportReason] = useState('Harassment or abusive language')
+  const [reportDetails, setReportDetails] = useState('')
+  const [reportSuccess, setReportSuccess] = useState(false)
+  const endRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (activeConversation) {
+      markConversationRead(activeConversation.id)
+    }
+  }, [activeConversation, threadMessages.length, markConversationRead])
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [threadMessages.length])
+
+  const handleAttach = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Only JPG, PNG, or WebP images can be sent.')
+      return
+    }
+    if (file.size > 1_500_000) {
+      setError('Image attachment must be under 1.5 MB.')
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setAttachment(reader.result)
+      }
+    }
+    reader.readAsDataURL(file)
+  }
+
+  const handleSend = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!activeConversation) return
+    setError(null)
+    try {
+      await sendMessage(activeConversation.id, draft, attachment)
+      setDraft('')
+      setAttachment(undefined)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to send message.')
+    }
+  }
+
+  const handleReportSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!activeConversation || !currentUser) return
+    const otherId = activeConversation.participantIds.find((id) => id !== currentUser.id)
+    if (!otherId) return
+    await submitReport(otherId, reportReason, reportDetails, activeConversation.id)
+    setReportSuccess(true)
+    setReportDetails('')
+    setTimeout(() => {
+      setReportOpen(false)
+      setReportSuccess(false)
+    }, 1200)
+  }
+
+  const otherParticipantId =
+    activeConversation && currentUser
+      ? activeConversation.participantIds.find((id) => id !== currentUser.id) ?? ''
+      : ''
+  const otherParticipantName =
+    activeConversation?.participantNames[otherParticipantId] ?? 'Participant'
+
+  const isBlocked = Boolean(activeConversation && activeConversation.blockedBy.length > 0)
+  const showThreadOnMobile = Boolean(conversationId && activeConversation)
+
+  return (
+    <div className="flex h-dvh flex-col bg-[#F6F6F1] text-[#161822]">
+      <SiteHeader />
+
+      <main className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 px-[4%] pt-22 pb-4 sm:pt-24 lg:grid-cols-12">
+        {/* Conversation List */}
+        <aside
+          className={`rr-card self-start overflow-hidden lg:col-span-4 lg:self-stretch ${
+            showThreadOnMobile ? 'hidden lg:block' : 'block'
+          }`}
+        >
+          <div className="border-b border-[#DCDDD5] p-5">
+            <h1 className="font-display text-2xl font-bold">{t('chat.title')}</h1>
+            <p className="mt-1 text-xs text-[#757781]">{t('chat.subtitle')}</p>
+          </div>
+
+          {myConversations.length === 0 ? (
+            <div className="p-6 text-sm text-[#757781]">{t('chat.emptyList')}</div>
+          ) : (
+            <div className="divide-y divide-[#DCDDD5]">
+              {myConversations.map((conv) => {
+                const otherId =
+                  conv.participantIds.find((id) => id !== currentUser?.id) ?? ''
+                const unread = messages.filter(
+                  (m) =>
+                    m.conversationId === conv.id &&
+                    currentUser &&
+                    !m.readBy.includes(currentUser.id),
+                ).length
+                const selected = activeConversation?.id === conv.id
+                return (
+                  <button
+                    key={conv.id}
+                    type="button"
+                    onClick={() => navigate(`/messages/${conv.id}`)}
+                    className={`flex w-full items-start justify-between gap-3 p-4 text-start transition-colors ${
+                      selected ? 'bg-[#3044EE] text-[#FFFFFF]' : 'hover:bg-[#F6F6F1]'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-base font-bold">
+                        {conv.participantNames[otherId] ?? 'Participant'}
+                      </p>
+                      <p
+                        className={`mt-1 truncate text-xs ${
+                          selected ? 'text-[#FFFFFF]/80' : 'text-[#757781]'
+                        }`}
+                      >
+                        {conv.lastMessagePreview}
+                      </p>
+                    </div>
+                    {unread > 0 && (
+                      <span className="shrink-0 rounded-full bg-[#DBF86D] px-2.5 py-0.5 text-[10px] font-bold text-[#161822]">
+                        {unread}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </aside>
+
+        {/* Active Thread */}
+        <section
+          className={`rr-card flex min-h-0 flex-col overflow-hidden lg:col-span-8 ${
+            !showThreadOnMobile && myConversations.length > 0 ? 'hidden lg:flex' : 'flex'
+          }`}
+        >
+          {!activeConversation ? (
+            <div className="flex flex-1 items-center justify-center p-8 text-center">
+              <div>
+                <p className="font-display text-xl font-bold">{t('chat.selectPrompt')}</p>
+                <p className="mt-1 text-sm text-[#757781]">{t('chat.selectSubtitle')}</p>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#DCDDD5] bg-[#FFFFFF] px-4 py-3.5 sm:px-6">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/messages')}
+                    aria-label="Back to conversations"
+                    className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border border-[#DCDDD5] lg:hidden"
+                  >
+                    <ArrowLeft className={`h-4 w-4 ${isUrdu ? 'rotate-180' : ''}`} />
+                  </button>
+                  <div>
+                    <h2 className="font-display text-lg font-bold">{otherParticipantName}</h2>
+                    {linkedBooking && (
+                      <Link
+                        to={`/bookings/${linkedBooking.id}`}
+                        className="text-xs font-bold text-[#3044EE] underline underline-offset-4"
+                      >
+                        {linkedBooking.title} (
+                        {t(`booking.statuses.${linkedBooking.status}`, {
+                          defaultValue: linkedBooking.status,
+                        })}
+                        )
+                      </Link>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleBlockConversation(activeConversation.id)}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#DCDDD5] px-3.5 text-xs font-bold hover:border-[#3044EE]"
+                  >
+                    <Ban className="h-3.5 w-3.5" />
+                    <span>{isBlocked ? t('chat.unblock') : t('chat.block')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReportOpen((prev) => !prev)}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#DCDDD5] px-3.5 text-xs font-bold hover:border-[#3044EE]"
+                  >
+                    <Flag className="h-3.5 w-3.5" />
+                    <span>{t('chat.report')}</span>
+                  </button>
+                </div>
+              </div>
+
+              {reportOpen && (
+                <form
+                  onSubmit={(e) => void handleReportSubmit(e)}
+                  className="shrink-0 border-b border-[#DCDDD5] bg-[#F6F6F1] p-4 sm:px-6"
+                >
+                  <p className="text-xs font-bold uppercase text-[#161822]">
+                    {t('chat.reportHeading')}
+                  </p>
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <select
+                      value={reportReason}
+                      onChange={(e) => setReportReason(e.target.value)}
+                      className="min-h-10 rounded-2xl border border-[#DCDDD5] bg-[#FFFFFF] px-3 text-xs"
+                    >
+                      <option>Harassment or abusive language</option>
+                      <option>Misleading pricing or scam attempt</option>
+                      <option>Safety concern</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={reportDetails}
+                      onChange={(e) => setReportDetails(e.target.value)}
+                      placeholder="Details"
+                      className="min-h-10 rounded-2xl border border-[#DCDDD5] bg-[#FFFFFF] px-3 text-xs"
+                    />
+                  </div>
+                  <div className="mt-2 flex items-center gap-3">
+                    <button
+                      type="submit"
+                      className="min-h-9 rounded-full bg-[#3044EE] px-4 text-xs font-bold text-[#FFFFFF]"
+                    >
+                      {t('chat.reportSubmit')}
+                    </button>
+                    {reportSuccess && (
+                      <span className="text-xs font-bold text-[#3044EE]">
+                        {t('chat.reportSent')}
+                      </span>
+                    )}
+                  </div>
+                </form>
+              )}
+
+              {/* Scrollable Messages */}
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#F6F6F1] p-4 sm:p-6">
+                {threadMessages.length === 0 ? (
+                  <p className="text-sm text-[#757781]">{t('chat.selectSubtitle')}</p>
+                ) : (
+                  threadMessages.map((msg) => {
+                    const isMine = msg.senderId === currentUser?.id
+                    return (
+                      <div
+                        key={msg.id}
+                        className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
+                      >
+                        <div
+                          className={`max-w-[85%] rounded-3xl p-4 sm:max-w-[70%] ${
+                            isMine
+                              ? 'bg-[#3044EE] text-[#FFFFFF]'
+                              : 'border border-[#DCDDD5] bg-[#FFFFFF] text-[#161822]'
+                          }`}
+                        >
+                          <p className="text-sm leading-relaxed">{msg.body}</p>
+                          {msg.attachmentUrl && (
+                            <img
+                              src={msg.attachmentUrl}
+                              alt="Shared attachment"
+                              className="mt-2 max-h-56 w-auto rounded-2xl object-cover"
+                            />
+                          )}
+                        </div>
+                        <span className="mt-1 text-[10px] text-[#757781]">
+                          {msg.senderName} · {formatDateTime(msg.createdAt)}
+                        </span>
+                      </div>
+                    )
+                  })
+                )}
+                <div ref={endRef} />
+              </div>
+
+              {/* Sticky Virtual-Keyboard-Safe Composer */}
+              <form
+                onSubmit={(e) => void handleSend(e)}
+                className="shrink-0 border-t border-[#DCDDD5] bg-[#FFFFFF] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6"
+              >
+                {error && <p className="mb-2 text-xs font-semibold text-[#C83232]">{error}</p>}
+                {attachment && (
+                  <div className="mb-2 flex items-center gap-3">
+                    <img src={attachment} alt="Preview" className="h-14 w-14 rounded-2xl object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setAttachment(undefined)}
+                      className="text-xs font-bold text-[#C83232]"
+                    >
+                      Remove image
+                    </button>
+                  </div>
+                )}
+                {isBlocked ? (
+                  <p className="text-xs font-semibold text-[#757781]">{t('chat.blockedNotice')}</p>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <label
+                      aria-label="Attach image"
+                      className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-[#DCDDD5] hover:border-[#3044EE]"
+                    >
+                      <ImagePlus className="h-4 w-4 text-[#3044EE]" />
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleAttach}
+                        className="sr-only"
+                      />
+                    </label>
+                    <label htmlFor="chat-input" className="sr-only">
+                      {t('chat.placeholder')}
+                    </label>
+                    <input
+                      id="chat-input"
+                      type="text"
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      placeholder={t('chat.placeholder')}
+                      className="min-h-11 flex-1 rounded-full border border-[#DCDDD5] bg-[#F6F6F1] px-4 text-sm"
+                    />
+                    <button
+                      type="submit"
+                      aria-label={t('chat.send')}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#3044EE] px-5 text-xs font-bold text-[#FFFFFF] hover:bg-[#161822]"
+                    >
+                      <Send className="h-4 w-4" />
+                      <span className="hidden sm:inline">{t('chat.send')}</span>
+                    </button>
+                  </div>
+                )}
+              </form>
+            </>
+          )}
+        </section>
+      </main>
+    </div>
+  )
+}

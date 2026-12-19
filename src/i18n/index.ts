@@ -18,15 +18,13 @@ export function getInitialLanguage(): SupportedLanguage {
       return saved
     }
   } catch {
-    // Ignore storage access errors in restricted environments
+    // ignore storage access issues
   }
   return 'en'
 }
 
 export function applyDocumentDirection(language: SupportedLanguage): void {
-  if (typeof document === 'undefined') {
-    return
-  }
+  if (typeof document === 'undefined') return
   document.documentElement.lang = language
   document.documentElement.dir = language === 'ur' ? 'rtl' : 'ltr'
 }
@@ -35,7 +33,7 @@ export function setAppLanguage(language: SupportedLanguage): Promise<unknown> {
   try {
     window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
   } catch {
-    // Ignore storage write errors
+    // ignore storage errors
   }
   applyDocumentDirection(language)
   return i18n.changeLanguage(language)

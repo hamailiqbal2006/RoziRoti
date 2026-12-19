@@ -15,7 +15,7 @@ let clientInstance: SupabaseClient | null = null
 export function getSupabaseClient(): SupabaseClient {
   if (!isSupabaseConfigured) {
     throw new Error(
-      'Supabase environment variables are not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in .env.local.',
+      'Supabase environment variables are not configured. Running in Demo Mode.',
     )
   }
 
