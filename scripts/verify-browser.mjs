@@ -7,7 +7,7 @@ const origin = `http://127.0.0.1:${port}`
 const vite = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
   stdio: 'inherit',
   // This test intentionally exercises the labeled local demo, never a live database.
-  env: { ...process.env, VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' },
+  env: { ...process.env, VITE_ROZIROTI_DEMO: '1', VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' },
 })
 let browser
 try {

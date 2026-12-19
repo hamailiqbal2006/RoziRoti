@@ -1,7 +1,7 @@
 # Rozi Roti — Build Status
 
 **Last updated:** 2026-12-20
-**Status:** Backend implementation and isolated database verification complete; hosted Supabase provisioning and final visual QA pending
+**Status:** Hosted Supabase provisioned and database workflow verified; actual email login, authenticated browser and final visual QA pending
 
 ---
 
@@ -43,3 +43,15 @@
 - Chromium smoke test passed at 360, 390, 768, 1440 and 1920 pixels: opening retained scroll position zero, simulated GPS matched Rahim Yar Khan, the whole language control switched LTR/RTL, public/registration pages had no horizontal overflow or page errors. Tests used local demo mode, not a hosted database.
 - Added a dedicated email-confirmation status screen and an authenticated-session redirect for live sign-in links, while preserving the guest hire intent within the same browser session. Live email delivery remains pending a dedicated Supabase project.
 - Run the browser test with `npx playwright install chromium` followed by `npm run test:browser`; optionally select an existing compatible Chromium executable via `RR_CHROMIUM_PATH`.
+
+## Hosted Supabase integration
+
+- Dedicated project: rozi-roti, Mumbai (ap-south-1), project ref tltdkmiclolowwxfesyz, provisioned on the free plan.
+- All five migrations applied and verified; 13 public tables have RLS enabled, eight categories seeded, security advisor reports no lints.
+- Hosted transaction verified signup profile provisioning, guest directory, request/quotation, chat, access denial, acceptance, completion, review, blocking and suspension. Test records were rolled back; `scripts/verify-hosted-db.sql` repeats the test.
+- Two storage buckets and four scoped storage policies are installed; thirteen tables are in the Realtime publication. Live file upload and multi-device Realtime delivery still need actual authenticated testing.
+- Anonymous REST RPC returned the eight categories and an empty live worker directory with no sample accounts. Real password login using synthetic SQL-created test accounts returned invalid credentials; those temporary accounts were removed. Normal signup/email confirmation and password recovery still need end-to-end verification using real accounts.
+- The frontend defaults to the dedicated hosted project using only its public publishable key. The local demo remains opt-in with VITE_ROZIROTI_DEMO=1. Neither existing Awaaz-e-Awam project was modified.
+- Before deployment, configure Supabase Auth site URL and allowed redirect URLs, verify email delivery for intended recipients, and grant the administrator role only to the owner’s verified account.
+
+- In the execution environment Chromium received ERR_EMPTY_RESPONSE connecting to the Supabase domain; direct HTTPS REST and CORS preflight succeeded. Browser live integration remains unverified.

@@ -48,7 +48,7 @@ npm run test:browser
 
 ## Environment Configuration & Supabase Setup
 
-Copy `.env.example` to `.env.local` and supply your Supabase project's public browser credentials:
+The application now connects by default to the dedicated Rozi Roti Supabase project (`https://tltdkmiclolowwxfesyz.supabase.co`). No local environment file is needed. To use a different Supabase project, copy `.env.example` to `.env.local` and explicitly override both public browser credentials:
 
 ```env
 VITE_SUPABASE_URL=https://your-project-ref.supabase.co
@@ -67,7 +67,7 @@ Apply the SQL migrations in sequence against your Supabase PostgreSQL instance:
 4. `supabase/migrations/20261219224752_live_marketplace.sql`
 5. `supabase/migrations/20261219225239_marketplace_media.sql`
 
-Apply all five migrations to a **dedicated Rozi Roti project**, not another application's database. New accounts are provisioned by an auth trigger; administrator access must be granted by a trusted database operator, never through public signup metadata.
+All five migrations have been applied to the dedicated hosted Rozi Roti project. For any new environment, apply them to a **dedicated Rozi Roti project**, not another application's database. New accounts are provisioned by an auth trigger; administrator access must be granted by a trusted database operator, never through public signup metadata.
 
 Once configured, the live provider uses Supabase Auth, transactional RPCs, scoped database snapshots, Realtime (with periodic reconciliation), private attachment Storage and signed URLs. It does not fall back to demo data if a server request fails. Enable email confirmation and configure the deployed site's URL and approved sign-in/reset-password redirect URLs in Supabase Auth.
 
@@ -77,7 +77,7 @@ GPS uses browser permission and approximate matching to seven supported Pakistan
 
 ### Demo Mode Behavior
 
-When `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are not configured, the application runs in an **explicitly labeled Demo Mode** backed by browser `localStorage` with cross-tab synchronization so the full customer -> worker -> chat -> review -> admin journey can be demonstrated locally. Sample profiles are clearly labeled `DEMO PROFILE`.
+When `VITE_ROZIROTI_DEMO=1` is set in `.env.local` (or the application is running automated tests), the application runs in an **explicitly labeled Demo Mode** backed by browser `localStorage` with cross-tab synchronization so the full customer -> worker -> chat -> review -> admin journey can be demonstrated locally. Sample profiles are clearly labeled `DEMO PROFILE`.
 
 ---
 

@@ -1,10 +1,15 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim() ?? ''
-const supabasePublishableKey =
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ?? ''
+// This is the dedicated Rozi Roti project's browser-safe public configuration.
+// The publishable key is intentionally public; permissions are enforced by RLS and RPC checks.
+const defaultUrl = 'https://tltdkmiclolowwxfesyz.supabase.co'
+const defaultPublishableKey = 'sb_publishable_fdKPAWlX92FiQSGk8JOQoQ_Y319s54F'
+const demoRequested = import.meta.env.MODE === 'test' || import.meta.env.VITE_ROZIROTI_DEMO === '1'
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim() || defaultUrl
+const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || defaultPublishableKey
 
 export const isSupabaseConfigured =
+  !demoRequested &&
   Boolean(supabaseUrl) &&
   Boolean(supabasePublishableKey) &&
   !supabaseUrl.includes('your-project-ref') &&
@@ -31,3 +36,4 @@ export function getSupabaseClient(): SupabaseClient {
 
   return clientInstance
 }
+

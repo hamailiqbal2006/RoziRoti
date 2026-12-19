@@ -130,7 +130,7 @@
     "newHere": "New to Rozi Roti?",
     "createAccount": "Create an account",
     "demoTitle": "Demo Mode Quick Access",
-    "demoNote": "No external Supabase keys configured. Sign in as any role:",
+    "demoNote": "Local demonstration accounts. Choose a role to sign in:",
     "signUpCustomerTitle": "Hire nearby skills.",
     "signUpWorkerTitle": "Offer your trade.",
     "signUpSubtitle": "Choose whether you are booking home services or offering skilled work across Pakistani neighborhoods.",
@@ -317,6 +317,6 @@
     "terms": "Terms of service",
     "contact": "Contact",
     "demoIndicator": "Demo Mode — Local browser persistence (demo profiles labeled)",
-    "liveIndicator": "Connected to Supabase"
+    "liveIndicator": "Live marketplace"
   }
 }
