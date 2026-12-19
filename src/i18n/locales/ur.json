@@ -1,0 +1,28 @@
+{
+  "brand": {
+    "name": "روزی روٹی",
+    "tagline": "ہنر مقامی، روزگار کے مواقع"
+  },
+  "common": {
+    "loading": "لوڈ ہو رہا ہے...",
+    "languageToggle": "English",
+    "languageLabel": "زبان تبدیل کریں",
+    "backHome": "ہوم پیج پر واپس جائیں",
+    "notFoundTitle": "صفحہ نہیں ملا",
+    "notFoundDescription": "آپ کا مطلوبہ صفحہ موجود نہیں ہے یا منتقل ہو چکا ہے۔"
+  },
+  "phase0": {
+    "badge": "مرحلہ 0 — بنیادی ڈھانچہ",
+    "title": "اچھے کام کی شروعات آپ کے محلے سے",
+    "subtitle": "روزی روٹی کا بنیادی ڈھانچہ Vite، React، TypeScript، Tailwind CSS، React Router، اردو/انگریزی زبان (LTR/RTL) اور Supabase کلائنٹ کے ساتھ تیار ہے۔",
+    "supabaseConfigured": "Supabase کلائنٹ کنفیگریشن موجود ہے۔",
+    "supabaseUnconfigured": "Supabase ماحولیاتی متغیرات ابھی ترتیب نہیں دیے گئے (.env.local)۔"
+  },
+  "status": {
+    "OPEN": "دستیاب",
+    "ASSIGNED": "کام سونپ دیا گیا",
+    "WORK_DONE": "کام مکمل ہو گیا",
+    "COMPLETED": "مکمل",
+    "CANCELED": "منسوخ"
+  }
+}

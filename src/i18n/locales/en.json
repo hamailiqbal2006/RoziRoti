@@ -1,0 +1,28 @@
+{
+  "brand": {
+    "name": "Rozi Roti",
+    "tagline": "Local skills. Honest earnings."
+  },
+  "common": {
+    "loading": "Loading...",
+    "languageToggle": "اردو",
+    "languageLabel": "Switch language",
+    "backHome": "Back to home",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you requested does not exist or has moved."
+  },
+  "phase0": {
+    "badge": "Phase 0 — Project Foundation",
+    "title": "Good work starts nearby.",
+    "subtitle": "Rozi Roti workspace initialized with Vite, React, TypeScript, Tailwind CSS, React Router, bilingual i18n (LTR/RTL), and Supabase client scaffolding.",
+    "supabaseConfigured": "Supabase client configuration detected.",
+    "supabaseUnconfigured": "Supabase environment variables are not configured yet (.env.local)."
+  },
+  "status": {
+    "OPEN": "Open",
+    "ASSIGNED": "Assigned",
+    "WORK_DONE": "Work done",
+    "COMPLETED": "Completed",
+    "CANCELED": "Canceled"
+  }
+}
