@@ -96,10 +96,9 @@ export function LocationModal({ open, onClose }: LocationModalProps) {
                   key={city.id}
                   type="button"
                   onClick={() => {
-                    const firstArea = getAreasForCity(city.id)[0]?.id ?? null
                     setLocation({
                       cityId: city.id,
-                      areaId: firstArea,
+                      areaId: null,
                       source: 'manual',
                     })
                   }}
@@ -168,3 +167,4 @@ export function LocationModal({ open, onClose }: LocationModalProps) {
     </div>
   )
 }
+

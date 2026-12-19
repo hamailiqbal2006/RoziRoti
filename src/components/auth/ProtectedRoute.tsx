@@ -34,6 +34,10 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
     )
   }
 
+  if (currentUser.suspended) {
+    return <div className="p-8 text-center" role="alert">This account is suspended.</div>
+  }
+
   if (allowedRoles && !allowedRoles.includes(currentUser.role)) {
     const fallback =
       currentUser.role === 'worker'
@@ -46,3 +50,4 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
 
   return <>{children}</>
 }
+

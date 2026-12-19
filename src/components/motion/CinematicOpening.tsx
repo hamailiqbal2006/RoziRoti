@@ -1,5 +1,5 @@
 import gsap from 'gsap'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BittenRotiMark } from '../brand/BittenRotiMark'
 
@@ -43,7 +43,7 @@ export function CinematicOpening({
     onComplete()
   }, [onComplete, onRotiRevealed])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!active) return
     completedRef.current = false
 
@@ -165,6 +165,7 @@ export function CinematicOpening({
     return () => {
       window.removeEventListener('keydown', onKeyDown)
       tl.kill()
+      gsap.killTweensOf(rotiWrap)
       document.documentElement.style.overflow = ''
     }
   }, [active, finishIntro, onRotiRevealed])
@@ -185,7 +186,7 @@ export function CinematicOpening({
       <div
         ref={rotiWrapRef}
         className="pointer-events-none fixed top-0 left-0"
-        style={{ willChange: 'transform, width, height, opacity' }}
+        style={{ opacity: 0, willChange: 'transform, width, height, opacity' }}
         aria-hidden="true"
       >
         <BittenRotiMark className="h-full w-full" variant="color" decorative />
@@ -201,3 +202,4 @@ export function CinematicOpening({
     </div>
   )
 }
+

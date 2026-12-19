@@ -6,7 +6,7 @@ import {
   MapPin,
   Search,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { CategoryIcon } from '../components/brand/CategoryIcon'
@@ -48,6 +48,8 @@ export function HomePage() {
   const [introActive, setIntroActive] = useState<boolean>(shouldPlayIntroOnMount)
   const [introRunKey, setIntroRunKey] = useState<number>(0)
   const [rotiRevealed, setRotiRevealed] = useState<boolean>(() => !shouldPlayIntroOnMount())
+  const revealIntroRoti = useCallback(() => setRotiRevealed(true), [])
+  const completeIntro = useCallback(() => setIntroActive(false), [])
   const [scrollProgress, setScrollProgress] = useState<number>(0)
 
   const [locationModalOpen, setLocationModalOpen] = useState(false)
@@ -214,8 +216,8 @@ export function HomePage() {
       <CinematicOpening
         key={introRunKey}
         active={introActive}
-        onRotiRevealed={() => setRotiRevealed(true)}
-        onComplete={() => setIntroActive(false)}
+        onRotiRevealed={revealIntroRoti}
+        onComplete={completeIntro}
       />
 
       <SiteHeader
@@ -636,3 +638,4 @@ export function HomePage() {
     </div>
   )
 }
+

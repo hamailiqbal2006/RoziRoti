@@ -37,6 +37,7 @@ npm run dev
 npm run typecheck
 npm run lint
 npm run test
+npm run test:db
 npm run build
 ```
 
@@ -60,6 +61,16 @@ Apply the SQL migrations in sequence against your Supabase PostgreSQL instance:
 1. `supabase/migrations/001_schema.sql`
 2. `supabase/migrations/002_rls_and_functions.sql`
 3. `supabase/migrations/003_seed.sql`
+4. `supabase/migrations/20261219224752_live_marketplace.sql`
+5. `supabase/migrations/20261219225239_marketplace_media.sql`
+
+Apply all five migrations to a **dedicated Rozi Roti project**, not another application's database. New accounts are provisioned by an auth trigger; administrator access must be granted by a trusted database operator, never through public signup metadata.
+
+Once configured, the live provider uses Supabase Auth, transactional RPCs, scoped database snapshots, Realtime (with periodic reconciliation), private attachment Storage and signed URLs. It does not fall back to demo data if a server request fails. Enable email confirmation and configure the deployed site's URL and approved sign-in/reset-password redirect URLs in Supabase Auth.
+
+`npm run test:db` applies the migrations in isolated PGlite PostgreSQL with simulated auth identities and Storage tables. It checks access control and the booking lifecycle, but does not replace live Supabase email, Storage, Realtime or deployment testing.
+
+GPS uses browser permission and approximate matching to seven supported Pakistani cities; users can choose city and area manually. It is not a nationwide address or reverse-geocoding service.
 
 ### Demo Mode Behavior
 
@@ -75,3 +86,4 @@ When `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are not configured,
    - **Build output directory:** `dist`
    - **Environment variables:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (when connecting live Supabase).
 3. Ensure nested SPA routes fall back to `index.html`.
+

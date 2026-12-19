@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '../app/App'
 import { RoziRotiLogo } from '../components/brand/RoziRotiLogo'
-import { findNearestArea } from '../data/catalog'
+import { findNearestArea, matchSupportedLocation } from '../data/catalog'
 import { setAppLanguage } from '../i18n'
 import { formatPkr } from '../lib/formatting'
 import {
@@ -42,7 +42,7 @@ describe('Rozi Roti Brand, i18n & Location Catalog', () => {
     expect(screen.getByText('Nearby.')).toBeInTheDocument()
     expect(screen.getByText('What do you need?')).toBeInTheDocument()
 
-    const urduBtns = screen.getAllByRole('button', { name: 'اردو' })
+    const urduBtns = screen.getAllByRole('button', { name: 'Switch to Urdu' })
     fireEvent.click(urduBtns[0])
 
     expect(await screen.findByText('بہترین لوگ۔')).toBeInTheDocument()
@@ -58,6 +58,12 @@ describe('Rozi Roti Brand, i18n & Location Catalog', () => {
 
     const lhr = findNearestArea(31.5117, 74.3497)
     expect(lhr.city.slug).toBe('lahore')
+  })
+
+  it('matches supported GPS cities without guessing distant areas', () => {
+    expect(matchSupportedLocation(28.42, 70.30, 50)?.cityId).toBe('city-ryk')
+    expect(matchSupportedLocation(28.42, 70.30, 5000)?.areaId).toBeNull()
+    expect(matchSupportedLocation(51.5, -0.12, 10)).toBeNull()
   })
 
   it('formats PKR currency cleanly', () => {
@@ -133,3 +139,4 @@ describe('Marketplace, Auth Intent & Authorization Boundaries', () => {
     expect(screen.queryByText(/Platform Moderation/i)).not.toBeInTheDocument()
   })
 })
+

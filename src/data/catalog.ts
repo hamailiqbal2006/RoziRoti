@@ -33,6 +33,9 @@ export const PAKISTAN_CITIES: City[] = [
     lat: 33.5651,
     lng: 73.0169,
   },
+  { id: 'city-ryk', slug: 'rahim-yar-khan', name: 'Rahim Yar Khan', province: 'Punjab', lat: 28.42, lng: 70.30 },
+  { id: 'city-bwp', slug: 'bahawalpur', name: 'Bahawalpur', province: 'Punjab', lat: 29.3956, lng: 71.6836 },
+  { id: 'city-mul', slug: 'multan', name: 'Multan', province: 'Punjab', lat: 30.1575, lng: 71.5249 },
 ]
 
 export const PAKISTAN_AREAS: ServiceArea[] = [
@@ -54,6 +57,9 @@ export const PAKISTAN_AREAS: ServiceArea[] = [
   // Rawalpindi
   { id: 'area-rwp-saddar', cityId: 'city-rwp', name: 'Saddar & Chaklala', lat: 33.5988, lng: 73.0539 },
   { id: 'area-rwp-bahria', cityId: 'city-rwp', name: 'Bahria Town', lat: 33.5269, lng: 73.1112 },
+  { id: 'area-ryk-central', cityId: 'city-ryk', name: 'Central city', lat: 28.42, lng: 70.30 },
+  { id: 'area-bwp-central', cityId: 'city-bwp', name: 'Central city', lat: 29.3956, lng: 71.6836 },
+  { id: 'area-mul-central', cityId: 'city-mul', name: 'Central city', lat: 30.1575, lng: 71.5249 },
 ]
 
 export const DEFAULT_CATEGORIES: ServiceCategory[] = [
@@ -215,4 +221,15 @@ export function findNearestArea(lat: number, lng: number): { city: City; area: S
   }
   const city = getCityById(bestArea.cityId) ?? PAKISTAN_CITIES[0]
   return { city, area: bestArea }
+}
+
+
+// GPS is deliberately approximate: never map distant coordinates to an unrelated city.
+export function matchSupportedLocation(lat: number, lng: number, accuracyMeters = 0) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || accuracyMeters > 35000) return null
+  const city = [...PAKISTAN_CITIES].sort((a,b) => haversineKm(lat,lng,a.lat,a.lng)-haversineKm(lat,lng,b.lat,b.lng))[0]
+  if (haversineKm(lat,lng,city.lat,city.lng)>35) return null
+  const area = [...getAreasForCity(city.id)].sort((a,b)=>haversineKm(lat,lng,a.lat,a.lng)-haversineKm(lat,lng,b.lat,b.lng))[0]
+  // Only select a particular area on sufficiently accurate, close readings.
+  return { cityId: city.id, areaId: area && accuracyMeters < 3000 && haversineKm(lat,lng,area.lat,area.lng)<4 ? area.id : null, source: 'gps' as const }
 }

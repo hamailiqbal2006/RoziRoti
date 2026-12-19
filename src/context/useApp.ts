@@ -70,7 +70,7 @@ export interface AppContextValue {
   reviews: Review[]
   reports: Report[]
   signIn: (email: string, password: string) => Promise<{ user: Profile; error?: string }>
-  signUp: (input: SignUpInput) => Promise<{ user: Profile; error?: string }>
+  signUp: (input: SignUpInput) => Promise<{ user: Profile; error?: string; requiresEmailConfirmation?: boolean }>
   signOut: () => Promise<void>
   requestPasswordReset: (email: string) => Promise<{ message: string }>
   updateOwnProfile: (
@@ -128,3 +128,4 @@ export function useApp(): AppContextValue {
   }
   return ctx
 }
+

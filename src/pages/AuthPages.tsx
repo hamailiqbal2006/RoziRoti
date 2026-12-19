@@ -7,6 +7,7 @@ import { useApp } from '../context/useApp'
 import { getAreasForCity, PAKISTAN_CITIES } from '../data/catalog'
 import { setAppLanguage, type SupportedLanguage } from '../i18n'
 import { DEMO_CREDENTIALS } from '../services/demoStore'
+import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase'
 
 function AuthShell({
   title,
@@ -29,26 +30,14 @@ function AuthShell({
             <Link to="/" className="inline-flex items-center">
               <RoziRotiLogo theme="dark" size="md" />
             </Link>
-            <div className="inline-flex items-center rounded-full bg-[#FFFFFF]/15 p-0.5">
-              <button
-                type="button"
-                onClick={() => void setAppLanguage('en')}
-                className={`min-h-8 rounded-full px-3 text-xs font-bold ${
-                  currentLang === 'en' ? 'bg-[#DBF86D] text-[#161822]' : 'text-[#FFFFFF]'
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => void setAppLanguage('ur')}
-                className={`min-h-8 rounded-full px-3 text-xs font-bold ${
-                  currentLang === 'ur' ? 'bg-[#DBF86D] text-[#161822]' : 'text-[#FFFFFF]'
-                }`}
-              >
-                اردو
-              </button>
-            </div>
+            <button type="button"
+              aria-label={isUrdu ? 'Switch to English' : 'Switch to Urdu'}
+              onClick={() => void setAppLanguage(isUrdu ? 'en' : 'ur')}
+              className="inline-flex min-h-11 items-center rounded-full bg-[#FFFFFF]/15 p-1"
+              dir="ltr">
+              <span className={`rounded-full px-3 py-2 text-xs font-bold ${!isUrdu ? 'bg-[#DBF86D] text-[#161822]' : 'text-white'}`}>EN</span>
+              <span className={`rounded-full px-3 py-2 text-xs font-bold ${isUrdu ? 'bg-[#DBF86D] text-[#161822]' : 'text-white'}`}>اردو</span>
+            </button>
           </div>
 
           <h1 className="rr-display-section mt-12 text-[#FFFFFF]">{title}</h1>
@@ -264,7 +253,7 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
     }
     setSubmitting(true)
     try {
-      await signUp({
+      const result = await signUp({
         fullName,
         email,
         password,
@@ -273,6 +262,10 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
         areaId,
         phone,
       })
+      if (result.requiresEmailConfirmation) {
+        setError(isUrdu ? 'اپنے ای میل میں تصدیقی لنک کھولیں، پھر لاگ ان کریں۔' : 'Check your email for the confirmation link, then sign in.');
+        return
+      }
       const intent = consumeAuthIntent()
       if (role === 'worker') {
         navigate('/worker/onboarding', { replace: true })
@@ -539,8 +532,9 @@ export function ResetPasswordPage() {
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    setError(null)
     if (password.length < 6) {
       setError(t('auth.passwordMin'))
       return
@@ -549,6 +543,11 @@ export function ResetPasswordPage() {
       setError('Passwords do not match.')
       return
     }
+    if (isSupabaseConfigured) {
+      const { error } = await getSupabaseClient().auth.updateUser({ password })
+      if (error) { setError(error.message); return }
+      await getSupabaseClient().auth.signOut()
+    } else { setError('Password reset requires a live account.'); return }
     setDone(true)
     setTimeout(() => navigate('/auth/sign-in'), 1200)
   }
@@ -608,3 +607,4 @@ export function ResetPasswordPage() {
     </AuthShell>
   )
 }
+

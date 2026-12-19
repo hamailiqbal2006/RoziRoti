@@ -55,7 +55,10 @@
     "city-khi": "Karachi",
     "city-lhr": "Lahore",
     "city-isb": "Islamabad",
-    "city-rwp": "Rawalpindi"
+    "city-rwp": "Rawalpindi",
+    "city-ryk": "Rahim Yar Khan",
+    "city-bwp": "Bahawalpur",
+    "city-mul": "Multan"
   },
   "location": {
     "title": "Choose city & neighborhood",
@@ -63,8 +66,8 @@
     "useGps": "Use my current location",
     "detecting": "Detecting nearest neighborhood...",
     "denied": "Location permission was declined. Choose your city and neighborhood manually below.",
-    "unavailable": "Device location is unavailable in this browser. Select your area manually below.",
-    "detected": "Matched nearest supported area automatically.",
+    "unavailable": "Location unavailable or outside supported cities. Choose your city manually.",
+    "detected": "Approximate supported location detected. Confirm the city and area below.",
     "cityLabel": "City",
     "areaLabel": "Neighborhood in {{city}}",
     "allAreasInCity": "All areas in {{city}}",

@@ -5,8 +5,9 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react'
-import { findNearestArea, PAKISTAN_CITIES } from '../data/catalog'
+import { matchSupportedLocation, PAKISTAN_CITIES } from '../data/catalog'
 import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase'
+import { LiveAppProvider } from './LiveAppProvider'
 import {
   ALLOWED_BOOKING_TRANSITIONS,
   createEntityId,
@@ -68,7 +69,7 @@ function loadSavedIntent(): AuthIntent | null {
   return null
 }
 
-export function AppProvider({ children }: PropsWithChildren) {
+export function DemoAppProvider({ children }: PropsWithChildren) {
   const isDemoMode = !isSupabaseConfigured
   const [db, setDb] = useState<DemoDatabaseState>(() => loadDemoState())
   const [currentUserId, setCurrentUserId] = useState<string | null>(() => {
@@ -157,16 +158,14 @@ export function AppProvider({ children }: PropsWithChildren) {
     return new Promise<void>((resolve) => {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          const { latitude, longitude } = position.coords
-          const nearest = findNearestArea(latitude, longitude)
-          setLocation({
-            cityId: nearest.city.id,
-            areaId: nearest.area.id,
-            source: 'gps',
-            lat: latitude,
-            lng: longitude,
-          })
-          setLocationStatus('detected')
+          const { latitude, longitude, accuracy } = position.coords
+          const nearest = matchSupportedLocation(latitude, longitude, accuracy)
+          if (nearest) {
+            setLocation(nearest)
+            setLocationStatus('detected')
+          } else {
+            setLocationStatus('unavailable')
+          }
           resolve()
         },
         (error) => {
@@ -175,7 +174,7 @@ export function AppProvider({ children }: PropsWithChildren) {
           )
           resolve()
         },
-        { enableHighAccuracy: false, timeout: 8000, maximumAge: 120_000 },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
       )
     })
   }, [setLocation])
@@ -1162,4 +1161,9 @@ export function AppProvider({ children }: PropsWithChildren) {
   }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
+}
+
+
+export function AppProvider({children}: PropsWithChildren) {
+  return isSupabaseConfigured ? <LiveAppProvider>{children}</LiveAppProvider> : <DemoAppProvider>{children}</DemoAppProvider>
 }

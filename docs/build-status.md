@@ -1,7 +1,7 @@
 # Rozi Roti — Build Status
 
 **Last updated:** 2026-12-20
-**Status:** Approved Electric Blue / Lime / Porcelain Bilingual Experience Complete and Verified
+**Status:** Backend implementation and isolated database verification complete; hosted Supabase provisioning and final visual QA pending
 
 ---
 
@@ -26,3 +26,14 @@
 
 - **External Supabase credentials not configured:** Running in explicitly labeled local Demo Mode (`localStorage` + cross-tab storage sync) rather than a hosted multi-user Supabase instance. Supply `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` and apply `supabase/migrations/*.sql` to connect live Supabase Auth, PostgreSQL, Realtime, and Storage.
 - **GitHub remote:** Verify `git remote -v` / push availability before external deployment.
+
+
+
+## Live marketplace backend update
+
+- Separate Supabase-backed provider for all marketplace operations; no browser-stored demo records in live mode.
+- Authenticated, transactional database actions enforce account roles, worker coverage, quote acceptance, booking transitions, private chat, reports and booking-dependent reviews.
+- Public worker media and participant-scoped private attachments; signed URLs for private data.
+- Seven supported cities, approximate GPS matching and manual fallback; whole-control English/Urdu switch.
+- Local checks: TypeScript, ESLint/oxlint, Vitest and production build; dedicated PGlite PostgreSQL permission and workflow tests.
+- **Outstanding:** Provision a dedicated Supabase project, apply all migrations, set browser-safe environment variables and auth redirect configuration, test real email confirmation, multi-device sync, private Storage and Realtime; final opening-animation and visual polish are separate from backend verification. No other application database is used.

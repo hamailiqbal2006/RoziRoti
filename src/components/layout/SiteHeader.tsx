@@ -42,36 +42,13 @@ export function SiteHeader({
   const isInteractive = scrollRevealProgress >= 0.4
 
   const LanguageSwitch = (
-    <div
-      role="group"
-      aria-label="Language switch"
-      className="inline-flex items-center rounded-full border border-[#DCDDD5] bg-[#F6F6F1] p-0.5"
-    >
-      <button
-        type="button"
-        onClick={() => void setAppLanguage('en')}
-        aria-pressed={currentLang === 'en'}
-        className={`min-h-8 rounded-full px-3 text-xs font-bold transition-colors ${
-          currentLang === 'en'
-            ? 'bg-[#3044EE] text-[#FFFFFF]'
-            : 'text-[#161822] hover:text-[#3044EE]'
-        }`}
-      >
-        EN
-      </button>
-      <button
-        type="button"
-        onClick={() => void setAppLanguage('ur')}
-        aria-pressed={currentLang === 'ur'}
-        className={`min-h-8 rounded-full px-3 text-xs font-bold transition-colors ${
-          currentLang === 'ur'
-            ? 'bg-[#3044EE] text-[#FFFFFF]'
-            : 'text-[#161822] hover:text-[#3044EE]'
-        }`}
-      >
-        اردو
-      </button>
-    </div>
+    <button type="button" dir="ltr"
+      aria-label={currentLang === 'en' ? 'Switch to Urdu' : 'Switch to English'}
+      onClick={() => void setAppLanguage(currentLang === 'en' ? 'ur' : 'en')}
+      className="inline-flex min-h-11 items-center rounded-full border border-[#DCDDD5] bg-[#F6F6F1] p-0.5">
+      <span className={`rounded-full px-3 py-2 text-xs font-bold ${currentLang === 'en' ? 'bg-[#3044EE] text-white' : 'text-[#161822]'}`}>EN</span>
+      <span lang="ur" className={`rounded-full px-3 py-2 text-xs font-bold ${currentLang === 'ur' ? 'bg-[#3044EE] text-white' : 'text-[#161822]'}`}>اردو</span>
+    </button>
   )
 
   return (
@@ -271,3 +248,4 @@ export function SiteHeader({
     </>
   )
 }
+
