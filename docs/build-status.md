@@ -93,3 +93,10 @@
 - Worker public profile editor: photo and bio, optional shop location, work photos; square crop preview with zoom and position controls; explicit map pin, map check and removal.
 - GPS pending state prevents advancing before capture; existing busy workers can edit service details without toggling availability. Hearing-related notice includes Urdu and English; additional support uses a coming-soon dialog.
 - Typecheck, lint, 23 application tests, isolated DB tests (including profile and shop-location updates/clear), and production build passed. Existing hosted profile/shop updates were checked in a rolled-back transaction; no new migration was required. Browser suite extended, but cannot run in this environment because the Chromium executable is absent; visual/crop/GPS checks on real devices remain necessary.
+
+## Phone authentication preparation
+- New registration requires a valid Pakistani mobile number. Existing accounts are retained.
+- Optional phone-only sign-up and sign-in use Supabase Auth's SMS OTP API behind VITE_PHONE_AUTH=1. Enable only after a real SMS provider, delivery and abuse controls are configured and verified. Contact numbers collected during email registration are not verified numbers.
+- Both email and SMS registration retain CNIC/police certificate coming-soon notices for workers.
+- Local typecheck, lint, 27 application tests (including mocked OTP and validation), isolated database and production build passed. Real SMS delivery is untested; browser suite requires installed Chromium.
+- Public launch requires working authentication delivery, browser/device testing, production auth redirects and operator review of support, privacy and terms. Supabase default SMTP is for testing, not public registration.

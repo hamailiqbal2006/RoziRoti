@@ -8,10 +8,10 @@ declare
  ids jsonb; s jsonb; req jsonb; nextids jsonb; denied boolean;
 begin
  insert into auth.users(id,email,raw_user_meta_data) values
- (c,c||'@example.test',jsonb_build_object('full_name','QA customer','role','customer','city_id','city-khi','area_id','area-khi-dha')),
- (w,w||'@example.test',jsonb_build_object('full_name','QA worker','role','worker','city_id','city-khi','area_id','area-khi-dha')),
- (o,o||'@example.test',jsonb_build_object('full_name','QA outsider','role','admin','city_id','city-khi','area_id','area-khi-dha')),
- (a,a||'@example.test',jsonb_build_object('full_name','QA admin','role','customer'));
+ (c,c||'@example.test',jsonb_build_object('phone','03000000000','full_name','QA customer','role','customer','city_id','city-khi','area_id','area-khi-dha')),
+ (w,w||'@example.test',jsonb_build_object('phone','03000000000','full_name','QA worker','role','worker','city_id','city-khi','area_id','area-khi-dha')),
+ (o,o||'@example.test',jsonb_build_object('phone','03000000000','full_name','QA outsider','role','admin','city_id','city-khi','area_id','area-khi-dha')),
+ (a,a||'@example.test',jsonb_build_object('phone','03000000000','full_name','QA admin','role','customer'));
  update public.profiles set role='admin' where id=a;
  if (select role from public.profiles where id=o)<>'customer' then raise exception 'Privilege escalation';end if;
  perform set_config('request.jwt.claim.sub',w::text,true);

@@ -11,7 +11,9 @@ import { useApp } from '../context/useApp'
 import { getAreasForCity, PAKISTAN_CITIES } from '../data/catalog'
 import { setAppLanguage, type SupportedLanguage } from '../i18n'
 import { DEMO_CREDENTIALS } from '../services/demoStore'
-import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase'
+import { PhoneOtp } from '../components/auth/PhoneOtp'
+import { normalizePakistaniPhone } from '../lib/phoneAuth'
+import { getSupabaseClient, isSupabaseConfigured, isPhoneAuthEnabled } from '../lib/supabase'
 
 function AuthShell({
   title,
@@ -76,6 +78,7 @@ export function SignInPage() {
   const stateRedirect = (routerLocation.state as { redirectTo?: string } | null)?.redirectTo
   const isUrdu = i18n.language === 'ur'
 
+  const [phoneMode,setPhoneMode]=useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -127,7 +130,8 @@ export function SignInPage() {
           </div>
         )}
 
-        <form onSubmit={onSubmit} className="space-y-4">
+        {isPhoneAuthEnabled&&<div className="flex gap-2 rounded-full border border-[#DCDDD5] bg-white p-1"><button type="button" aria-pressed={!phoneMode} onClick={()=>setPhoneMode(false)} className={'min-h-11 flex-1 rounded-full font-bold '+(!phoneMode?'bg-[#DBF86D]':'')}>{isUrdu?'ای میل':'Email'}</button><button type="button" aria-pressed={phoneMode} onClick={()=>setPhoneMode(true)} className={'min-h-11 flex-1 rounded-full font-bold '+(phoneMode?'bg-[#DBF86D]':'')}>{isUrdu?'موبائل نمبر':'Mobile number'}</button></div>}
+        {phoneMode&&isPhoneAuthEnabled?<PhoneOtp onVerified={()=>{ /* Auth state listener redirects the verified session. */ }}/>:<form onSubmit={onSubmit} className="space-y-4">
           <div>
             <label
               htmlFor="signin-email"
@@ -187,7 +191,7 @@ export function SignInPage() {
             <span>{submitting ? t('auth.signingIn') : t('auth.signInBtn')}</span>
             <ArrowRight className={`h-4 w-4 ${isUrdu ? 'rotate-180' : ''}`} />
           </button>
-        </form>
+        </form>}
 
         <p className="text-sm text-[#757781]">
           {t('auth.newHere')}{' '}
@@ -247,20 +251,21 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
   const [areaId,setAreaId]=useState(location.areaId??getAreasForCity(cityId)[0]?.id??'')
   const [error,setError]=useState('')
   const [confirmationSent,setConfirmationSent]=useState(false)
+  const [phoneMode,setPhoneMode]=useState(false)
   const [submitting,setSubmitting]=useState(false)
   const field='min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-white px-4 text-base'
   const submit=async(e:FormEvent)=>{
     e.preventDefault();setError('')
     if(step===1){
       if(fullName.trim().length<2){setError(copy('Enter your name.','اپنا نام لکھیں۔'));return}
-      if(phone.trim()&&!/^(?:\+92|92|0)3[0-9]{9}$/.test(phone.replace(/[\s-]/g,''))){setError(copy('Enter a valid Pakistani mobile number, or leave it blank.','درست پاکستانی موبائل نمبر لکھیں، یا خالی چھوڑ دیں۔'));return}
+      if(!normalizePakistaniPhone(phone)){setError(copy('Enter a valid Pakistani mobile number.','درست پاکستانی موبائل نمبر لکھیں۔'));return}
       setStep(2);return
     }
     if(step===2){if(!areaId){setError(copy('Choose your area.','اپنا علاقہ منتخب کریں۔'));return}setStep(3);return}
     if(password.length<6){setError(t('auth.passwordMin'));return}
     setSubmitting(true)
     try {
-      const result=await signUp({role,fullName:fullName.trim(),phone:phone.trim(),textFirst,cityId,areaId,email:email.trim(),password})
+      const result=await signUp({role,fullName:fullName.trim(),phone:normalizePakistaniPhone(phone)!,textFirst,cityId,areaId,email:email.trim(),password})
       if(result.requiresEmailConfirmation){setConfirmationSent(true);return}
       const intent=consumeAuthIntent()
       navigate(role==='worker'?'/worker/onboarding':intent?.redirectTo??'/dashboard',{replace:true})
@@ -269,6 +274,12 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
       setError(/already|registered|exists/i.test(msg)?copy('This account already exists. Sign in or reset your password.','یہ اکاؤنٹ پہلے سے موجود ہے۔ سائن ان کریں یا پاس ورڈ تبدیل کریں۔'):copy('We could not create your account. Check your details and try again.','اکاؤنٹ نہیں بن سکا۔ معلومات چیک کریں اور دوبارہ کوشش کریں۔'))
     }finally{setSubmitting(false)}
   }
+  if(step===3&&phoneMode&&isPhoneAuthEnabled)return <AuthShell title={copy('Verify your mobile number','موبائل نمبر کی تصدیق کریں')} subtitle={copy('Create your account without an email address.','ای میل کے بغیر اپنا اکاؤنٹ بنائیں۔')}>
+    <div className="space-y-5"><RotiProgress step={3} total={3}/><CommunicationPreference value={textFirst} onChange={setTextFirst}/>{role==='worker'&&<VerificationComingSoon/>}
+    <p className="text-xs text-[#686A73]">{copy('By continuing you agree to the','آگے بڑھنے سے آپ متفق ہیں')} <Link to="/terms" target="_blank" className="underline">{copy('Terms','شرائط')}</Link> · <Link to="/privacy" target="_blank" className="underline">{copy('Privacy policy','رازداری کی پالیسی')}</Link></p>
+    <PhoneOtp initialPhone={phone} signupData={{full_name:fullName.trim(),role,city_id:cityId,area_id:areaId,text_first:textFirst}} onVerified={()=>navigate('/auth/sign-in',{replace:true})}/>
+    <button type="button" className="min-h-11 font-bold text-[#3044EE]" onClick={()=>setPhoneMode(false)}>{copy('Use email instead','ای میل استعمال کریں')}</button></div>
+  </AuthShell>
   if(confirmationSent)return <AuthShell title={copy('Check your email.','اپنا ای میل چیک کریں۔')} subtitle={copy('Confirm your Rozi Roti account.','اپنے روزی روٹی اکاؤنٹ کی تصدیق کریں۔')}>
     <div role="status" className="space-y-5 rounded-3xl border border-[#DCDDD5] bg-white p-6"><RotiProgress step={3} total={3}/><ShieldCheck className="h-10 w-10 text-[#3044EE]"/><p className="text-sm leading-relaxed">{copy('Check your inbox and spam folder for the confirmation link. If you already have an account, sign in or reset your password.','تصدیقی لنک کے لیے ان باکس اور اسپیم فولڈر دیکھیں۔ اگر اکاؤنٹ پہلے سے موجود ہے تو سائن ان کریں یا پاس ورڈ تبدیل کریں۔')}</p><Link to="/auth/sign-in" className="flex min-h-12 items-center justify-center rounded-full bg-[#3044EE] px-5 text-sm font-bold text-white">{t('auth.signInBtn')}</Link><Link to="/auth/forgot-password" className="block text-sm font-bold text-[#3044EE] underline">{copy('Reset password','پاس ورڈ تبدیل کریں')}</Link><button type="button" onClick={()=>setConfirmationSent(false)} className="min-h-11 text-sm font-semibold text-[#3044EE] underline">{copy('Change email address','ای میل درست کریں')}</button></div>
   </AuthShell>
@@ -278,10 +289,11 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
       {step===1&&<>
         {!defaultRole&&<div className="grid grid-cols-2 gap-2 rounded-full border border-[#DCDDD5] bg-white p-1">{(['customer','worker'] as const).map(r=><button key={r} type="button" aria-pressed={role===r} onClick={()=>setRole(r)} className={`min-h-12 rounded-full font-bold ${role===r?'bg-[#DBF86D]':'bg-white'}`}>{r==='customer'?copy('I need help','مجھے مدد چاہیے'):copy('I want work','مجھے کام چاہیے')}</button>)}</div>}
         <label className="grid gap-2 font-bold">{t('auth.fullName')}<input id="signup-name" required autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} className={field}/></label>
-        <label className="grid gap-2 font-bold">{copy('Mobile number (optional)','موبائل نمبر (اختیاری)')}<input id="signup-phone" type="tel" dir="ltr" autoComplete="tel" placeholder="0300 1234567" value={phone} onChange={e=>setPhone(e.target.value)} className={field}/></label>
+        <label className="grid gap-2 font-bold">{copy('Mobile number','موبائل نمبر')}<input id="signup-phone" type="tel" required dir="ltr" autoComplete="tel" placeholder="0300 1234567" value={phone} onChange={e=>setPhone(e.target.value)} className={field}/></label>
       </>}
       {step===2&&<LocationFields cityId={cityId} areaId={areaId} onChange={(c,a)=>{setCityId(c);setAreaId(a)}}/>}
       {step===3&&<>
+        {isPhoneAuthEnabled&&<button type="button" onClick={()=>setPhoneMode(true)} className="min-h-12 w-full rounded-full border border-[#3044EE] font-bold text-[#3044EE]">{copy('Register with mobile number instead','موبائل نمبر سے اکاؤنٹ بنائیں')}</button>}
         <label className="grid gap-2 font-bold">{t('auth.email')}<input id="signup-email" required type="email" dir="ltr" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className={field}/></label>
         <label className="grid gap-2 font-bold">{t('auth.password')}<input id="signup-password" required type="password" minLength={6} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className={field}/><span className="text-xs font-normal text-[#757781]">{t('auth.passwordMin')}</span></label>
         <CommunicationPreference value={textFirst} onChange={setTextFirst}/>

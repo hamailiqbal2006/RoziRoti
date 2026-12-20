@@ -4,6 +4,7 @@ import App from '../app/App'
 import { RoziRotiLogo } from '../components/brand/RoziRotiLogo'
 import { coversArea, findNearestArea, matchSupportedLocation } from '../data/catalog'
 import { setAppLanguage } from '../i18n'
+import { normalizePakistaniPhone } from '../lib/phoneAuth'
 import { formatPkr } from '../lib/formatting'
 import {
   ALLOWED_BOOKING_TRANSITIONS,
@@ -156,6 +157,7 @@ describe('Simple registration wizard', () => {
     render(<App />)
     expect(await screen.findByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
     fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Test Worker' } })
+    fireEvent.change(screen.getByLabelText('Mobile number'),{target:{value:'03001234567'}})
     fireEvent.click(screen.getByRole('button', {name:'Continue'}))
     expect(await screen.findByRole('progressbar')).toHaveAttribute('aria-valuenow','2')
     fireEvent.change(screen.getByLabelText('Province / region'), {target:{value:'Punjab'}})
@@ -220,4 +222,28 @@ describe('Worker shop location editing',()=>{
       else Reflect.deleteProperty(navigator,'geolocation')
     }
   })
+})
+
+describe('Pakistani mobile registration',()=>{
+ it('normalizes Pakistani mobile numbers and rejects invalid numbers',()=>{
+  expect(normalizePakistaniPhone('0300 1234567')).toBe('+923001234567')
+  expect(normalizePakistaniPhone('+92 300-1234567')).toBe('+923001234567')
+  expect(normalizePakistaniPhone('923001234567')).toBe('+923001234567')
+  expect(normalizePakistaniPhone('')).toBeNull()
+  expect(normalizePakistaniPhone('0511234567')).toBeNull()
+  expect(normalizePakistaniPhone('+447123456789')).toBeNull()
+ })
+ it('requires a mobile number for customer registration',async()=>{
+  window.history.pushState({},'', '/auth/sign-up')
+  render(<App/>)
+  fireEvent.change(await screen.findByLabelText('Full name'),{target:{value:'Test Customer'}})
+  fireEvent.click(screen.getByRole('button',{name:'Continue'}))
+  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow','1')
+  fireEvent.change(screen.getByLabelText('Mobile number'),{target:{value:'123'}})
+  fireEvent.click(screen.getByRole('button',{name:'Continue'}))
+  expect(await screen.findByText('Enter a valid Pakistani mobile number.')).toBeInTheDocument()
+  fireEvent.change(screen.getByLabelText('Mobile number'),{target:{value:'03001234567'}})
+  fireEvent.click(screen.getByRole('button',{name:'Continue'}))
+  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow','2')
+ })
 })

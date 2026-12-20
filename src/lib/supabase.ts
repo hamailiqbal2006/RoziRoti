@@ -15,6 +15,9 @@ export const isSupabaseConfigured =
   !supabaseUrl.includes('your-project-ref') &&
   !supabasePublishableKey.includes('your-supabase-publishable-key')
 
+// Enable only after a real SMS provider and OTP delivery have been tested.
+export const isPhoneAuthEnabled = isSupabaseConfigured && import.meta.env.VITE_PHONE_AUTH === '1'
+
 let clientInstance: SupabaseClient | null = null
 
 export function getSupabaseClient(): SupabaseClient {

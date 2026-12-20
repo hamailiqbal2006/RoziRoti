@@ -17,7 +17,7 @@ try {
   alter table storage.objects enable row level security;
   grant usage on schema storage to authenticated;
   grant select,insert on storage.objects to authenticated;
-  create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}');
+  create table auth.users(id uuid primary key,email text,phone text,raw_user_meta_data jsonb default '{}');
   create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
   grant usage on schema auth to anon,authenticated;
   grant execute on function auth.uid() to anon,authenticated;
@@ -30,8 +30,13 @@ try {
   await db.exec(sql)
   console.log('Applied',file)
  }
+ await assert.rejects(()=>db.query("insert into auth.users(id,email,raw_user_meta_data) values(gen_random_uuid(),'missing@example.test','{}')"),/valid Pakistani mobile number/)
+ const phoneOnly='de2d50af-d72a-4939-b3fa-bbec1facfe2a'
+ await db.query("insert into auth.users(id,phone,raw_user_meta_data) values($1,'923001234567','{}')",[phoneOnly])
+ const phoneProfile=(await db.query("select email,phone from public.profiles where id=$1",[phoneOnly])).rows[0]
+ assert.equal(phoneProfile.email,'');assert.equal(phoneProfile.phone,'+923001234567')
  for(const [id,name,role] of [[customer,'Customer','customer'],[worker,'Worker','worker'],[other,'Unrelated','admin'],[admin,'Moderator','customer']]) {
-  await db.query('insert into auth.users(id,email,raw_user_meta_data) values($1,$2,$3)',[id,name+'@example.test',JSON.stringify({full_name:name,role,city_id:'city-khi',area_id:'area-khi-dha'})])
+  await db.query('insert into auth.users(id,email,raw_user_meta_data) values($1,$2,$3)',[id,name+'@example.test',JSON.stringify({full_name:name,role,phone:'03000000000',city_id:'city-khi',area_id:'area-khi-dha'})])
  }
  await db.query("update public.profiles set role='admin' where id=$1",[admin])
  async function as(id){

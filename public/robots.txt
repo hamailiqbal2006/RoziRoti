@@ -1,0 +1,12 @@
+User-agent: *
+Disallow: /auth/
+Disallow: /dashboard
+Disallow: /worker/dashboard
+Disallow: /worker/profile
+Disallow: /worker/onboarding
+Disallow: /worker/register
+Disallow: /settings
+Disallow: /messages
+Disallow: /request/
+Disallow: /bookings/
+Disallow: /admin
