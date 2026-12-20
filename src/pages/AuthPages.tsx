@@ -1,7 +1,7 @@
 import { CommunicationPreference } from '../components/auth/CommunicationPreference'
 import { VerificationComingSoon } from '../components/auth/VerificationComingSoon'
 import { ArrowLeft, ArrowRight, KeyRound, ShieldCheck } from 'lucide-react'
-import { useEffect, useCallback, useState, type FormEvent } from 'react'
+import { useEffect, useCallback, useState, useRef, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { RotiProgress } from '../components/brand/RotiProgress'
@@ -11,6 +11,9 @@ import { useApp } from '../context/useApp'
 import { getAreasForCity, PAKISTAN_CITIES } from '../data/catalog'
 import { setAppLanguage, type SupportedLanguage } from '../i18n'
 import { DEMO_CREDENTIALS } from '../services/demoStore'
+import { AuthCaptcha } from '../components/auth/AuthCaptcha'
+import { captchaEnabled } from '../lib/captcha'
+import { useEmailThrottle, formatWait } from '../lib/emailThrottle'
 import { PhoneOtp } from '../components/auth/PhoneOtp'
 import { normalizePakistaniPhone } from '../lib/phoneAuth'
 import { getSupabaseClient, isSupabaseConfigured, isPhoneAuthEnabled } from '../lib/supabase'
@@ -83,6 +86,9 @@ export function SignInPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const busy=useRef(false)
+  const [captchaToken,setCaptchaToken]=useState('')
+  const [captchaAttempt,setCaptchaAttempt]=useState(0)
 
   const handleRedirectAfterAuth = useCallback((role: 'customer' | 'worker' | 'admin', needsOnboarding = false) => {
     const intent = consumeAuthIntent()
@@ -104,14 +110,17 @@ export function SignInPage() {
   }, [isDemoMode, isLoadingAuth, submitting, currentUser, currentWorkerProfile, handleRedirectAfterAuth])
 
   const submitCredentials = async (targetEmail: string, targetPassword: string) => {
+    if(busy.current || (captchaEnabled&&!captchaToken))return
+    busy.current=true
     setError(null)
     setSubmitting(true)
     try {
-      const { user } = await signIn(targetEmail, targetPassword)
+      const { user } = await signIn(targetEmail, targetPassword, captchaToken||undefined)
       handleRedirectAfterAuth(user.role)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in.')
     } finally {
+      busy.current=false;setCaptchaToken('');setCaptchaAttempt(n=>n+1)
       setSubmitting(false)
     }
   }
@@ -177,6 +186,7 @@ export function SignInPage() {
             />
           </div>
 
+          <AuthCaptcha onToken={setCaptchaToken} attempt={captchaAttempt}/>
           {error && (
             <p role="alert" className="rounded-2xl border border-[#C83232] bg-[#FFFFFF] px-4 py-2.5 text-xs font-semibold text-[#C83232]">
               {error}
@@ -185,7 +195,7 @@ export function SignInPage() {
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting||(captchaEnabled&&!captchaToken)}
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#3044EE] px-6 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#161822] disabled:opacity-60"
           >
             <span>{submitting ? t('auth.signingIn') : t('auth.signInBtn')}</span>
@@ -237,7 +247,7 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
   const {t,i18n}=useTranslation()
   const ur=i18n.language==='ur'
   const copy=(en:string,u:string)=>ur?u:en
-  const {signUp,consumeAuthIntent,location}=useApp()
+  const {signUp,consumeAuthIntent,location,isDemoMode}=useApp()
   const navigate=useNavigate()
   const [searchParams]=useSearchParams()
   const [role,setRole]=useState<'customer'|'worker'>(defaultRole??(searchParams.get('role')==='worker'?'worker':'customer'))
@@ -253,9 +263,26 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
   const [confirmationSent,setConfirmationSent]=useState(false)
   const [phoneMode,setPhoneMode]=useState(false)
   const [submitting,setSubmitting]=useState(false)
+  const busy=useRef(false)
+  const [captchaToken,setCaptchaToken]=useState('')
+  const [captchaAttempt,setCaptchaAttempt]=useState(0)
+  const [resendNotice,setResendNotice]=useState('')
+  const throttle=useEmailThrottle(email,!isDemoMode)
+  const resetCaptcha=()=>{setCaptchaToken('');setCaptchaAttempt(n=>n+1)}
+  const waitLabel=copy('Try again in ','دوبارہ کوشش کریں: ')+formatWait(throttle.remaining)
+  const resend=async()=>{
+    if(busy.current||throttle.remaining||(captchaEnabled&&!captchaToken)||!throttle.begin())return
+    busy.current=true;setSubmitting(true);setError('');setResendNotice('')
+    try{
+      const {error}=await getSupabaseClient().auth.resend({type:'signup',email:email.trim().toLowerCase(),options:{emailRedirectTo:window.location.origin+'/auth/sign-in',captchaToken:captchaToken||undefined}})
+      if(error)throw error
+      setResendNotice(copy('If confirmation is pending, check your inbox for a new link.','اگر تصدیق باقی ہے تو نئے لنک کے لیے ان باکس دیکھیں۔'))
+    }catch{setError(copy('Could not resend. Please wait and try again.','لنک دوبارہ نہیں بھیجا جا سکا۔ انتظار کریں اور دوبارہ کوشش کریں۔'))}
+    finally{busy.current=false;setSubmitting(false);resetCaptcha()}
+  }
   const field='min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-white px-4 text-base'
   const submit=async(e:FormEvent)=>{
-    e.preventDefault();setError('')
+    e.preventDefault();if(busy.current)return;setError('')
     if(step===1){
       if(fullName.trim().length<2){setError(copy('Enter your name.','اپنا نام لکھیں۔'));return}
       if(!normalizePakistaniPhone(phone)){setError(copy('Enter a valid Pakistani mobile number.','درست پاکستانی موبائل نمبر لکھیں۔'));return}
@@ -263,16 +290,17 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
     }
     if(step===2){if(!areaId){setError(copy('Choose your area.','اپنا علاقہ منتخب کریں۔'));return}setStep(3);return}
     if(password.length<6){setError(t('auth.passwordMin'));return}
-    setSubmitting(true)
+    if((captchaEnabled&&!captchaToken)||!throttle.begin())return
+    busy.current=true;setSubmitting(true)
     try {
-      const result=await signUp({role,fullName:fullName.trim(),phone:normalizePakistaniPhone(phone)!,textFirst,cityId,areaId,email:email.trim(),password})
+      const result=await signUp({role,fullName:fullName.trim(),phone:normalizePakistaniPhone(phone)!,textFirst,cityId,areaId,email:email.trim(),password,captchaToken:captchaToken||undefined})
       if(result.requiresEmailConfirmation){setConfirmationSent(true);return}
       const intent=consumeAuthIntent()
       navigate(role==='worker'?'/worker/onboarding':intent?.redirectTo??'/dashboard',{replace:true})
     }catch(err){
       const msg=err instanceof Error?err.message:''
       setError(/already|registered|exists/i.test(msg)?copy('This account already exists. Sign in or reset your password.','یہ اکاؤنٹ پہلے سے موجود ہے۔ سائن ان کریں یا پاس ورڈ تبدیل کریں۔'):copy('We could not create your account. Check your details and try again.','اکاؤنٹ نہیں بن سکا۔ معلومات چیک کریں اور دوبارہ کوشش کریں۔'))
-    }finally{setSubmitting(false)}
+    }finally{busy.current=false;setSubmitting(false);resetCaptcha()}
   }
   if(step===3&&phoneMode&&isPhoneAuthEnabled)return <AuthShell title={copy('Verify your mobile number','موبائل نمبر کی تصدیق کریں')} subtitle={copy('Create your account without an email address.','ای میل کے بغیر اپنا اکاؤنٹ بنائیں۔')}>
     <div className="space-y-5"><RotiProgress step={3} total={3}/><CommunicationPreference value={textFirst} onChange={setTextFirst}/>{role==='worker'&&<VerificationComingSoon/>}
@@ -281,7 +309,11 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
     <button type="button" className="min-h-11 font-bold text-[#3044EE]" onClick={()=>setPhoneMode(false)}>{copy('Use email instead','ای میل استعمال کریں')}</button></div>
   </AuthShell>
   if(confirmationSent)return <AuthShell title={copy('Check your email.','اپنا ای میل چیک کریں۔')} subtitle={copy('Confirm your Rozi Roti account.','اپنے روزی روٹی اکاؤنٹ کی تصدیق کریں۔')}>
-    <div role="status" className="space-y-5 rounded-3xl border border-[#DCDDD5] bg-white p-6"><RotiProgress step={3} total={3}/><ShieldCheck className="h-10 w-10 text-[#3044EE]"/><p className="text-sm leading-relaxed">{copy('Check your inbox and spam folder for the confirmation link. If you already have an account, sign in or reset your password.','تصدیقی لنک کے لیے ان باکس اور اسپیم فولڈر دیکھیں۔ اگر اکاؤنٹ پہلے سے موجود ہے تو سائن ان کریں یا پاس ورڈ تبدیل کریں۔')}</p><Link to="/auth/sign-in" className="flex min-h-12 items-center justify-center rounded-full bg-[#3044EE] px-5 text-sm font-bold text-white">{t('auth.signInBtn')}</Link><Link to="/auth/forgot-password" className="block text-sm font-bold text-[#3044EE] underline">{copy('Reset password','پاس ورڈ تبدیل کریں')}</Link><button type="button" onClick={()=>setConfirmationSent(false)} className="min-h-11 text-sm font-semibold text-[#3044EE] underline">{copy('Change email address','ای میل درست کریں')}</button></div>
+    <div role="status" className="space-y-5 rounded-3xl border border-[#DCDDD5] bg-white p-6"><RotiProgress step={3} total={3}/><ShieldCheck className="h-10 w-10 text-[#3044EE]"/><p className="text-sm leading-relaxed">{copy('Check your inbox and spam folder for the confirmation link. If you already have an account, sign in or reset your password.','تصدیقی لنک کے لیے ان باکس اور اسپیم فولڈر دیکھیں۔ اگر اکاؤنٹ پہلے سے موجود ہے تو سائن ان کریں یا پاس ورڈ تبدیل کریں۔')}</p><Link to="/auth/sign-in" className="flex min-h-12 items-center justify-center rounded-full bg-[#3044EE] px-5 text-sm font-bold text-white">{t('auth.signInBtn')}</Link><Link to="/auth/forgot-password" className="block text-sm font-bold text-[#3044EE] underline">{copy('Reset password','پاس ورڈ تبدیل کریں')}</Link><AuthCaptcha onToken={setCaptchaToken} attempt={captchaAttempt}/>
+    {resendNotice&&<p role="status" className="text-sm">{resendNotice}</p>}
+    {error&&<p role="alert" className="text-sm text-red-800">{error}</p>}
+    <button type="button" disabled={submitting||throttle.remaining>0||(captchaEnabled&&!captchaToken)} onClick={()=>void resend()} className="min-h-12 w-full rounded-full border border-[#3044EE] font-bold text-[#3044EE] disabled:opacity-50">{throttle.remaining?waitLabel:copy('Resend confirmation email','تصدیقی ای میل دوبارہ بھیجیں')}</button>
+    <button type="button" disabled={submitting} onClick={()=>{setConfirmationSent(false);setError('');resetCaptcha()}} className="min-h-11 text-sm font-semibold text-[#3044EE] underline">{copy('Change email address','ای میل درست کریں')}</button></div>
   </AuthShell>
   return <AuthShell title={role==='worker'?copy('Find work. Earn your rozi.','کام تلاش کریں۔ روزی کمائیں۔'):copy('Find help nearby.','اپنے قریب مدد تلاش کریں۔')} subtitle={copy('Create your account in three simple steps.','تین آسان مراحل میں اکاؤنٹ بنائیں۔')}>
     <form onSubmit={e=>void submit(e)} className="space-y-5">
@@ -300,10 +332,12 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
         {role==='worker'&&<VerificationComingSoon/>}
         <p className="text-xs text-[#686A73]">{copy('By creating an account you agree to the','اکاؤنٹ بنانے سے آپ متفق ہیں')} <Link to="/terms" className="underline" target="_blank">{copy('Terms','شرائط')}</Link> · <Link target="_blank" to="/privacy" className="underline">{copy('Privacy policy','رازداری کی پالیسی')}</Link></p>
       </>}
+      {step===3&&<AuthCaptcha onToken={setCaptchaToken} attempt={captchaAttempt}/>}
+      {step===3&&throttle.remaining>0&&<p role="status" className="text-sm text-[#686A73]">{waitLabel}</p>}
       {error&&<p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       <div className="flex items-center gap-3">
         {step>1&&<button type="button" disabled={submitting} className="min-h-12 rounded-full border border-[#DCDDD5] px-5 font-bold" onClick={()=>{setStep(s=>s-1);setError('')}}>{copy('Back','واپس')}</button>}
-        <button type="submit" disabled={submitting} className="flex flex-1 min-h-12 items-center justify-center gap-2 rounded-full bg-[#3044EE] px-5 font-bold text-white disabled:opacity-50">{submitting?copy('Creating...','اکاؤنٹ بن رہا ہے...'):step===3?copy('Create account','اکاؤنٹ بنائیں'):copy('Continue','آگے بڑھیں')}<ArrowRight className={`h-4 w-4 ${ur?'rotate-180':''}`}/></button>
+        <button type="submit" disabled={submitting||(step===3&&(throttle.remaining>0||(captchaEnabled&&!captchaToken)))} className="flex flex-1 min-h-12 items-center justify-center gap-2 rounded-full bg-[#3044EE] px-5 font-bold text-white disabled:opacity-50">{submitting?copy('Creating...','اکاؤنٹ بن رہا ہے...'):step===3?copy('Create account','اکاؤنٹ بنائیں'):copy('Continue','آگے بڑھیں')}<ArrowRight className={`h-4 w-4 ${ur?'rotate-180':''}`}/></button>
       </div>
       <p className="text-sm text-[#757781]">{t('auth.alreadyRegistered')} <Link to="/auth/sign-in" className="font-bold text-[#3044EE] underline">{t('auth.signInBtn')}</Link></p>
     </form>
@@ -311,21 +345,28 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
 }
 
 export function ForgotPasswordPage() {
-  const { t } = useTranslation()
-  const { requestPasswordReset } = useApp()
+  const { t,i18n } = useTranslation()
+  const ur=i18n.language==='ur'
+  const { requestPasswordReset,isDemoMode } = useApp()
   const [email, setEmail] = useState('')
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [pending,setPending]=useState(false)
+  const busy=useRef(false)
+  const [captchaToken,setCaptchaToken]=useState('')
+  const [captchaAttempt,setCaptchaAttempt]=useState(0)
+  const throttle=useEmailThrottle(email,!isDemoMode)
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    setError(null)
+    if(busy.current||(captchaEnabled&&!captchaToken)||!throttle.begin())return
+    busy.current=true;setPending(true);setError(null);setStatusMessage(null)
     try {
-      const res = await requestPasswordReset(email)
+      const res = await requestPasswordReset(email,captchaToken||undefined)
       setStatusMessage(res.message)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to send reset request.')
-    }
+    } catch {
+      setError(ur?'درخواست نہیں بھیجی جا سکی۔ انتظار کریں اور دوبارہ کوشش کریں۔':'Unable to send reset request. Please wait and try again.')
+    }finally{busy.current=false;setPending(false);setCaptchaToken('');setCaptchaAttempt(n=>n+1)}
   }
 
   return (
@@ -348,6 +389,7 @@ export function ForgotPasswordPage() {
           />
         </div>
 
+        <AuthCaptcha onToken={setCaptchaToken} attempt={captchaAttempt}/>
         {statusMessage && (
           <p className="rounded-2xl bg-[#DBF86D] px-4 py-3 text-xs font-bold text-[#161822]">
             {statusMessage}
@@ -361,10 +403,11 @@ export function ForgotPasswordPage() {
 
         <button
           type="submit"
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#3044EE] px-6 text-sm font-bold text-[#FFFFFF] hover:bg-[#161822]"
+          disabled={pending||throttle.remaining>0||(captchaEnabled&&!captchaToken)}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#3044EE] px-6 text-sm font-bold text-[#FFFFFF] hover:bg-[#161822] disabled:opacity-50"
         >
           <KeyRound className="h-4 w-4" />
-          <span>{t('auth.sendReset')}</span>
+          <span>{pending?(ur?'انتظار کریں…':'Sending…'):throttle.remaining?(ur?'دوبارہ کوشش کریں: ':'Try again in ')+formatWait(throttle.remaining):t('auth.sendReset')}</span>
         </button>
 
         <p className="text-sm text-[#757781]">

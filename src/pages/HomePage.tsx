@@ -49,7 +49,6 @@ export function HomePage() {
   } = useApp()
 
   const [introActive, setIntroActive] = useState<boolean>(shouldPlayIntroOnMount)
-  const [introRunKey, setIntroRunKey] = useState<number>(0)
   const [rotiRevealed, setRotiRevealed] = useState<boolean>(() => !shouldPlayIntroOnMount())
   const revealIntroRoti = useCallback(() => setRotiRevealed(true), [])
   const completeIntro = useCallback(() => setIntroActive(false), [])
@@ -180,18 +179,6 @@ export function HomePage() {
     navigate(targetUrl)
   }
 
-  const handleReplayIntro = () => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
-    try {
-      window.sessionStorage.removeItem('rr_intro_played')
-    } catch {
-      // ignore
-    }
-    setRotiRevealed(false)
-    setIntroRunKey((k) => k + 1)
-    setIntroActive(true)
-  }
-
   const blueBackdropOpacity = Math.max(
     0,
     1 - Math.max(0, (scrollProgress - 0.5) / 0.42),
@@ -201,7 +188,6 @@ export function HomePage() {
   return (
     <div className="min-h-dvh bg-[#F6F6F1] text-[#161822]">
       <CinematicOpening
-        key={introRunKey}
         active={introActive}
         onRotiRevealed={revealIntroRoti}
         onComplete={completeIntro}
@@ -528,7 +514,7 @@ export function HomePage() {
         </section>
       </main>
 
-      <SiteFooter onReplayIntro={handleReplayIntro} />
+      <SiteFooter />
       <LocationModal open={locationModalOpen} onClose={() => setLocationModalOpen(false)} />
     </div>
   )

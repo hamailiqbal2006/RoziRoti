@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react'
+import { useSessionActivity } from '../lib/sessionActivity'
 import { getSupabaseClient } from '../lib/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { DEFAULT_CATEGORIES, matchSupportedLocation, PAKISTAN_CITIES, getAreaById } from '../data/catalog'
@@ -111,6 +112,7 @@ export function LiveAppProvider({children}:PropsWithChildren) {
   const supabase=getSupabaseClient()
   const [data,setData]=useState<Snapshot>(EMPTY)
   const [uid,setUid]=useState<string|null>(null)
+  useSessionActivity(supabase,uid)
   const uidRef=useRef<string|null>(null)
   const generation=useRef(0)
   const sequence=useRef(0)
@@ -142,8 +144,9 @@ export function LiveAppProvider({children}:PropsWithChildren) {
   },[])
   useEffect(()=>{
     let mounted=true
-    const {data:listener}=supabase.auth.onAuthStateChange((_event,session)=>{
+    const {data:listener}=supabase.auth.onAuthStateChange((event,session)=>{
       if(!mounted)return
+      if(session&&(event==='PASSWORD_RECOVERY'||(event==='SIGNED_IN'&&!uidRef.current))){try{localStorage.setItem('rr_activity_'+session.user.id,String(Date.now()))}catch{/* unavailable */}}
       syncIdentity(session?.user.id??null)
       // Run database work outside the auth lock.
       window.setTimeout(()=>{if(mounted)void refresh().catch(showError).finally(()=>{if(mounted)setLoading(false)})},0)
@@ -216,14 +219,14 @@ export function LiveAppProvider({children}:PropsWithChildren) {
     categories:data.categories,workerProfiles:data.workers,allProfiles:data.profiles,
     requests:data.requests,quotations:data.quotations,bookings:data.bookings,
     conversations:data.conversations,messages:data.messages,reviews:data.reviews,reports:data.reports,
-    signIn:async(email,password)=>{
-      const {data:auth,error:e}=await supabase.auth.signInWithPassword({email:email.trim().toLowerCase(),password})
+    signIn:async(email,password,captchaToken)=>{
+      const {data:auth,error:e}=await supabase.auth.signInWithPassword({email:email.trim().toLowerCase(),password,options:{captchaToken}})
       if(e||!auth.user)throw new Error(e?.message??'Sign in failed')
       return {user:await fetchUser(auth.user.id)}
     },
     signUp:async(input)=>{
       const {data:auth,error:e}=await supabase.auth.signUp({email:input.email.trim().toLowerCase(),password:input.password,options:{
-        emailRedirectTo:window.location.origin+'/auth/sign-in',
+        emailRedirectTo:window.location.origin+'/auth/sign-in',captchaToken:input.captchaToken,
         data:{full_name:input.fullName.trim(),role:input.role,phone:input.phone,city_id:input.cityId,area_id:input.areaId,text_first:input.textFirst===true}
       }})
       if(e||!auth.user)throw new Error(e?.message??'Account creation failed')
@@ -236,8 +239,8 @@ export function LiveAppProvider({children}:PropsWithChildren) {
       if(e){setSigningOut(false);throw new Error(e.message)}
       syncIdentity(null);setAuthIntent(null);await refresh().catch(showError)
     },
-    requestPasswordReset:async(email)=>{
-      const {error:e}=await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(),{redirectTo:window.location.origin+'/auth/reset-password'})
+    requestPasswordReset:async(email,captchaToken)=>{
+      const {error:e}=await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(),{redirectTo:window.location.origin+'/auth/reset-password',captchaToken})
       if(e)throw new Error(e.message)
       return {message:ur?'اگر اکاؤنٹ موجود ہے تو پاس ورڈ تبدیل کرنے کا لنک بھیج دیا گیا ہے۔':'If an account exists, password reset instructions have been sent.'}
     },

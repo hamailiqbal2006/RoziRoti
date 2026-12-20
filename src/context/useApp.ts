@@ -25,6 +25,7 @@ export interface SignUpInput {
   areaId: string
   phone?: string
   textFirst?: boolean
+  captchaToken?: string
 }
 
 export interface CreateRequestInput {
@@ -74,10 +75,10 @@ export interface AppContextValue {
   messages: ChatMessage[]
   reviews: Review[]
   reports: Report[]
-  signIn: (email: string, password: string) => Promise<{ user: Profile; error?: string }>
+  signIn: (email: string, password: string, captchaToken?: string) => Promise<{ user: Profile; error?: string }>
   signUp: (input: SignUpInput) => Promise<{ user: Profile; error?: string; requiresEmailConfirmation?: boolean }>
   signOut: () => Promise<void>
-  requestPasswordReset: (email: string) => Promise<{ message: string }>
+  requestPasswordReset: (email: string, captchaToken?: string) => Promise<{ message: string }>
   setAccountLifecycle: (op: 'deactivate'|'request_deletion'|'reactivate') => Promise<void>
   updateOwnProfile: (
     patch: Partial<Pick<Profile, 'fullName' | 'phone' | 'cityId' | 'areaId' | 'avatarUrl' | 'textFirst'>>,

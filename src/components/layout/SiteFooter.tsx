@@ -5,11 +5,7 @@ import { RoziRotiLogo } from '../brand/RoziRotiLogo'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
-interface SiteFooterProps {
-  onReplayIntro?: () => void
-}
-
-export function SiteFooter({ onReplayIntro }: SiteFooterProps) {
+export function SiteFooter() {
   const { t,i18n } = useTranslation()
   const { currentUser, isDemoMode } = useApp()
 
@@ -28,15 +24,6 @@ export function SiteFooter({ onReplayIntro }: SiteFooterProps) {
           <div className="md:col-span-5">
             <RoziRotiLogo theme="dark" size="lg" />
 
-            {onReplayIntro && (
-              <button
-                type="button"
-                onClick={onReplayIntro}
-                className="mt-5 inline-flex min-h-10 items-center rounded-full border border-[#FFFFFF]/25 px-4 py-2 text-xs font-semibold text-[#FFFFFF] transition-colors hover:border-[#DBF86D] hover:text-[#DBF86D]"
-              >
-                {t('intro.replay')}
-              </button>
-            )}
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
@@ -110,10 +97,10 @@ export function SiteFooter({ onReplayIntro }: SiteFooterProps) {
 
         <div className="mt-6 flex flex-col justify-between gap-3 text-xs text-[#FFFFFF]/60 sm:flex-row sm:items-center">
           <p>© {CURRENT_YEAR} Rozi Roti.</p>
-          <p className="inline-flex items-center gap-2">
+          {isDemoMode && <p className="inline-flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-[#DBF86D]" />
-            {isDemoMode ? t('footer.demoIndicator') : t('footer.liveIndicator')}
-          </p>
+            {t('footer.demoIndicator')}
+          </p>}
         </div>
       </div>
       <div className="flex justify-center overflow-hidden px-[4%] pb-7 sm:pb-12" aria-hidden="true"><RoziRotiLogo theme="dark" size="footer"/></div>
