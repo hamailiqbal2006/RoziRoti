@@ -224,7 +224,7 @@ export function LiveAppProvider({children}:PropsWithChildren) {
     signUp:async(input)=>{
       const {data:auth,error:e}=await supabase.auth.signUp({email:input.email.trim().toLowerCase(),password:input.password,options:{
         emailRedirectTo:window.location.origin+'/auth/sign-in',
-        data:{full_name:input.fullName.trim(),role:input.role,phone:input.phone,city_id:input.cityId,area_id:input.areaId}
+        data:{full_name:input.fullName.trim(),role:input.role,phone:input.phone,city_id:input.cityId,area_id:input.areaId,text_first:input.textFirst===true}
       }})
       if(e||!auth.user)throw new Error(e?.message??'Account creation failed')
       if(!auth.session) return {user:{id:auth.user.id,role:input.role,fullName:input.fullName,email:input.email,suspended:false,createdAt:auth.user.created_at},requiresEmailConfirmation:true}
@@ -270,7 +270,12 @@ export function LiveAppProvider({children}:PropsWithChildren) {
       const path=attachmentUrl?await uploadMedia(supabase,PRIVATE_MEDIA,uid,attachmentUrl):undefined
       let audioUrl:string|undefined
       if(voice){const type=voice.blob.type.split(';')[0];const ext:Record<string,string>={'audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a','audio/mpeg':'mp3','audio/wav':'wav'};if(!ext[type]||voice.blob.size>4194304||voice.duration<1||voice.duration>90||path)throw new Error('Invalid voice note.');audioUrl=uid+'/'+crypto.randomUUID()+'.'+ext[type];const {error}=await supabase.storage.from(VOICE_MEDIA).upload(audioUrl,new Blob([voice.blob],{type}),{contentType:type,upsert:false});if(error)throw new Error(error.message)}
-      const {result,snapshot}=await mutate('message',{conversationId,body,attachmentUrl:path,audioUrl,audioDurationSeconds:voice?.duration});return need(snapshot.messages,result.id)
+      const {data:result,error:sendError}=await supabase.rpc('rr_action',{op:'message',payload:{conversationId,body,attachmentUrl:path,audioUrl,audioDurationSeconds:voice?.duration}})
+      if(sendError)throw new Error(sendError.message)
+      const id=(result as ActionResult)?.id
+      if(!id)throw new Error('Message confirmation unavailable.')
+      const snapshot=await refresh().catch(e=>{showError(e);return null})
+      return snapshot?.messages.find(m=>m.id===id)??{id,conversationId,senderId:uid,senderName:currentUser?.fullName??'',body:body.trim(),readBy:[uid],createdAt:new Date().toISOString()}
     },
     markConversationRead:(conversationId)=>{
       if(currentUser&&data.messages.some(m=>m.conversationId===conversationId&&!m.readBy.includes(currentUser.id)))void mutate('read',{conversationId}).catch(showError)
@@ -289,7 +294,7 @@ export function LiveAppProvider({children}:PropsWithChildren) {
   return <AppContext.Provider value={value}>
     {error&&<div role="alert" className="fixed bottom-4 inset-x-4 z-[90] mx-auto max-w-xl rounded-2xl bg-[#161822] p-4 text-white shadow-xl">
       <p className="text-sm font-semibold">{ur?'سرور سے رابطہ نہیں ہو سکا۔':'Unable to refresh live marketplace data.'}</p>
-      <p className="mt-1 text-xs">{error}</p>
+      <p className="mt-1 text-xs">{ur?'کنکشن چیک کریں۔':'Check your connection and try again.'}</p>
       <button type="button" className="mt-2 rounded-full bg-[#DBF86D] px-4 py-2 text-[#161822]" onClick={()=>void refresh().catch(showError)}>{ur?'دوبارہ کوشش کریں':'Retry'}</button>
     </div>}
     {children}

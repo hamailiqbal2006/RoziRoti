@@ -1,3 +1,4 @@
+import { serviceMatches } from '../lib/serviceSearch'
 import { compareWorkers, workerRating } from '../lib/workerRanking'
 import {
   ArrowDown,
@@ -141,22 +142,8 @@ export function HomePage() {
         if (selectedCategory !== 'all' && !wp.categorySlugs.includes(selectedCategory)) {
           return false
         }
-        if (query) {
-          const catNames = wp.categorySlugs
-            .map((slug) => t(`categories.${slug}`, { defaultValue: slug }))
-            .join(' ')
-          const haystack = [
-            wp.fullName,
-            wp.profession,
-            wp.bio,
-            ...wp.skills,
-            ...wp.categorySlugs,
-            catNames,
-          ]
-            .join(' ')
-            .toLowerCase()
-          if (!haystack.includes(query)) return false
-        }
+        if(query && !wp.available)return false
+        if(query && !serviceMatches(query,wp,wp.categorySlugs.map(slug=>t('categories.'+slug,{defaultValue:slug}))))return false
         return true
       })
 .sort((a,b)=>compareWorkers(a,b,reviews))
@@ -331,7 +318,7 @@ export function HomePage() {
                       type="search"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder={t('home.searchPlaceholder')}
+                      placeholder={isUrdu?'پنکھا خراب ہے…':'Try pankha kharab hai…'}
                       className="min-h-12 w-full rounded-2xl bg-[#FFFFFF] ps-11 pe-4 text-sm font-medium text-[#161822] placeholder:text-[#757781]"
                     />
                   </div>

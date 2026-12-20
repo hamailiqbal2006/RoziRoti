@@ -1,180 +1,48 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { Search, MessageCircle, ArrowUpRight, ChevronDown, Mail } from 'lucide-react'
 import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
 
-function EditorialPage({
-  eyebrow,
-  title,
-  sections,
-}: {
-  eyebrow: string
-  title: string
-  sections: { heading: string; body: string }[]
-}) {
-  return (
-    <div className="min-h-dvh bg-[#F6F6F1] text-[#161822]">
-      <SiteHeader />
-      <main className="mx-auto max-w-3xl px-[4%] pt-28 pb-20">
-        <span className="inline-flex rounded-full bg-[#DBF86D] px-3.5 py-1 text-xs font-bold text-[#161822] uppercase">
-          {eyebrow}
-        </span>
-        <h1 className="rr-display-section mt-4 text-[#161822]">{title}</h1>
-        <div className="mt-10 space-y-6">
-          {sections.map((sec) => (
-            <section key={sec.heading} className="rr-card p-6 sm:p-8">
-              <h2 className="font-display text-xl font-bold text-[#161822]">{sec.heading}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#757781] sm:text-base">
-                {sec.body}
-              </p>
-            </section>
-          ))}
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
-  )
-}
-
-export function HelpPage() {
-  const { t, i18n } = useTranslation()
-  const isUr = i18n.language === 'ur'
-  return (
-    <EditorialPage
-      eyebrow={t('footer.helpSupport')}
-      title={isUr ? 'روزی روٹی کیسے کام کرتی ہے۔' : 'How Rozi Roti works.'}
-      sections={
-        isUr
-          ? [
-              {
-                heading: 'کام کی درخواست',
-                body: 'اکاؤنٹ بنائے بغیر قریبی ماہرین دیکھیں۔ کام کی درخواست یا پیغام بھیجنے کے لیے سائن ان کریں۔',
-              },
-              {
-                heading: 'قیمت اور آف لائن ادائیگی',
-                body: 'ماہر آپ کے کام کی تفصیل دیکھ کر PKR میں قیمت کی پیشکش بھیجتا ہے۔ کام مکمل ہونے پر ادائیگی براہِ راست آپس میں طے ہوتی ہے۔',
-              },
-            ]
-          : [
-              {
-                heading: 'Requesting a service',
-                body: 'Browse available professionals in your city without an account. Sign in when you are ready to request a visit or message a technician.',
-              },
-              {
-                heading: 'Quotations & offline payments',
-                body: 'Professionals review your task details and send a PKR quotation. Once accepted, your booking is confirmed and settled directly in person upon completion.',
-              },
-            ]
-      }
-    />
-  )
-}
-
-export function PrivacyPage() {
-  const { t, i18n } = useTranslation()
-  const isUr = i18n.language === 'ur'
-  return (
-    <EditorialPage
-      eyebrow={t('footer.privacy')}
-      title={isUr ? 'مقام اور ذاتی معلومات کا تحفظ۔' : 'Location & personal privacy.'}
-      sections={
-        isUr
-          ? [
-              {
-                heading: 'لوکیشن کی اجازت',
-                body: 'براؤزر لوکیشن صرف آپ کے کلک کرنے پر طلب کی جاتی ہے۔ انکار کی صورت میں آپ دستی طور پر شہر اور علاقہ منتخب کر سکتے ہیں۔',
-              },
-              {
-                heading: 'ذاتی پتہ کی رازداری',
-                body: 'گھر یا دفتر کا مکمل پتہ صرف متعلقہ صارف اور منتخب ماہر کو نظر آتا ہے اور عوامی طور پر ظاہر نہیں کیا جاتا۔',
-              },
-            ]
-          : [
-              {
-                heading: 'Location permission',
-                body: 'Browser geolocation is requested only when you choose "Use my current location". Manual city and neighborhood selection always works if declined.',
-              },
-              {
-                heading: 'Private residential addresses',
-                body: 'Customer street addresses on service requests are restricted to the customer and assigned professional and are never shown publicly.',
-              },
-            ]
-      }
-    />
-  )
-}
-
-export function TermsPage() {
-  const { t, i18n } = useTranslation()
-  const isUr = i18n.language === 'ur'
-  return (
-    <EditorialPage
-      eyebrow={t('footer.terms')}
-      title={isUr ? 'استعمال کی شرائط۔' : 'Marketplace responsibilities.'}
-      sections={
-        isUr
-          ? [
-              {
-                heading: 'آزاد پیشہ ور افراد',
-                body: 'پلیٹ فارم پر موجود ماہرین خود اپنی قیمتیں اور دستیابی طے کرتے ہیں۔',
-              },
-            ]
-          : [
-              {
-                heading: 'Independent professionals',
-                body: 'Professionals set their own quotations and service neighborhoods. Demo profiles are explicitly labeled.',
-              },
-            ]
-      }
-    />
-  )
-}
-
-export function ContactPage() {
-  const { t, i18n } = useTranslation()
-  const isUr = i18n.language === 'ur'
-  return (
-    <EditorialPage
-      eyebrow={t('footer.contact')}
-      title={isUr ? 'رابطہ کریں۔' : 'Reach the team.'}
-      sections={[
-        {
-          heading: isUr ? 'معاونت' : 'Pilot support',
-          body: 'hello@roziroti.pk',
-        },
-      ]}
-    />
-  )
-}
-
-export function NotFoundPage() {
-  const { t } = useTranslation()
-  return (
-    <div className="min-h-dvh bg-[#F6F6F1] text-[#161822]">
-      <SiteHeader />
-      <main className="mx-auto max-w-3xl px-[4%] pt-28 pb-24">
-        <div className="rr-card p-8 sm:p-12">
-          <span className="inline-flex rounded-full bg-[#DBF86D] px-3.5 py-1 text-xs font-bold text-[#161822] uppercase">
-            404
-          </span>
-          <h1 className="rr-display-section mt-4">Page not found.</h1>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/"
-              className="inline-flex min-h-12 items-center rounded-full bg-[#3044EE] px-6 text-sm font-bold text-[#FFFFFF]"
-            >
-              rozi roti.
-            </Link>
-            <Link
-              to="/marketplace"
-              className="inline-flex min-h-12 items-center rounded-full border border-[#DCDDD5] bg-[#FFFFFF] px-6 text-sm font-bold text-[#161822]"
-            >
-              {t('nav.exploreServices')}
-            </Link>
-          </div>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
-  )
-}
+type Copy=[string,string]
+type Article={q:Copy;a:Copy;keywords:string}
+const articles:Article[]=[
+ {q:['How do I hire a worker?','کارکن کیسے بلوائیں؟'],a:['Choose a service and your area, open a worker profile and send a short request. Once accepted, discuss the job, location, timing and price in chat.','کام اور علاقہ منتخب کریں، کارکن کا پروفائل کھول کر درخواست بھیجیں۔ قبول ہونے پر کام، مقام، وقت اور قیمت چیٹ میں طے کریں۔'],keywords:'hire request booking kaam worker bulana کام درخواست'},
+ {q:['How do I join as a worker?','کارکن کے طور پر کیسے شامل ہوں؟'],a:['Create a worker account, verify your email, select services and coverage, then switch your availability on. Add photos and your public shop location from your dashboard.','کارکن اکاؤنٹ بنائیں، ای میل کی تصدیق کریں، کام اور علاقے منتخب کریں۔ ڈیش بورڈ سے تصاویر اور دکان کا مقام شامل کریں۔'],keywords:'register signup worker profile rozi account job کام پروفائل'},
+ {q:['How is the price decided?','قیمت کیسے طے ہوتی ہے؟'],a:['Discuss the total cost directly with the worker before work starts. A displayed starting price is not a final quote. Payments are agreed and made directly; Rozi Roti does not hold your money.','کام سے پہلے کارکن سے پوری قیمت طے کریں۔ ابتدائی قیمت حتمی نہیں۔ ادائیگی آپس میں ہوتی ہے، روزی روٹی رقم نہیں رکھتی۔'],keywords:'price payment cash paisa paise cost rate refund قیمت ادائیگی'},
+ {q:['Can I cancel a request?','درخواست منسوخ کر سکتا ہوں؟'],a:['Open the request or chat and choose Cancel before work starts. For an active job, discuss the issue with your worker and contact support if necessary.','کام شروع ہونے سے پہلے درخواست یا چیٹ سے منسوخ کریں۔ جاری کام میں مسئلہ ہو تو کارکن سے بات کریں یا مدد لیں۔'],keywords:'cancel rejected cancellation cancel karna منسوخ'},
+ {q:['Why is a worker unavailable?','کارکن دستیاب کیوں نہیں؟'],a:['Workers may turn off availability. Starting a job also prevents new requests until that job is marked done. Search another available worker or check later.','کارکن دستیابی بند کر سکتا ہے۔ کام شروع ہونے سے نئی درخواستیں بند ہو جاتی ہیں۔ دوسرے کارکن کو تلاش کریں۔'],keywords:'busy unavailable available masroof کام دستیاب'},
+ {q:['Why must I leave a rating?','ریٹنگ کیوں ضروری ہے؟'],a:['After completion, select an honest rating from 1 to 5. Comments are optional. New hiring requests unlock once your completed jobs are rated. Support and account settings remain accessible.','کام مکمل ہونے کے بعد ایک سے پانچ ستارے دیں۔ تحریری رائے اختیاری ہے۔ ریٹنگ کے بعد نئی درخواست بھیج سکتے ہیں۔'],keywords:'rating review stars rate feedback star ریٹنگ'},
+ {q:['My microphone or location does not work.','مائیک یا مقام کام نہیں کرتا۔'],a:['Open your browser site permissions and allow the microphone or location when needed. Microphone recording needs HTTPS or localhost. You can always type a message or select your area manually.','براؤزر میں مائیک یا مقام کی اجازت دیں۔ مائیک کے لیے HTTPS یا localhost چاہیے۔ ٹیکسٹ یا دستی علاقہ ہمیشہ استعمال کر سکتے ہیں۔'],keywords:'mic microphone audio voice location gps permission map آواز مائیک مقام'},
+ {q:['I forgot my password or cannot sign in.','پاس ورڈ بھول گیا یا لاگ ان نہیں ہو رہا۔'],a:['Use Forgot password on the sign-in page. Check your inbox and spam folder for the email. If you already registered, do not create another account.','سائن ان پر پاس ورڈ بھول گئے کا انتخاب کریں۔ ای میل اور اسپیم فولڈر دیکھیں۔ دوبارہ اکاؤنٹ نہ بنائیں۔'],keywords:'password login account email reset sign verification pass bhool پاس ورڈ ای میل'},
+ {q:['How do I report a safety issue?','حفاظتی مسئلہ کیسے رپورٹ کریں؟'],a:['Use Report or Block in the conversation menu. Avoid sharing identity documents, payment codes or unnecessary personal information. If you are in immediate danger, contact local emergency services.','چیٹ کے مینو میں رپورٹ یا بلاک کریں۔ شناختی دستاویزات، ادائیگی کوڈ یا غیر ضروری ذاتی معلومات نہ دیں۔ فوری خطرے میں مقامی ایمرجنسی سروسز سے رابطہ کریں۔'],keywords:'report block scam danger fraud abuse police harassment safety شکایت رپورٹ'},
+ {q:['Are workers identity-verified?','کیا کارکنوں کی شناخت تصدیق شدہ ہے؟'],a:['A profile’s verification badge is not a guarantee of safety or quality. CNIC and police character certificate checks are planned but not currently available. Do not upload these documents.','تصدیق کا نشان حفاظت یا معیار کی ضمانت نہیں۔ شناختی کارڈ اور پولیس کریکٹر سرٹیفکیٹ کی سہولت ابھی دستیاب نہیں۔ دستاویزات اپ لوڈ نہ کریں۔'],keywords:'cnic police character certificate verification identity شناختی پولیس'},
+ {q:['How do I change or delete my account?','اکاؤنٹ تبدیل یا حذف کیسے کریں؟'],a:['Open Account settings to update details, request password reset, deactivate, or request deletion. Deletion requests are reviewed manually and are not instant. Close open work before deactivation.','اکاؤنٹ سیٹنگز سے تفصیلات، پاس ورڈ، غیر فعال یا حذف کرنے کی درخواست دیں۔ حذف فوری نہیں، درخواست کا جائزہ لیا جاتا ہے۔'],keywords:'delete deactivate profile update privacy remove account حذف اکاؤنٹ'},
+ {q:['Can I communicate using text only?','کیا صرف تحریری بات ہو سکتی ہے؟'],a:['Yes. In account settings, you can optionally share a text-first communication preference with chat partners. It is not displayed on your public profile and you can turn it off.','جی ہاں۔ اکاؤنٹ سیٹنگز میں تحریری گفتگو کی ترجیح اختیاری طور پر چیٹ ساتھیوں سے شیئر کریں۔ عوامی پروفائل پر نہیں دکھائی جاتی۔'],keywords:'deaf hearing disability accessibility text سماعت معذوری تحریری'}
+]
+function Page({title,children}:{title:string;children:React.ReactNode}){return <div className="min-h-dvh bg-[#F6F6F1]"><SiteHeader/><main className="mx-auto max-w-4xl px-4 pb-16 pt-24 sm:pt-28"><h1 className="font-display text-4xl font-bold tracking-tight sm:text-6xl">{title}</h1>{children}</main><SiteFooter/></div>}
+function useCopy(){const {i18n}=useTranslation();return (pair:Copy)=>pair[i18n.language==='ur'?1:0]}
+function Answers({all=false}:{all?:boolean}){const c=useCopy();const [q,setQ]=useState('');const tokens=q.toLowerCase().trim().split(/\s+/).filter(Boolean);const results=articles.map(a=>({a,score:tokens.reduce((n,t)=>n+([a.q.join(' '),a.keywords].join(' ').toLowerCase().includes(t)?1:0),0)})).filter(x=>!tokens.length||x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.a);return <div className="mt-6"><label className="relative block"><Search className="absolute start-4 top-4 size-5 text-[#686A73]"/><input aria-label={c(['Search help','مدد تلاش کریں'])} value={q} onChange={e=>setQ(e.target.value)} placeholder={c(['What do you need help with?','آپ کو کس بارے میں مدد چاہیے؟'])} className="min-h-14 w-full rounded-2xl border bg-white ps-12 pe-4"/></label><div className="mt-4 divide-y rounded-3xl border bg-white px-5">{(all||q?results:results.slice(0,6)).map(item=><details key={item.q[0]} className="py-4"><summary className="flex cursor-pointer items-center justify-between gap-3 font-bold list-none">{c(item.q)}<ChevronDown className="size-4 shrink-0"/></summary><p className="mt-3 text-sm leading-relaxed text-[#555966]">{c(item.a)}</p></details>)}{!results.length&&<p className="py-6 text-sm">{c(['No matching answer. Try another word or contact support.','جواب نہیں ملا۔ دوسرا لفظ لکھیں یا مدد سے رابطہ کریں۔'])}</p>}</div></div>}
+export function HelpPage(){const c=useCopy();return <Page title={c(['Help & support','مدد اور معاونت'])}><Answers/><div className="mt-5 flex flex-wrap gap-3"><Link className="rounded-full border bg-white px-5 py-3 font-bold" to="/faq">{c(['All FAQs','تمام سوالات'])}</Link><Link className="flex items-center gap-2 rounded-full bg-[#3044EE] px-5 py-3 font-bold text-white" to="/contact"><MessageCircle className="size-4"/>{c(['Contact us','رابطہ کریں'])}</Link></div></Page>}
+export function FaqPage(){const c=useCopy();return <Page title={c(['Frequently asked questions','اکثر پوچھے گئے سوالات'])}><Answers all/><Link to="/contact" className="mt-5 inline-block rounded-full bg-[#3044EE] px-5 py-3 font-bold text-white">{c(['Still need help?','مزید مدد چاہیے؟'])}</Link></Page>}
+export function ContactPage(){const c=useCopy();const email=import.meta.env.VITE_SUPPORT_EMAIL?.trim()||'';return <Page title={c(['Contact us','رابطہ کریں'])}><Answers/><div className="mt-5 rounded-3xl border bg-white p-5 sm:p-7"><Mail className="size-7 text-[#3044EE]"/><h2 className="mt-3 text-xl font-bold">{c(['Still need help?','مزید مدد چاہیے؟'])}</h2>{email?<a href={'mailto:'+email} className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#3044EE] px-5 py-3 font-bold text-white">{c(['Email support','ای میل کریں'])}<ArrowUpRight className="size-4"/></a>:<p className="mt-2 text-sm text-[#686A73]">{c(['Email support is not yet configured. For a conversation issue, use Report in the chat menu.','ای میل سپورٹ ابھی دستیاب نہیں۔ چیٹ کے مسئلے کے لیے رپورٹ کا استعمال کریں۔'])}</p>}<Link to="/messages" className="mt-4 block text-sm font-bold text-[#3044EE]">{c(['Open messages','پیغامات کھولیں'])}</Link></div></Page>}
+function Policy({title,sections}:{title:Copy;sections:[Copy,Copy][]}){const c=useCopy();return <Page title={c(title)}><div className="mt-6 rounded-3xl border bg-white p-5 sm:p-8 space-y-7"><p className="text-xs text-[#686A73]">{c(['Last updated: 20 December 2026','آخری تازہ کاری: ۲۰ دسمبر ۲۰۲۶'])}</p>{sections.map(([h,b])=><section key={h[0]}><h2 className="text-xl font-bold">{c(h)}</h2><p className="mt-2 text-sm leading-relaxed text-[#555966]">{c(b)}</p></section>)}<Link className="font-bold text-[#3044EE]" to="/contact">{c(['Privacy or account question? Contact us.','رازداری یا اکاؤنٹ کے بارے میں سوال؟ رابطہ کریں۔'])}</Link></div></Page>}
+export function PrivacyPage(){return <Policy title={['Privacy policy','رازداری کی پالیسی']} sections={[
+ [['What we collect','ہم کیا جمع کرتے ہیں'],['Account name, email, optional phone, selected area, worker profile and work photos; requests, booking history, ratings, reports, chat messages, images and audio you choose to send. Authentication and storage are hosted by Supabase.','نام، ای میل، اختیاری نمبر، علاقہ، کارکن پروفائل، کام کی تصاویر، درخواستیں، کام کی تاریخ، ریٹنگ، رپورٹ اور بھیجے گئے پیغامات، تصاویر اور آواز۔ تصدیق اور اسٹوریج Supabase پر ہیں۔']],
+ [['How we use information','معلومات کا استعمال'],['To authenticate you, find workers in your area, deliver requests and messages, manage availability, display reviews, moderate abuse and maintain the service.','تصدیق، کارکن تلاش کرنے، درخواستیں اور پیغامات پہنچانے، دستیابی، ریٹنگ اور شکایات کے انتظام کے لیے۔']],
+ [['What people can see','دوسروں کو کیا نظر آتا ہے'],['Public worker listings show their work profile, photos, chosen shop location and ratings. A customer’s exact address is restricted to their account and assigned worker after acceptance, and authorized moderation staff where needed. Chats and attachments are limited to participants; reports are available to authorized moderators.','عوامی پروفائل میں کام، تصاویر، منتخب دکان کا مقام اور ریٹنگ دکھتی ہے۔ گاہک کا درست پتہ قبول ہونے کے بعد متعلقہ کارکن، گاہک اور ضرورت پر مجاز ٹیم تک محدود ہے۔ چیٹ ساتھیوں اور رپورٹ مجاز ٹیم تک محدود ہے۔']],
+ [['Location and microphone','مقام اور مائیک'],['Location and microphone access are requested when you choose those features. Shop coordinates are public only when saved as a shop location. Google Maps opens externally when you click the map link. You can revoke permissions through your browser.','مقام اور مائیک کی اجازت آپ کے انتخاب پر مانگی جاتی ہے۔ دکان کا مقام محفوظ کرنے پر عوامی ہوتا ہے۔ نقشہ بیرونی Google Maps پر کھلتا ہے۔ براؤزر سے اجازت ختم کر سکتے ہیں۔']],
+ [['Accessibility preference','رسائی کی ترجیح'],['Text-first communication is voluntary. When enabled, a chat partner receives a respectful notice; the preference is not included in public worker listings. Change it in account settings at any time.','تحریری گفتگو کی ترجیح اختیاری ہے۔ منتخب ہونے پر چیٹ ساتھی کو اطلاع دی جاتی ہے۔ عوامی پروفائل پر نہیں دکھائی جاتی۔ سیٹنگز میں تبدیل کریں۔']],
+ [['Security and retention','حفاظت اور ریکارڈ'],['Access controls restrict account data. We keep account and work records to provide the service and resolve reports. Do not send CNIC, police certificates, passwords or payment codes. Deletion requests are manually reviewed; records are not instantly erased.','رسائی کے اصول معلومات محدود کرتے ہیں۔ سروس اور شکایات کے لیے ریکارڈ محفوظ رہتا ہے۔ شناختی کارڈ، پولیس سرٹیفکیٹ، پاس ورڈ یا ادائیگی کوڈ نہ بھیجیں۔ حذف کی درخواست کا جائزہ لیا جاتا ہے۔']],
+ [['Your choices','آپ کے اختیارات'],['Update your details, remove public shop location, switch off text-first preference, deactivate or request deletion in account settings. You may also clear browser site data.','سیٹنگز سے معلومات تبدیل کریں، دکان کا مقام ہٹائیں، تحریری ترجیح بند کریں، اکاؤنٹ غیر فعال یا حذف کی درخواست دیں۔ براؤزر کا ڈیٹا بھی صاف کر سکتے ہیں۔']]
+]}/>}
+export function TermsPage(){return <Policy title={['Terms of service','استعمال کی شرائط']} sections={[
+ [['Using Rozi Roti','روزی روٹی کا استعمال'],['Use an accurate account and only request or offer lawful services you are able to perform safely. Keep account credentials private. Do not impersonate others, harass users, send spam or share illegal content.','درست اکاؤنٹ استعمال کریں اور صرف جائز اور محفوظ کام پیش کریں۔ اکاؤنٹ کی معلومات محفوظ رکھیں۔ جعل سازی، ہراسانی، اسپیم اور غیر قانونی مواد منع ہے۔']],
+ [['Independent workers','آزاد کارکن'],['Rozi Roti connects customers and independent workers. Workers set their own availability, coverage and price. Customers should check suitability, qualifications and the agreed scope before work begins. Verification badges are not a guarantee.','روزی روٹی گاہک اور آزاد کارکن ملاتی ہے۔ کارکن دستیابی، علاقہ اور قیمت خود طے کرتے ہیں۔ کام سے پہلے مہارت اور تفصیل چیک کریں۔ تصدیق کا نشان ضمانت نہیں۔']],
+ [['Requests and payment','درخواست اور ادائیگی'],['A request opens discussion when accepted; it is not a purchase. Agree pricing, materials and timing directly before Start work. Payments are made directly between the parties; the platform does not collect or guarantee payments.','درخواست قبول ہونے پر بات چیت شروع ہوتی ہے، خریداری نہیں۔ کام شروع کرنے سے پہلے قیمت، سامان اور وقت طے کریں۔ ادائیگی فریقین کرتے ہیں، پلیٹ فارم ضمانت نہیں دیتا۔']],
+ [['Completion and reviews','تکمیل اور ریٹنگ'],['Workers mark work completed only when finished. Customers must give an honest 1–5 star rating before a new request; comments are optional. Fake, retaliatory or manipulated reviews may be moderated.','کارکن کام ختم ہونے پر مکمل کریں۔ گاہک نئی درخواست سے پہلے ایماندارانہ ریٹنگ دیں۔ رائے اختیاری ہے۔ جعلی ریٹنگ پر کارروائی ہو سکتی ہے۔']],
+ [['Safety and disputes','حفاظت اور تنازع'],['Raise concerns through chat reporting or support. Do not enter unsafe situations or send private documents. We may restrict accounts for abuse while investigating reports. The service does not replace emergency assistance.','شکایت چیٹ رپورٹ یا سپورٹ سے کریں۔ غیر محفوظ صورتحال یا نجی دستاویزات سے بچیں۔ شکایات کے دوران اکاؤنٹ محدود ہو سکتا ہے۔ سروس ایمرجنسی مدد کا متبادل نہیں۔']],
+ [['Account and service changes','اکاؤنٹ اور سروس کی تبدیلی'],['You can deactivate or request deletion after closing open jobs. Account deletion is subject to manual review. Features may change; identity-document checks are not available in this release.','کھلے کام بند کرنے کے بعد اکاؤنٹ غیر فعال یا حذف کی درخواست دیں۔ حذف کا دستی جائزہ ہوتا ہے۔ سہولیات تبدیل ہو سکتی ہیں؛ شناختی دستاویز کی تصدیق ابھی دستیاب نہیں۔']]
+]}/>}
+export function NotFoundPage(){const c=useCopy();return <Page title={c(['Page not found','صفحہ نہیں ملا'])}><Link to="/" className="mt-6 inline-flex rounded-full bg-[#3044EE] px-5 py-3 font-bold text-white">{c(['Go home','گھر جائیں'])}</Link></Page>}

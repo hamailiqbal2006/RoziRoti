@@ -13,7 +13,7 @@ import { getInitials } from '../lib/formatting'
 
 export function MessagesPage() {
   const { t, i18n } = useTranslation()
-  const {ask}=useDialog()
+  const {ask,busy:dialogBusy}=useDialog()
   const { conversationId } = useParams<{ conversationId?: string }>()
   const navigate = useNavigate()
   const {
@@ -135,6 +135,15 @@ export function MessagesPage() {
   const otherParticipantName =
     activeConversation?.participantNames[otherParticipantId] ?? 'Participant'
 
+  const noticeSeen=useRef(new Set<string>())
+  const textFirst=!!activeConversation?.textFirstParticipantIds?.includes(otherParticipantId)
+  useEffect(()=>{
+    if(!textFirst||!activeConversation||!currentUser||dialogBusy||(!conversationId&&window.innerWidth<1024))return
+    const key=currentUser.id+':'+activeConversation.id
+    if(noticeSeen.current.has(key))return
+    noticeSeen.current.add(key)
+    void ask({title:isUrdu?'تحریری بات چیت بہتر ہے':'Text communication preferred',description:isUrdu?'آپ کے ساتھی کو سماعت میں دشواری ہو سکتی ہے۔ براہ کرم احترام سے واضح الفاظ میں لکھیں۔':'This person has opted to share a hearing-related text-first preference. Please communicate respectfully using clear written messages.',confirmLabel:isUrdu?'ٹھیک ہے':'Got it',notice:true})
+  },[textFirst,activeConversation,currentUser,dialogBusy,conversationId,ask,isUrdu])
   const filteredConversations=myConversations.filter(conv=>{if(filter==='unread'&&!messages.some(m=>m.conversationId===conv.id&&!m.readBy.includes(currentUser?.id??'')))return false;if(filter==='active'&&(!conv.bookingId||['Completed','Rejected','Cancelled'].includes(bookings.find(b=>b.id===conv.bookingId)?.status??'')))return false;const id=conv.participantIds.find(x=>x!==currentUser?.id)??'';return (conv.participantNames[id]??'').toLowerCase().includes(search.toLowerCase())||conv.lastMessagePreview.toLowerCase().includes(search.toLowerCase())})
   const isBlocked = Boolean(activeConversation && activeConversation.blockedBy.length > 0)
   const ownBlocked=!!currentUser&&!!activeConversation?.blockedBy.includes(currentUser.id)
@@ -192,7 +201,7 @@ export function MessagesPage() {
                           selected ? 'text-[#4C5267]' : 'text-[#757781]'
                         }`}
                       >
-                        {conv.lastMessagePreview.startsWith('Work status: ')?t('booking.statuses.'+conv.lastMessagePreview.slice(13),{defaultValue:conv.lastMessagePreview}):conv.lastMessagePreview==='Voice note'?c('Voice message','صوتی پیغام'):conv.lastMessagePreview==='Shared an image attachment.'?c('Photo','تصویر'):conv.lastMessagePreview}
+                        {(()=>{const m=messages.filter(x=>x.conversationId===conv.id&&!x.eventStatus).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0];return m?.audioUrl?c('Voice note','صوتی پیغام'):m?.attachmentUrl?(!m.body||m.body==='Shared an image attachment.'?c('Photo','تصویر'):m.body):m?.body||c('No messages yet','ابھی کوئی پیغام نہیں')})()}
                         {conv.bookingId&&<span className="block mt-1 font-bold">{t('booking.statuses.'+(bookings.find(b=>b.id===conv.bookingId)?.status??'Requested'))}</span>}
                       </p>
                     </div>

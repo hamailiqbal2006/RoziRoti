@@ -57,6 +57,7 @@ export interface Profile {
   avatarUrl?: string
   cityId?: string
   areaId?: string
+  textFirst?: boolean
   suspended: boolean
   deactivatedAt?: string
   deletionRequestedAt?: string
@@ -79,6 +80,9 @@ export interface WorkerProfile {
   busy?: boolean
   reserved?: boolean
   manualAvailable?: boolean
+  shopAddress?: string
+  shopLat?: number | null
+  shopLng?: number | null
   pricingNote: string
   startingPricePkr: number | null
   portfolio: PortfolioItem[]
@@ -159,6 +163,7 @@ export interface Conversation {
   participantIds: string[]
   participantNames: Record<string, string>
   participantRoles: Record<string, UserRole>
+  textFirstParticipantIds?: string[]
   blockedBy: string[]
   lastMessageAt: string
   lastMessagePreview: string

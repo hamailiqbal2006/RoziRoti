@@ -1,3 +1,4 @@
+import { CommunicationPreference } from '../components/auth/CommunicationPreference'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { User, ShieldCheck, Languages, ArrowLeft } from 'lucide-react'
@@ -15,6 +16,7 @@ export function AccountSettingsPage(){
  const {currentUser,updateOwnProfile,setAccountLifecycle}=useApp()
  const {i18n}=useTranslation();const ur=i18n.language==='ur',c=(en:string,u:string)=>ur?u:en
  const [name,setName]=useState(currentUser?.fullName??''),[phone,setPhone]=useState(currentUser?.phone??'')
+ const [textFirst,setTextFirst]=useState(currentUser?.textFirst??false)
  const [city,setCity]=useState(currentUser?.cityId??PAKISTAN_CITIES[0].id),[area,setArea]=useState(currentUser?.areaId??getAreasForCity(city)[0]?.id??'')
  const [pending,setPending]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('')
  const run=async(fn:()=>Promise<unknown>,done:string)=>{setPending(true);setError('');setMessage('');try{await fn();setMessage(done)}catch(e){setError(e instanceof Error?e.message:c('Please try again.','دوبارہ کوشش کریں۔'))}finally{setPending(false)}}
@@ -26,10 +28,11 @@ export function AccountSettingsPage(){
  return <div className="min-h-dvh bg-[#F6F6F1]"><SiteHeader/><main className="mx-auto max-w-5xl px-4 pt-28 pb-12">
  <Link to={home} className="inline-flex items-center gap-2 text-sm font-bold"><ArrowLeft className="size-4"/>{c('Dashboard','ڈیش بورڈ')}</Link><h1 className="mt-4 font-display text-4xl sm:text-6xl font-bold">{c('Your account.','آپ کا اکاؤنٹ۔')}</h1>
  {currentUser.deactivatedAt?<section className={card+' mt-6'}><h2 className="text-2xl font-bold">{currentUser.deletionRequestedAt?c('Deletion requested','حذف کرنے کی درخواست'):c('Account deactivated','اکاؤنٹ غیر فعال')}</h2><p className="mt-3 text-sm">{currentUser.deletionRequestedAt?c('Your account is hidden. Support must review your deletion request; the data has not yet been deleted. Reactivating withdraws the request.','اکاؤنٹ چھپا دیا گیا ہے۔ حذف کرنے کی درخواست کا جائزہ باقی ہے۔ دوبارہ فعال کرنے سے درخواست واپس ہو جائے گی۔'):c('Your profile is hidden and marketplace actions are disabled.','پروفائل چھپا دیا گیا ہے۔')}</p><button disabled={pending} onClick={()=>lifecycle('reactivate')} className="mt-5 rounded-full bg-[#DBF86D] px-6 py-3 font-bold">{c('Reactivate account','اکاؤنٹ دوبارہ فعال کریں')}</button></section>:<div className="mt-6 grid gap-4 md:grid-cols-2">
- <form className={card+' space-y-4'} onSubmit={e=>{e.preventDefault();if(phone.trim()&&!/^(?:\+92|92|0)3[0-9]{9}$/.test(phone.replace(/[\s-]/g,''))){setError(c('Enter a valid Pakistani mobile number.','درست پاکستانی موبائل نمبر لکھیں۔'));return}void run(()=>updateOwnProfile({fullName:name.trim(),phone:phone.trim(),cityId:city,areaId:area}),c('Profile saved.','پروفائل محفوظ ہوگیا۔'))}}>
+ <form className={card+' space-y-4'} onSubmit={e=>{e.preventDefault();if(phone.trim()&&!/^(?:\+92|92|0)3[0-9]{9}$/.test(phone.replace(/[\s-]/g,''))){setError(c('Enter a valid Pakistani mobile number.','درست پاکستانی موبائل نمبر لکھیں۔'));return}void run(()=>updateOwnProfile({fullName:name.trim(),phone:phone.trim(),textFirst,cityId:city,areaId:area}),c('Profile saved.','پروفائل محفوظ ہوگیا۔'))}}>
  <h2 className="flex gap-2 items-center text-xl font-bold"><User className="size-5 text-[#3044EE]"/>{c('Profile','پروفائل')}</h2>
  <label className="grid gap-2 text-sm font-bold">{c('Full name','پورا نام')}<input className={field} required minLength={2} maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></label>
  <label className="grid gap-2 text-sm font-bold">{c('Mobile number (optional)','موبائل نمبر (اختیاری)')}<input type="tel" dir="ltr" className={field} value={phone} onChange={e=>setPhone(e.target.value)}/></label>
+ <CommunicationPreference value={textFirst} onChange={setTextFirst}/>
  <LocationFields cityId={city} areaId={area} onChange={(x,y)=>{setCity(x);setArea(y)}}/>
  <button disabled={pending} className="w-full rounded-full bg-[#3044EE] px-5 py-3 font-bold text-white">{c('Save changes','تبدیلیاں محفوظ کریں')}</button></form>
  <div className="space-y-4">

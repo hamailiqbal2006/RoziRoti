@@ -76,3 +76,12 @@
 - Hosted request insert guard and demo validation prevent new requests until every prior completed booking is rated. No change to availability/reservation logic or existing reviews.
 - Typecheck, lint, 13 application tests, production build, isolated database and rollback-only hosted workflow checks passed. Hosted security advisor currently reports leaked-password protection disabled; no new warning from this migration.
 - Final manual browser/mobile check of dialogs and realtime review arrival is still required; prior build size warning remains.
+
+## Launch polish (short requests, profiles, accessibility)
+- Short job descriptions are accepted from three characters; client validation and microphone explanations use branded UI.
+- English, Urdu and Roman Urdu keyword matching is local and deterministic; it does not call an external AI API.
+- Workers can edit their hosted public profile, portfolio and optional public shop location. Google Maps links use the supplied shop address or coordinates.
+- Optional text-first communication preferences are shared with chat participants, not public directory listings.
+- Dedicated bilingual privacy, terms, FAQ, help and contact pages; configure VITE_SUPPORT_EMAIL to enable email contact. Legal documents require operator review before public launch.
+- Cloudflare Pages SPA routing and baseline security headers provided. The browser publishable Supabase key is public by design; never expose secret/service-role keys.
+- Typecheck, lint, 20 application tests, isolated DB workflow test, hosted rollback workflow test and production build passed. Real-browser/mobile visual QA remains pending (Chromium missing in test environment).

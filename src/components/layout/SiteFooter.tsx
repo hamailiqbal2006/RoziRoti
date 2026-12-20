@@ -10,7 +10,7 @@ interface SiteFooterProps {
 }
 
 export function SiteFooter({ onReplayIntro }: SiteFooterProps) {
-  const { t } = useTranslation()
+  const { t,i18n } = useTranslation()
   const { currentUser, isDemoMode } = useApp()
 
   const accountLink = currentUser
@@ -27,9 +27,7 @@ export function SiteFooter({ onReplayIntro }: SiteFooterProps) {
         <div className="grid grid-cols-1 gap-10 border-b border-[#FFFFFF]/12 pb-12 md:grid-cols-12">
           <div className="md:col-span-5">
             <RoziRotiLogo theme="dark" size="lg" />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#FFFFFF]/75">
-              {t('footer.tagline')}
-            </p>
+
             {onReplayIntro && (
               <button
                 type="button"
@@ -81,6 +79,7 @@ export function SiteFooter({ onReplayIntro }: SiteFooterProps) {
                     {t('footer.helpSupport')}
                   </Link>
                 </li>
+                <li><Link to="/faq" className="hover:text-[#DBF86D]">{i18n.language==='ur'?'اکثر پوچھے گئے سوالات':'FAQs'}</Link></li>
                 <li>
                   <Link to="/contact" className="hover:text-[#DBF86D]">
                     {t('footer.contact')}

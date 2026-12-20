@@ -81,7 +81,7 @@ export function SiteHeader({
           <nav
             aria-label="Primary navigation"
             style={{ opacity: actionsOpacity }}
-            className="hidden items-center gap-3 md:flex"
+            className="hidden items-center gap-3 lg:flex"
           >
             <Link
               to="/worker"
@@ -143,7 +143,7 @@ export function SiteHeader({
           {/* Mobile Controls: [rozi roti.]   [EN / اردو] [Sign in] (+ menu when signed in or extra links) */}
           <div
             style={{ opacity: actionsOpacity }}
-            className="flex items-center gap-1 md:hidden"
+            className="flex items-center gap-1 lg:hidden"
           >
             {LanguageSwitch}
 
@@ -179,7 +179,7 @@ export function SiteHeader({
       {/* Accessible Mobile Menu Drawer */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-[75] flex flex-col justify-between bg-[#161822] p-6 text-[#FFFFFF] md:hidden"
+          className="fixed inset-0 z-[75] flex flex-col justify-between bg-[#161822] p-6 text-[#FFFFFF] lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"

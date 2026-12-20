@@ -1,3 +1,4 @@
+import { CommunicationPreference } from '../components/auth/CommunicationPreference'
 import { VerificationComingSoon } from '../components/auth/VerificationComingSoon'
 import { ArrowLeft, ArrowRight, KeyRound, ShieldCheck } from 'lucide-react'
 import { useEffect, useCallback, useState, type FormEvent } from 'react'
@@ -239,6 +240,7 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
   const [step,setStep]=useState(1)
   const [fullName,setFullName]=useState('')
   const [phone,setPhone]=useState('')
+  const [textFirst,setTextFirst]=useState(false)
   const [email,setEmail]=useState('')
   const [password,setPassword]=useState('')
   const [cityId,setCityId]=useState(location.cityId??PAKISTAN_CITIES[0].id)
@@ -258,7 +260,7 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
     if(password.length<6){setError(t('auth.passwordMin'));return}
     setSubmitting(true)
     try {
-      const result=await signUp({role,fullName:fullName.trim(),phone:phone.trim(),cityId,areaId,email:email.trim(),password})
+      const result=await signUp({role,fullName:fullName.trim(),phone:phone.trim(),textFirst,cityId,areaId,email:email.trim(),password})
       if(result.requiresEmailConfirmation){setConfirmationSent(true);return}
       const intent=consumeAuthIntent()
       navigate(role==='worker'?'/worker/onboarding':intent?.redirectTo??'/dashboard',{replace:true})
@@ -282,7 +284,9 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
       {step===3&&<>
         <label className="grid gap-2 font-bold">{t('auth.email')}<input id="signup-email" required type="email" dir="ltr" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className={field}/></label>
         <label className="grid gap-2 font-bold">{t('auth.password')}<input id="signup-password" required type="password" minLength={6} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className={field}/><span className="text-xs font-normal text-[#757781]">{t('auth.passwordMin')}</span></label>
+        <CommunicationPreference value={textFirst} onChange={setTextFirst}/>
         {role==='worker'&&<VerificationComingSoon/>}
+        <p className="text-xs text-[#686A73]">{copy('By creating an account you agree to the','اکاؤنٹ بنانے سے آپ متفق ہیں')} <Link to="/terms" className="underline" target="_blank">{copy('Terms','شرائط')}</Link> · <Link target="_blank" to="/privacy" className="underline">{copy('Privacy policy','رازداری کی پالیسی')}</Link></p>
       </>}
       {error&&<p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       <div className="flex items-center gap-3">

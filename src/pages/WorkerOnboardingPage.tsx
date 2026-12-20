@@ -1,3 +1,5 @@
+import { ShopLocation } from '../components/worker/ShopLocation'
+import type { ShopLocationValue } from '../lib/shopLocation'
 import { VerificationComingSoon } from '../components/auth/VerificationComingSoon'
 import { ArrowLeft, ArrowRight, Check, MapPin } from 'lucide-react'
 import { useState } from 'react'
@@ -20,6 +22,7 @@ export function WorkerOnboardingPage() {
  const [selected,setSelected]=useState<string[]>(currentWorkerProfile?.categorySlugs??[])
  const [city,setCity]=useState(currentWorkerProfile?.cityId??currentUser?.cityId??PAKISTAN_CITIES[0].id)
  const [areas,setAreas]=useState<string[]>(currentWorkerProfile?.serviceAreaIds??(currentUser?.areaId?[currentUser.areaId]:[]))
+ const [shop,setShop]=useState<ShopLocationValue>({shopAddress:currentWorkerProfile?.shopAddress??'',shopLat:currentWorkerProfile?.shopLat??null,shopLng:currentWorkerProfile?.shopLng??null})
  const [price,setPrice]=useState(String(currentWorkerProfile?.startingPricePkr??''))
  const [years,setYears]=useState(currentWorkerProfile?.yearsExperience??0)
  const [available,setAvailable]=useState(currentWorkerProfile?.available??true)
@@ -38,7 +41,7 @@ export function WorkerOnboardingPage() {
    try{
      const trades=selected.map(id=>categories.find(c=>c.slug===id)?.name??id)
      await updateOwnProfile({cityId:city,areaId:areas[0].endsWith(':all')?city+':other':areas[0]})
-     await upsertWorkerProfile({profession:trades.join(', '),categorySlugs:selected,skills:trades,yearsExperience:years,cityId:city,serviceAreaIds:areas,available,bio:currentWorkerProfile?.bio??'',pricingNote:currentWorkerProfile?.pricingNote??'',startingPricePkr:price?Number(price):null,portfolio:currentWorkerProfile?.portfolio??[]})
+     await upsertWorkerProfile({...shop,profession:trades.join(', '),categorySlugs:selected,skills:trades,yearsExperience:years,cityId:city,serviceAreaIds:areas,available,bio:currentWorkerProfile?.bio??'',pricingNote:currentWorkerProfile?.pricingNote??'',startingPricePkr:price?Number(price):null,portfolio:currentWorkerProfile?.portfolio??[]})
      navigate('/worker/dashboard',{replace:true})
    }catch{setError(copy('Could not save your profile. Please try again.','پروفائل محفوظ نہیں ہوا۔ دوبارہ کوشش کریں۔'))}
    finally{setSaving(false)}
@@ -64,6 +67,7 @@ export function WorkerOnboardingPage() {
          <label className="grid gap-2 font-bold">{copy('Years of experience (optional)','تجربہ کتنے سال؟ (اختیاری)')}<select value={years} onChange={e=>setYears(Number(e.target.value))} className="min-h-12 rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-4">{Array.from({length:51},(_,i)=><option key={i} value={i}>{i===0?copy('Just starting','ابھی شروع کیا ہے'):i}</option>)}</select></label>
          <label className="grid gap-2 font-bold">{copy("Starting visit price (PKR, optional)","ابتدائی وزٹ کی قیمت (روپے، اختیاری)")}<input type="number" min="1" max="2000000" inputMode="numeric" value={price} onChange={e=>setPrice(e.target.value)} placeholder={copy("Discuss in chat","چیٹ میں طے کریں")} className="min-h-12 rounded-2xl border px-4"/></label>
          <button type="button" role="switch" disabled={currentWorkerProfile?.busy} aria-checked={available} onClick={()=>setAvailable(v=>!v)} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-[#DCDDD5] px-4 font-bold">{copy('Available for work','کام کے لیے دستیاب')}<span className={`rounded-full px-4 py-2 text-sm ${available?'bg-[#DBF86D]':'bg-[#DCDDD5]'}`}>{available?copy('Yes','ہاں'):copy('No','نہیں')}</span></button>
+         <ShopLocation value={shop} onChange={setShop}/>
          <VerificationComingSoon/>
        </div>}
        {error&&<p role="alert" className="mt-5 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}

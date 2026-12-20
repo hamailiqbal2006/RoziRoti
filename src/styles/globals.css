@@ -118,3 +118,10 @@ html[lang="ur"] .rr-hire-headline {font-size:clamp(2.7rem,6.2vw,6rem);line-heigh
 @keyframes rr-popup-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .rr-popup[open] { animation: rr-popup-in 180ms ease-out both; }
 @media (prefers-reduced-motion: reduce) { .rr-popup[open] { animation: none; } }
+
+/* Keep touch controls and text comfortable at narrow viewport widths. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: 16px; }
+  main, section, article { min-width: 0; }
+  img { max-width: 100%; }
+}

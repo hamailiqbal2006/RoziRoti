@@ -26,7 +26,7 @@ function ReviewForm({booking}:{booking:Booking}){
 export function RequiredReview(){
  const {currentUser,bookings,reviews,isLoadingAuth,isSigningOut}=useApp()
  const {busy}=useDialog(),{pathname}=useLocation()
- if(busy||isLoadingAuth||isSigningOut||currentUser?.role!=='customer'||currentUser.deactivatedAt||currentUser.suspended||/^\/(auth|settings|help|contact|privacy|terms)(\/|$)/.test(pathname))return null
+ if(busy||isLoadingAuth||isSigningOut||currentUser?.role!=='customer'||currentUser.deactivatedAt||currentUser.suspended||/^\/(auth|settings|help|contact|privacy|terms|faq)(\/|$)/.test(pathname))return null
  const booking=bookings.filter(b=>b.customerId===currentUser.id&&b.status==='Completed'&&!reviews.some(r=>r.bookingId===b.id)).sort((a,b)=>a.updatedAt.localeCompare(b.updatedAt))[0]
  return booking?<ReviewForm key={booking.id} booking={booking}/>:null
 }

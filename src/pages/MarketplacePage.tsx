@@ -1,3 +1,4 @@
+import { serviceMatches } from '../lib/serviceSearch'
 import { compareWorkers } from '../lib/workerRanking'
 import { ArrowRight, Check, MapPin, Search, SlidersHorizontal, Star, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -18,8 +19,8 @@ export function MarketplacePage() {
 
   const initialCategory = searchParams.get('category') ?? 'all'
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [availableOnly, setAvailableOnly] = useState(false)
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q')??'')
+  const [availableOnly, setAvailableOnly] = useState(true)
   const [compareIds, setCompareIds] = useState<string[]>([])
   const [locationModalOpen, setLocationModalOpen] = useState(false)
 
@@ -50,22 +51,7 @@ export function MarketplacePage() {
           return false
         }
         if (availableOnly && !wp.available) return false
-        if (query) {
-          const catNames = wp.categorySlugs
-            .map((slug) => t(`categories.${slug}`, { defaultValue: slug }))
-            .join(' ')
-          const haystack = [
-            wp.fullName,
-            wp.profession,
-            wp.bio,
-            ...wp.skills,
-            ...wp.categorySlugs,
-            catNames,
-          ]
-            .join(' ')
-            .toLowerCase()
-          if (!haystack.includes(query)) return false
-        }
+        if(query && !serviceMatches(query,wp,wp.categorySlugs.map(slug=>t('categories.'+slug,{defaultValue:slug}))))return false
         return true
       })
 .sort((a,b)=>compareWorkers(a,b,reviews))
@@ -110,37 +96,9 @@ export function MarketplacePage() {
       <SiteHeader />
 
       <main className="mx-auto max-w-[1440px] px-[4%] pt-24 pb-16 sm:pt-28">
-        <div className="rounded-[24px] bg-[#3044EE] p-6 text-[#FFFFFF] sm:p-10">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div>
-              <span className="inline-flex rounded-full bg-[#DBF86D] px-3.5 py-1 text-xs font-bold text-[#161822]">
-                {t('marketplace.eyebrow')}
-              </span>
-              <h1 className="rr-display-section mt-3 text-[#FFFFFF]">
-                {t('marketplace.title', { city: cityLabel })}
-              </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#FFFFFF]/85 sm:text-base">
-                {t('marketplace.subtitle')}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setLocationModalOpen(true)}
-              className="inline-flex min-h-12 items-center gap-2 self-start rounded-full bg-[#DBF86D] px-5 py-2.5 text-sm font-bold text-[#161822] transition-colors hover:bg-[#FFFFFF] lg:self-auto"
-            >
-              <MapPin className="h-4 w-4 shrink-0 text-[#3044EE]" />
-              <span>
-                {selectedArea
-                  ? `${cityLabel} · ${t(`areas.${selectedArea.id}`, { defaultValue: selectedArea.name })}`
-                  : t('location.allAreasInCity', { city: cityLabel })}
-              </span>
-            </button>
-          </div>
-        </div>
-
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DCDDD5] pb-5"><h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{t('marketplace.title',{city:cityLabel})}</h1><button type="button" onClick={()=>setLocationModalOpen(true)} className="flex min-h-12 items-center gap-2 rounded-full border bg-white px-4 text-sm font-bold"><MapPin className="size-4 text-[#3044EE]"/>{selectedArea?t('areas.'+selectedArea.id,{defaultValue:selectedArea.name}):cityLabel}</button></div>
         {/* Search & Filter Toolbar */}
-        <section aria-label="Search and filter workers" className="mt-8 space-y-5">
+        <section aria-label="Search and filter workers" className="mt-5 space-y-4">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="relative md:col-span-6">
               <Search className="pointer-events-none absolute top-1/2 start-4 h-4 w-4 -translate-y-1/2 text-[#757781]" />
@@ -152,7 +110,7 @@ export function MarketplacePage() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t('marketplace.searchPlaceholder')}
+                placeholder={isUrdu?'پنکھا خراب ہے، دروازہ بنوانا ہے…':'Try pankha kharab hai, door repair…'}
                 className="min-h-12 w-full rounded-full border border-[#DCDDD5] bg-[#FFFFFF] ps-11 pe-5 text-sm text-[#161822] placeholder:text-[#757781]"
               />
             </div>
@@ -334,7 +292,7 @@ export function MarketplacePage() {
             </div>
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className={`mt-6 grid grid-cols-1 gap-4 ${filteredWorkers.length>1?'lg:grid-cols-2':''}`}>
             {filteredWorkers.map((pro) => {
               const proReviews = reviews.filter((r) => r.workerId === pro.userId)
               const avgRating =
@@ -352,11 +310,11 @@ export function MarketplacePage() {
               return (
                 <article
                   key={pro.userId}
-                  className="rr-card flex flex-col justify-between p-6 transition-colors hover:border-[#3044EE]/50"
+                  className="rr-card min-w-0 flex flex-col justify-between p-4 sm:p-6 transition-colors hover:border-[#3044EE]/50"
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-center gap-3.5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3.5">
                         {pro.avatarUrl ? (
                           <img
                             src={pro.avatarUrl}
@@ -369,7 +327,7 @@ export function MarketplacePage() {
                           </div>
                         )}
                         <div>
-                          <h2 className="font-display text-xl font-bold text-[#161822]">
+                          <h2 className="break-words font-display text-xl font-bold text-[#161822]">
                             {pro.fullName}
                           </h2>
                           <p className="text-sm text-[#757781]">{pro.profession}</p>

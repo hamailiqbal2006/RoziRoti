@@ -17,7 +17,8 @@ type WorkerTab =
   | 'reviews'
 
 export function WorkerDashboardPage() {
-  const { t } = useTranslation()
+  const { t,i18n } = useTranslation()
+  const c=(en:string,ur:string)=>i18n.language==='ur'?ur:en
   const {
     currentUser,
     currentWorkerProfile,
@@ -115,9 +116,6 @@ export function WorkerDashboardPage() {
         <div className="flex flex-col justify-between gap-4 rounded-[24px] bg-[#3044EE] p-6 text-[#FFFFFF] sm:p-8 md:flex-row md:items-end">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#DBF86D] px-3 py-0.5 text-[11px] font-bold text-[#161822] uppercase">
-                {t('worker.workspaceTag')}
-              </span>
               <span className="rounded-full border border-[#FFFFFF]/30 px-3 py-0.5 text-[11px] font-semibold text-[#FFFFFF]">
                 {currentWorkerProfile.verificationStatus === 'verified' ? (
                   <span className="inline-flex items-center gap-1 text-[#DBF86D]">
@@ -158,7 +156,7 @@ export function WorkerDashboardPage() {
                 : t('worker.statusUnavailable')}
             </button>
             <Link
-              to="/worker/onboarding"
+              to="/worker/profile"
               className="inline-flex min-h-12 items-center rounded-full border border-[#FFFFFF]/35 px-5 text-xs font-bold text-[#FFFFFF] hover:border-[#DBF86D]"
             >
               {t('worker.editProfile')}
@@ -166,6 +164,9 @@ export function WorkerDashboardPage() {
           </div>
         </div>
 
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[[c('New requests','نئی درخواستیں'),incomingRequests.length],[c('Active work','جاری کام'),activeJobs.length],[c('Completed','مکمل کام'),completedJobs.length],[c('Rating','ریٹنگ'),myReviews.length?(myReviews.reduce((a,r)=>a+r.rating,0)/myReviews.length).toFixed(1):'—']].map(([label,value])=><div key={label} className="rounded-2xl border bg-white p-4"><p className="text-xs text-[#686A73]">{label}</p><p className="mt-1 font-display text-3xl font-bold">{value}</p></div>)}
+        </div><div className="mt-4 flex flex-wrap items-center gap-2"><Link to={'/pros/'+currentWorkerProfile.userId} className="rounded-full border bg-white px-4 py-3 text-sm font-bold">{c('View public profile','عوامی پروفائل دیکھیں')}</Link><Link to="/worker/profile" className="rounded-full bg-[#DBF86D] px-4 py-3 text-sm font-bold">{c('Manage public profile','پروفائل کا انتظام')}</Link></div>
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
           <aside className="lg:col-span-3">
             <nav

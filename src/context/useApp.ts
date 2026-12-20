@@ -24,6 +24,7 @@ export interface SignUpInput {
   cityId: string
   areaId: string
   phone?: string
+  textFirst?: boolean
 }
 
 export interface CreateRequestInput {
@@ -79,7 +80,7 @@ export interface AppContextValue {
   requestPasswordReset: (email: string) => Promise<{ message: string }>
   setAccountLifecycle: (op: 'deactivate'|'request_deletion'|'reactivate') => Promise<void>
   updateOwnProfile: (
-    patch: Partial<Pick<Profile, 'fullName' | 'phone' | 'cityId' | 'areaId' | 'avatarUrl'>>,
+    patch: Partial<Pick<Profile, 'fullName' | 'phone' | 'cityId' | 'areaId' | 'avatarUrl' | 'textFirst'>>,
   ) => Promise<void>
   upsertWorkerProfile: (
     patch: Partial<WorkerProfile> & { profession?: string },

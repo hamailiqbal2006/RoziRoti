@@ -16,13 +16,16 @@ begin
  if (select role from public.profiles where id=o)<>'customer' then raise exception 'Privilege escalation';end if;
  perform set_config('request.jwt.claim.sub',w::text,true);
  execute 'set local role authenticated';
- perform public.rr_action('worker',jsonb_build_object('profession','Electrician','cityId','city-khi','categorySlugs',jsonb_build_array('electrical'),'serviceAreaIds',jsonb_build_array('city-khi:all'),'available',true,'yearsExperience',5,'portfolio','[]'::jsonb));
+ perform public.rr_action('worker',jsonb_build_object('profession','Electrician','cityId','city-khi','categorySlugs',jsonb_build_array('electrical'),'serviceAreaIds',jsonb_build_array('city-khi:all'),'available',true,'yearsExperience',5,'portfolio','[]'::jsonb,'shopAddress','QA public shop','shopLat',24.8,'shopLng',67.1));
+ perform public.rr_action('profile',jsonb_build_object('textFirst',true));
  execute 'reset role';perform set_config('request.jwt.claim.sub','',true);execute 'set local role anon';
  s:=public.rr_snapshot();
  if jsonb_array_length(s->'profiles')<>0 or not exists(select 1 from jsonb_array_elements(s->'workers') h where h->>'user_id'=w::text) then raise exception 'Guest directory failed';end if;
+ if not exists(select 1 from jsonb_array_elements(s->'workers') h where h->>'user_id'=w::text and h->>'shop_address'='QA public shop' and not (h?'text_first')) then raise exception 'Shop or preference privacy failed';end if;
  execute 'reset role';perform set_config('request.jwt.claim.sub',c::text,true);execute 'set local role authenticated';
- req:=jsonb_build_object('workerId',w,'categorySlug','electrical','title','QA socket repair','description','Repair a socket in the living room.','cityId','city-khi','areaId','city-khi:other','privateAddress','QA private custom location','preferredDate','2099-01-01','preferredWindow','Morning');
+ req:=jsonb_build_object('workerId',w,'categorySlug','electrical','title','QA socket repair','description','pankha','cityId','city-khi','areaId','city-khi:other','privateAddress','QA private custom location','preferredDate','2099-01-01','preferredWindow','Morning');
  ids:=public.rr_action('request',req);
+ if not exists(select 1 from jsonb_array_elements(public.rr_snapshot()->'conversations') h where h->>'id'=ids->>'conversationId' and h->'text_first_participant_ids' @> jsonb_build_array(w)) then raise exception 'Chat preference missing';end if;
  execute 'reset role';perform set_config('request.jwt.claim.sub',o::text,true);execute 'set local role authenticated';
  s:=public.rr_snapshot();
  if jsonb_array_length(s->'requests')<>0 or jsonb_array_length(s->'messages')<>0 then raise exception 'Private data exposed';end if;

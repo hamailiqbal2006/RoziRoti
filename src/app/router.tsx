@@ -63,6 +63,8 @@ const NotFoundPage = lazy(() =>
   import('../pages/StaticPages').then((m) => ({ default: m.NotFoundPage })),
 )
 
+const WorkerProfileEditorPage=lazy(()=>import('../pages/WorkerProfileEditorPage').then(m=>({default:m.WorkerProfileEditorPage})))
+const FaqPage=lazy(()=>import('../pages/StaticPages').then(m=>({default:m.FaqPage})))
 const AccountSettingsPage=lazy(()=>import('../pages/AccountSettingsPage').then(m=>({default:m.AccountSettingsPage})))
 
 function RouteFallback() {
@@ -85,6 +87,7 @@ export function AppRouter() {
         <Route path="/services" element={<Navigate to="/marketplace" replace />} />
         <Route path="/pros/:id" element={<ProProfilePage />} />
         <Route path="/worker" element={<WorkerLandingPage />} />
+        <Route path="/faq" element={<FaqPage/>}/>
         <Route path="/help" element={<HelpPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
@@ -98,6 +101,7 @@ export function AppRouter() {
         <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
         <Route path="/worker/register" element={<SignUpPage defaultRole="worker" />} />
 
+        <Route path="/worker/profile" element={<ProtectedRoute allowedRoles={['worker']}><WorkerProfileEditorPage/></ProtectedRoute>}/>
         <Route path="/settings" element={<ProtectedRoute><AccountSettingsPage/></ProtectedRoute>}/>
         {/* Customer Protected */}
         <Route

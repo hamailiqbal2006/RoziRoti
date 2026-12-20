@@ -301,6 +301,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
         fullName: input.fullName.trim(),
         email: normalized,
         phone: input.phone?.trim(),
+        textFirst: input.textFirst??false,
         cityId: input.cityId,
         areaId: input.areaId,
         suspended: false,
@@ -361,7 +362,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
 
   const updateOwnProfile = useCallback(
     async (
-      patch: Partial<Pick<Profile, 'fullName' | 'phone' | 'cityId' | 'areaId' | 'avatarUrl'>>,
+      patch: Partial<Pick<Profile, 'fullName' | 'phone' | 'cityId' | 'areaId' | 'avatarUrl' | 'textFirst'>>,
     ) => {
       if (!currentUser) throw new Error('Authentication required.')
       commitDb((prev) => ({
@@ -424,6 +425,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
             patch.serviceAreaIds ??
             (currentUser.areaId ? [currentUser.areaId] : ['area-khi-dha']),
           available: patch.available ?? true,
+          shopAddress:patch.shopAddress??'',shopLat:patch.shopLat??null,shopLng:patch.shopLng??null,
           pricingNote: patch.pricingNote ?? 'Quotation provided after job inspection.',
           startingPricePkr: patch.startingPricePkr ?? null,
           portfolio: patch.portfolio ?? [],
@@ -457,6 +459,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
         throw new Error('Suspended accounts cannot submit requests.')
       }
       if(db.bookings.some(b=>b.customerId===currentUser.id&&b.status==='Completed'&&!db.reviews.some(r=>r.bookingId===b.id)))throw new Error('Please rate your completed work before requesting another worker.')
+      if(input.description.trim().length<3)throw new Error('Describe the work in at least three characters.')
       const targetWorker = db.workerProfiles.find((w) => w.userId === input.workerId)
       if (!targetWorker) {
         throw new Error('Selected professional was not found.')
@@ -1140,7 +1143,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
     requests: db.requests,
     quotations: db.quotations,
     bookings: db.bookings,
-    conversations: db.conversations,
+    conversations: db.conversations.map(c=>({...c,textFirstParticipantIds:c.participantIds.filter(id=>db.accounts.some(a=>a.profile.id===id&&a.profile.textFirst))})),
     messages: db.messages,
     reviews: db.reviews,
     reports: db.reports,
