@@ -1,3 +1,4 @@
+import { SampleWorkers } from '../components/worker/SampleWorkers'
 import { serviceMatches } from '../lib/serviceSearch'
 import { compareWorkers } from '../lib/workerRanking'
 import { Check, MapPin, Search, SlidersHorizontal } from 'lucide-react'
@@ -298,6 +299,7 @@ export function MarketplacePage() {
             {filteredWorkers.map(pro=><WorkerCard key={pro.userId} worker={pro} reviews={reviews} compared={compareIds.includes(pro.userId)} onCompare={()=>toggleCompare(pro.userId)}/>)}
           </div>
         )}
+          <SampleWorkers cityId={location.cityId} categories={activeCategories} category={selectedCategory} query={searchQuery} />
       </main>
 
       <SiteFooter />
