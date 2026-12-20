@@ -6,19 +6,29 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta
       name="description"
-      content="Find and hire local workers in Pakistan."
+      content="Find electricians, plumbers, carpenters, mechanics, AC repair and other local workers in Pakistan. Connect directly with nearby workers on Rozi Roti."
     />
     <title>Rozi Roti</title>
     <meta name="application-name" content="Rozi Roti" />
     <meta name="theme-color" content="#3044EE" />
     <meta property="og:site_name" content="Rozi Roti" />
     <meta property="og:title" content="Rozi Roti" />
-    <meta property="og:description" content="Find and hire local workers in Pakistan." />
+    <meta property="og:description" content="Find electricians, plumbers, carpenters, mechanics, AC repair and other local workers in Pakistan. Connect directly with nearby workers on Rozi Roti." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://roziroti.pages.dev/" />
-    <link rel="canonical" href="https://roziroti.pages.dev/" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Rozi Roti" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Rozi Roti",
+        "alternateName": ["RoziRoti", "روزی روٹی"],
+        "url": "https://roziroti.pages.dev/",
+        "inLanguage": ["en", "ur"],
+        "description": "A local services marketplace connecting customers with workers in Pakistan."
+      }
+    </script>
     <style>
       html,
       body {
@@ -39,7 +49,17 @@
         var reduced =
           window.matchMedia &&
           window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        var isHome = window.location.pathname === '/'
+        var path = window.location.pathname.replace(/\/+$/, '') || '/'
+        var publicPaths = ['/', '/marketplace', '/worker', '/faq', '/help', '/privacy', '/terms', '/contact']
+        if (publicPaths.indexOf(path) !== -1 || /^\/pros\/[^/]+$/.test(path)) {
+          var canonical = document.createElement('link')
+          canonical.rel = 'canonical'
+          canonical.href = 'https://roziroti.pages.dev' + path
+          document.head.appendChild(canonical)
+          var ogUrl = document.querySelector('meta[property="og:url"]')
+          if (ogUrl) ogUrl.setAttribute('content', canonical.href)
+        }
+        var isHome = path === '/' 
         var played = false
         var lang = 'en'
         try {
@@ -59,6 +79,14 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width: 48rem; margin: 3rem auto; padding: 1.5rem; background: white; color: #161822; font-family: sans-serif;">
+        <h1>Rozi Roti — روزی روٹی</h1>
+        <p>Find local workers in Pakistan, including electricians, plumbers, carpenters, AC repair technicians, mechanics and cleaners. Rozi Roti connects customers and workers directly.</p>
+        <p><a href="/marketplace">Explore services</a> · <a href="/worker">Join as a worker</a> · <a href="/help">Help and support</a></p>
+        <p>Enable JavaScript to search for workers, create an account and exchange messages.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
