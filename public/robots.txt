@@ -10,3 +10,5 @@ Disallow: /messages
 Disallow: /request/
 Disallow: /bookings/
 Disallow: /admin
+
+Sitemap: https://roziroti.pages.dev/sitemap.xml
