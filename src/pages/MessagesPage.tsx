@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { useApp } from '../context/useApp'
+import { VoiceRecorder } from '../components/chat/VoiceRecorder'
 import { JobActions } from '../components/jobs/JobActions'
 import { formatDateTime, getInitials } from '../lib/formatting'
 
@@ -51,6 +52,7 @@ export function MessagesPage() {
     ? bookings.find((b) => b.id === activeConversation.bookingId)
     : undefined
 
+  const [detailsOpen,setDetailsOpen]=useState(false)
   const [search,setSearch]=useState('')
   const [sending,setSending]=useState(false)
   const [draft, setDraft] = useState('')
@@ -128,6 +130,7 @@ export function MessagesPage() {
 
   const filteredConversations=myConversations.filter(conv=>{const id=conv.participantIds.find(x=>x!==currentUser?.id)??'';return (conv.participantNames[id]??'').toLowerCase().includes(search.toLowerCase())||conv.lastMessagePreview.toLowerCase().includes(search.toLowerCase())})
   const isBlocked = Boolean(activeConversation && activeConversation.blockedBy.length > 0)
+  const chatClosed=!!linkedBooking&&['Requested','Rejected','Cancelled'].includes(linkedBooking.status)
   const showThreadOnMobile = Boolean(conversationId && activeConversation)
 
   return (
@@ -137,7 +140,7 @@ export function MessagesPage() {
       <main className="mx-auto grid min-h-0 w-full max-w-[1600px] flex-1 grid-cols-1 gap-3 px-3 pt-22 pb-3 sm:px-6 sm:pt-24 lg:grid-cols-12">
         {/* Conversation List */}
         <aside
-          className={`rr-card flex min-h-0 flex-col overflow-hidden lg:col-span-4 lg:self-stretch ${
+          className={`rr-card flex min-h-0 flex-col overflow-hidden lg:col-span-3 lg:self-stretch ${
             showThreadOnMobile ? 'hidden lg:flex' : 'flex'
           }`}
         >
@@ -180,7 +183,8 @@ export function MessagesPage() {
                           selected ? 'text-[#FFFFFF]/80' : 'text-[#757781]'
                         }`}
                       >
-                        {conv.lastMessagePreview}
+                        {conv.lastMessagePreview.startsWith('Work status: ')?t('booking.statuses.'+conv.lastMessagePreview.slice(13),{defaultValue:conv.lastMessagePreview}):conv.lastMessagePreview==='Voice note'?(isUrdu?'صوتی پیغام':'Voice note'):conv.lastMessagePreview}
+                        {conv.bookingId&&<span className="block mt-1 font-bold">{t('booking.statuses.'+(bookings.find(b=>b.id===conv.bookingId)?.status??'Requested'))}</span>}
                       </p>
                     </div>
                     {unread > 0 && (
@@ -195,9 +199,9 @@ export function MessagesPage() {
           )}
         </aside>
 
-        {/* Active Thread */}
+        {/* Chat and structured work agreement */}
         <section
-          className={`rr-card flex min-h-0 flex-col overflow-hidden lg:col-span-8 ${
+          className={`rr-card relative flex min-h-0 flex-col overflow-hidden lg:col-span-9 ${
             !showThreadOnMobile && myConversations.length > 0 ? 'hidden lg:flex' : 'flex'
           }`}
         >
@@ -215,7 +219,7 @@ export function MessagesPage() {
                   <button
                     type="button"
                     onClick={() => navigate('/messages')}
-                    aria-label="Back to conversations"
+                    aria-label={isUrdu?"واپس":"Back to conversations"}
                     className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border border-[#DCDDD5] lg:hidden"
                   >
                     <ArrowLeft className={`h-4 w-4 ${isUrdu ? 'rotate-180' : ''}`} />
@@ -271,15 +275,15 @@ export function MessagesPage() {
                       onChange={(e) => setReportReason(e.target.value)}
                       className="min-h-10 rounded-2xl border border-[#DCDDD5] bg-[#FFFFFF] px-3 text-xs"
                     >
-                      <option>Harassment or abusive language</option>
-                      <option>Misleading pricing or scam attempt</option>
-                      <option>Safety concern</option>
+                      <option value="Harassment or abusive language">{isUrdu?"ہراسانی یا بدزبانی":"Harassment or abusive language"}</option>
+                      <option value="Misleading pricing or scam attempt">{isUrdu?"دھوکہ دہی یا غلط قیمت":"Misleading pricing or scam attempt"}</option>
+                      <option value="Safety concern">{isUrdu?"حفاظت کا مسئلہ":"Safety concern"}</option>
                     </select>
                     <input
                       type="text"
                       value={reportDetails}
                       onChange={(e) => setReportDetails(e.target.value)}
-                      placeholder="Details"
+                      placeholder={isUrdu?"تفصیل":"Details"}
                       className="min-h-10 rounded-2xl border border-[#DCDDD5] bg-[#FFFFFF] px-3 text-xs"
                     />
                   </div>
@@ -299,12 +303,15 @@ export function MessagesPage() {
                 </form>
               )}
 
+              {linkedBooking&&<div className="shrink-0 border-b bg-white px-4 py-2"><button type="button" aria-expanded={detailsOpen||linkedBooking.status==='Requested'} onClick={()=>setDetailsOpen(v=>!v)} className="w-full flex justify-between items-center text-start rounded-xl bg-[#F6F6F1] px-4 py-3 text-sm font-bold"><span>{t('booking.statuses.'+linkedBooking.status)}</span><span className="text-[#3044EE]">{isUrdu?'کام کی تفصیل':'Work details'} ↗</span></button></div>}
+              <div className="relative flex min-h-0 flex-1 overflow-hidden">
               {/* Scrollable Messages */}
-              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#F6F6F1] p-4 sm:p-6">
+              <div className="min-h-0 min-w-0 flex-1 space-y-3 overflow-y-auto bg-[#F6F6F1] p-4 sm:p-6">
                 {threadMessages.length === 0 ? (
                   <p className="text-sm text-[#757781]">{t('chat.selectSubtitle')}</p>
                 ) : (
                   threadMessages.map((msg) => {
+                    if(msg.eventStatus)return <div key={msg.id} className="mx-auto max-w-fit rounded-full bg-white border border-[#DCDDD5] px-3 py-2 text-center text-xs font-semibold text-[#686A73]">{t('booking.statuses.'+msg.eventStatus)} · {formatDateTime(msg.createdAt)}</div>
                     const isMine = msg.senderId === currentUser?.id
                     return (
                       <div
@@ -319,6 +326,7 @@ export function MessagesPage() {
                           }`}
                         >
                           <p dir="auto" className="whitespace-pre-wrap break-words text-base leading-relaxed">{msg.body}</p>
+                          {msg.audioUrl && <audio controls preload="metadata" src={msg.audioUrl} className="mt-2 h-10 max-w-full w-56"/>}
                           {msg.attachmentUrl && (
                             <img
                               src={msg.attachmentUrl}
@@ -334,10 +342,12 @@ export function MessagesPage() {
                     )
                   })
                 )}
-                {linkedBooking&&<div className="mx-auto mt-4 max-w-lg"><JobActions key={linkedBooking.id} booking={linkedBooking} compact/></div>}
+
                 <div ref={endRef} />
               </div>
 
+              {linkedBooking&&<aside className={`min-h-0 overflow-y-auto border-s bg-white p-3 w-full lg:w-[340px] shrink-0 ${detailsOpen||linkedBooking.status==='Requested'||linkedBooking.status==='Confirmed'||linkedBooking.status==='Completed'?'block':'hidden lg:block'} ${detailsOpen||linkedBooking.status==='Requested'?'max-lg:absolute max-lg:inset-x-0 max-lg:top-0 max-lg:bottom-0 max-lg:z-10':'max-lg:hidden'}`}><button type="button" onClick={()=>setDetailsOpen(false)} className={`mb-2 w-full text-end text-sm font-bold text-[#3044EE] lg:hidden ${linkedBooking.status==='Requested'?'hidden':'block'}`}>{isUrdu?'بند کریں':'Back to chat'}</button><JobActions key={linkedBooking.id} booking={linkedBooking} compact/></aside>}
+              </div>
               {/* Sticky Virtual-Keyboard-Safe Composer */}
               <form
                 onSubmit={(e) => void handleSend(e)}
@@ -352,16 +362,17 @@ export function MessagesPage() {
                       onClick={() => setAttachment(undefined)}
                       className="text-xs font-bold text-[#C83232]"
                     >
-                      Remove image
+                      {isUrdu?"تصویر ہٹائیں":"Remove image"}
                     </button>
                   </div>
                 )}
-                {isBlocked ? (
+                {chatClosed ? <p className="text-sm text-[#757781]">{isUrdu?"درخواست قبول ہونے کے بعد چیٹ کھلے گی۔":"Chat opens after the worker accepts your request."}</p> : isBlocked ? (
                   <p className="text-xs font-semibold text-[#757781]">{t('chat.blockedNotice')}</p>
                 ) : (
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <VoiceRecorder key={activeConversation.id} disabled={sending} onSend={async voice=>{await sendMessage(activeConversation.id,"",undefined,voice)}}/>
                     <label
-                      aria-label="Attach image"
+                      aria-label={isUrdu?"تصویر شامل کریں":"Attach image"}
                       className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-[#DCDDD5] hover:border-[#3044EE]"
                     >
                       <ImagePlus className="h-4 w-4 text-[#3044EE]" />

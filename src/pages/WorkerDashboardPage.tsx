@@ -42,14 +42,14 @@ export function WorkerDashboardPage() {
       requests.filter(
         (r) =>
           r.workerId === currentUser?.id &&
-          (r.status === 'Requested' || r.status === 'Quoted'),
+          (['Requested','Discussing','Quoted'].includes(r.status)),
       ),
     [currentUser?.id, requests],
   )
   const declinedOrCancelled = useMemo(
     () =>
       requests.filter(
-        (r) => r.workerId === currentUser?.id && r.status === 'Cancelled',
+        (r) => r.workerId === currentUser?.id && ['Cancelled','Rejected'].includes(r.status),
       ),
     [currentUser?.id, requests],
   )
@@ -150,7 +150,7 @@ export function WorkerDashboardPage() {
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              disabled={currentWorkerProfile.busy}
+              disabled={currentWorkerProfile.busy||currentWorkerProfile.reserved}
               onClick={() => void toggleWorkerAvailability(!currentWorkerProfile.available)}
               aria-pressed={currentWorkerProfile.available}
               className={`min-h-12 rounded-full px-6 text-sm font-bold transition-colors ${
@@ -159,7 +159,7 @@ export function WorkerDashboardPage() {
                   : 'border border-[#FFFFFF]/35 text-[#FFFFFF]'
               }`}
             >
-              {currentWorkerProfile.busy?t('pro.working'):currentWorkerProfile.available
+              {currentWorkerProfile.reserved?t('booking.statuses.Confirmed'):currentWorkerProfile.busy?t('pro.working'):currentWorkerProfile.available
                 ? t('worker.statusAvailable')
                 : t('worker.statusUnavailable')}
             </button>

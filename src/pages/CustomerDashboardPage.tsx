@@ -37,11 +37,11 @@ export function CustomerDashboardPage() {
     [bookings, currentUser?.id],
   )
   const activeBookings = useMemo(
-    () => myBookings.filter((b) => b.status !== 'Completed' && b.status !== 'Cancelled'),
+    () => myBookings.filter((b) => !['Completed','Cancelled','Rejected'].includes(b.status)),
     [myBookings],
   )
   const historyBookings = useMemo(
-    () => myBookings.filter((b) => b.status === 'Completed' || b.status === 'Cancelled'),
+    () => myBookings.filter((b) => ['Completed','Cancelled','Rejected'].includes(b.status)),
     [myBookings],
   )
   const myConversations = useMemo(
@@ -425,3 +425,4 @@ export function CustomerDashboardPage() {
     </div>
   )
 }
+

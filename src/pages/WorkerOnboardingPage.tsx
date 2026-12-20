@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight, Check, IdCard, MapPin } from 'lucide-react'
+import { VerificationComingSoon } from '../components/auth/VerificationComingSoon'
+import { ArrowLeft, ArrowRight, Check, MapPin } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -22,7 +23,6 @@ export function WorkerOnboardingPage() {
  const [price,setPrice]=useState(String(currentWorkerProfile?.startingPricePkr??''))
  const [years,setYears]=useState(currentWorkerProfile?.yearsExperience??0)
  const [available,setAvailable]=useState(currentWorkerProfile?.available??true)
- const [cnic,setCnic]=useState(false)
  const [error,setError]=useState('')
  const [saving,setSaving]=useState(false)
  const titles=[copy('What work do you do?','آپ کیا کام کرتے ہیں؟'),copy('Where do you work?','آپ کہاں کام کرتے ہیں؟'),copy('Ready to work?','کام کے لیے تیار ہیں؟')]
@@ -64,8 +64,7 @@ export function WorkerOnboardingPage() {
          <label className="grid gap-2 font-bold">{copy('Years of experience (optional)','تجربہ کتنے سال؟ (اختیاری)')}<select value={years} onChange={e=>setYears(Number(e.target.value))} className="min-h-12 rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-4">{Array.from({length:51},(_,i)=><option key={i} value={i}>{i===0?copy('Just starting','ابھی شروع کیا ہے'):i}</option>)}</select></label>
          <label className="grid gap-2 font-bold">{copy("Starting visit price (PKR, optional)","ابتدائی وزٹ کی قیمت (روپے، اختیاری)")}<input type="number" min="1" max="2000000" inputMode="numeric" value={price} onChange={e=>setPrice(e.target.value)} placeholder={copy("Discuss in chat","چیٹ میں طے کریں")} className="min-h-12 rounded-2xl border px-4"/></label>
          <button type="button" role="switch" disabled={currentWorkerProfile?.busy} aria-checked={available} onClick={()=>setAvailable(v=>!v)} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-[#DCDDD5] px-4 font-bold">{copy('Available for work','کام کے لیے دستیاب')}<span className={`rounded-full px-4 py-2 text-sm ${available?'bg-[#DBF86D]':'bg-[#DCDDD5]'}`}>{available?copy('Yes','ہاں'):copy('No','نہیں')}</span></button>
-         <button type="button" aria-expanded={cnic} onClick={()=>setCnic(v=>!v)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-[#DCDDD5] p-4 text-start font-bold"><IdCard className="h-6 w-6 text-[#3044EE]"/>{copy('Verify CNIC','شناختی کارڈ کی تصدیق')}<span className="ms-auto text-xs text-[#757781]">{copy('Coming soon','جلد آرہا ہے')}</span></button>
-         {cnic&&<p role="status" className="rounded-xl bg-[#F6F6F1] p-4 text-sm">{copy('CNIC verification will be available in the next update. No CNIC information is collected now.','شناختی کارڈ کی تصدیق اگلی اپ ڈیٹ میں دستیاب ہوگی۔ ابھی شناختی کارڈ کی معلومات نہیں لی جاتیں۔')}</p>}
+         <VerificationComingSoon/>
        </div>}
        {error&&<p role="alert" className="mt-5 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
        <div className="mt-7 flex items-center justify-between gap-3 border-t border-[#DCDDD5] pt-5">

@@ -282,7 +282,7 @@ export function MarketplacePage() {
                         {cw.startingPricePkr ? formatPkr(cw.startingPricePkr) : t('pro.quoteOnRequest')}
                       </td>
                       <td className="py-3 pe-4">
-                        {cw.available ? t('pro.available') : t('pro.unavailable')}
+                        {cw.reserved?t('pro.reserved'):cw.busy?t('pro.working'):cw.available ? t('pro.available') : t('pro.unavailable')}
                       </td>
                       <td className="py-3">
                         <Link
@@ -384,7 +384,7 @@ export function MarketplacePage() {
                               : 'bg-[#F6F6F1] text-[#757781]'
                           }`}
                         >
-                          {pro.busy ? t('pro.working') : pro.available ? t('pro.available') : t('pro.unavailable')}
+                          {pro.reserved ? t('pro.reserved') : pro.busy ? t('pro.working') : pro.available ? t('pro.available') : t('pro.unavailable')}
                         </span>
                         {pro.verificationStatus === 'verified' && (
                           <span className="rounded-full border border-[#3044EE] px-2.5 py-0.5 text-[10px] font-bold text-[#3044EE] uppercase">

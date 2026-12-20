@@ -2,6 +2,8 @@ export type UserRole = 'customer' | 'worker' | 'admin'
 
 export type BookingStatus =
   | 'Requested'
+  | 'Discussing'
+  | 'Rejected'
   | 'Quoted'
   | 'Confirmed'
   | 'In progress'
@@ -56,6 +58,8 @@ export interface Profile {
   cityId?: string
   areaId?: string
   suspended: boolean
+  deactivatedAt?: string
+  deletionRequestedAt?: string
   isDemo?: boolean
   createdAt: string
 }
@@ -73,6 +77,8 @@ export interface WorkerProfile {
   serviceAreaIds: string[]
   available: boolean
   busy?: boolean
+  reserved?: boolean
+  manualAvailable?: boolean
   pricingNote: string
   startingPricePkr: number | null
   portfolio: PortfolioItem[]
@@ -105,6 +111,10 @@ export interface Quotation {
   requestId: string
   workerId: string
   amountPkr: number
+  workScope: string
+  serviceAddress: string
+  scheduledDate: string
+  scheduledWindow: string
   estimatedDuration: string
   note: string
   status: 'Pending' | 'Accepted' | 'Declined'
@@ -161,6 +171,9 @@ export interface ChatMessage {
   senderName: string
   body: string
   attachmentUrl?: string
+  audioUrl?: string
+  audioDurationSeconds?: number
+  eventStatus?: BookingStatus
   readBy: string[]
   createdAt: string
 }

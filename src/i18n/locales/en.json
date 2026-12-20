@@ -268,7 +268,8 @@
     "notFoundDesc": "This profile is unavailable or does not exist.",
     "backToDirectory": "All workers",
     "working": "Working right now",
-    "newWorker": "New worker"
+    "newWorker": "New worker",
+    "reserved": "Reserved"
   },
   "marketplace": {
     "eyebrow": "Service Directory",
@@ -374,12 +375,14 @@
     "feedbackPlaceholder": "Share punctuality, workmanship, and communication feedback.",
     "submitReview": "Submit review",
     "statuses": {
-      "Requested": "Awaiting approval",
-      "Quoted": "Discussing price",
-      "Confirmed": "Confirmed",
+      "Requested": "New request",
+      "Quoted": "Agreement sent",
+      "Confirmed": "Ready to start",
       "In progress": "In progress",
       "Completed": "Completed",
-      "Cancelled": "Cancelled"
+      "Cancelled": "Cancelled",
+      "Discussing": "Discussing",
+      "Rejected": "Rejected"
     }
   },
   "dashboard": {
@@ -1013,5 +1016,9 @@
     "ICT": "ICT",
     "Azad Jammu and Kashmir": "Azad Jammu and Kashmir",
     "Gilgit-Baltistan": "Gilgit-Baltistan"
+  },
+  "account": {
+    "deletionPending": "Deletion requested",
+    "deactivated": "Deactivated"
   }
 }

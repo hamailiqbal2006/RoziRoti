@@ -125,7 +125,7 @@ export function ProProfilePage() {
                             : 'bg-[#F6F6F1] text-[#757781]'
                         }`}
                       >
-                        {worker.busy?t('pro.working'):worker.available ? t('pro.available') : t('pro.unavailable')}
+                        {worker.reserved?t('pro.reserved'):worker.busy?t('pro.working'):worker.available ? t('pro.available') : t('pro.unavailable')}
                       </span>
                       {worker.verificationStatus === 'verified' ? (
                         <span className="inline-flex items-center gap-1 rounded-full border border-[#3044EE] px-3 py-1 text-xs font-bold text-[#3044EE]">

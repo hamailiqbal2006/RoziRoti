@@ -297,7 +297,7 @@ export function AdminPage() {
                       {prof.fullName}{' '}
                       <span className="text-xs font-normal text-[#757781]">({prof.role})</span>
                     </p>
-                    <p className="text-xs text-[#757781]">{prof.email}</p>
+                    <p className="text-xs text-[#757781]">{prof.email}</p>{prof.deletionRequestedAt?<p className="mt-1 font-bold text-sm text-red-700">{t("account.deletionPending")} · {formatShortDate(prof.deletionRequestedAt)}</p>:prof.deactivatedAt?<p className="mt-1 text-sm font-bold">{t("account.deactivated")}</p>:null}
                   </div>
                   {prof.role !== 'admin' && (
                     <button
@@ -323,3 +323,4 @@ export function AdminPage() {
     </div>
   )
 }
+

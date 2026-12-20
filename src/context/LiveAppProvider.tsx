@@ -44,6 +44,7 @@ function decodeSnapshot(raw: unknown): Snapshot {
 }
 const PUBLIC_MEDIA='rr-worker-media'
 const PRIVATE_MEDIA='rr-private-media'
+const VOICE_MEDIA='rr-voice-media'
 
 async function uploadMedia(client:SupabaseClient,bucket:string,userId:string,input:string):Promise<string> {
   if(!input) return ''
@@ -71,11 +72,14 @@ async function hydrateMedia(client:SupabaseClient,snapshot:Snapshot):Promise<Sna
     const {data}=await client.storage.from(PRIVATE_MEDIA).createSignedUrls(paths,600)
     for(const item of data??[])if(item.path&&item.signedUrl)signed.set(item.path,item.signedUrl)
   }
+  const voicePaths=[...new Set(snapshot.messages.flatMap(m=>m.audioUrl?[m.audioUrl]:[]))]
+  const voiceSigned=new Map<string,string>()
+  if(voicePaths.length){const {data}=await client.storage.from(VOICE_MEDIA).createSignedUrls(voicePaths,600);for(const item of data??[])if(item.path&&item.signedUrl)voiceSigned.set(item.path,item.signedUrl)}
   return {...snapshot,
     profiles:snapshot.profiles.map(p=>({...p,avatarUrl:publicUrl(p.avatarUrl)})),
     workers:snapshot.workers.map(w=>({...w,avatarUrl:publicUrl(w.avatarUrl),portfolio:w.portfolio.map(p=>({...p,imageUrl:publicUrl(p.imageUrl)}))})),
     requests:snapshot.requests.map(r=>({...r,attachmentUrls:r.attachmentUrls.flatMap(p=>signed.get(p)?[signed.get(p)!]:[])})),
-    messages:snapshot.messages.map(m=>({...m,attachmentUrl:m.attachmentUrl?signed.get(m.attachmentUrl):undefined})),
+    messages:snapshot.messages.map(m=>({...m,attachmentUrl:m.attachmentUrl?signed.get(m.attachmentUrl):undefined,audioUrl:m.audioUrl?voiceSigned.get(m.audioUrl):undefined})),
   }
 }
 function savedLocation(): LocationSelection {
@@ -237,6 +241,7 @@ export function LiveAppProvider({children}:PropsWithChildren) {
       if(e)throw new Error(e.message)
       return {message:ur?'اگر اکاؤنٹ موجود ہے تو پاس ورڈ تبدیل کرنے کا لنک بھیج دیا گیا ہے۔':'If an account exists, password reset instructions have been sent.'}
     },
+    setAccountLifecycle:async(op)=>{await mutate(op,{})},
     updateOwnProfile:async(patch)=>{
       const next={...patch}
       if(patch.avatarUrl){if(!uid)throw new Error('Authentication required');next.avatarUrl=await uploadMedia(supabase,PUBLIC_MEDIA,uid,patch.avatarUrl)}
@@ -260,10 +265,12 @@ export function LiveAppProvider({children}:PropsWithChildren) {
     declineQuotation:async(quotationId)=>{await mutate('decline_quote',{quotationId})},
     transitionBookingStatus:async(bookingId,nextStatus,note)=>{const {result,snapshot}=await mutate('transition',{bookingId,nextStatus,note});return need(snapshot.bookings,result.id)},
     ensureConversationWithWorker:async(workerId)=>{const {result,snapshot}=await mutate('conversation',{workerId});return need(snapshot.conversations,result.id)},
-    sendMessage:async(conversationId,body,attachmentUrl)=>{
+    sendMessage:async(conversationId,body,attachmentUrl,voice)=>{
       if(!uid)throw new Error('Authentication required')
       const path=attachmentUrl?await uploadMedia(supabase,PRIVATE_MEDIA,uid,attachmentUrl):undefined
-      const {result,snapshot}=await mutate('message',{conversationId,body,attachmentUrl:path});return need(snapshot.messages,result.id)
+      let audioUrl:string|undefined
+      if(voice){const type=voice.blob.type.split(';')[0];const ext:Record<string,string>={'audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a','audio/mpeg':'mp3','audio/wav':'wav'};if(!ext[type]||voice.blob.size>4194304||voice.duration<1||voice.duration>90||path)throw new Error('Invalid voice note.');audioUrl=uid+'/'+crypto.randomUUID()+'.'+ext[type];const {error}=await supabase.storage.from(VOICE_MEDIA).upload(audioUrl,new Blob([voice.blob],{type}),{contentType:type,upsert:false});if(error)throw new Error(error.message)}
+      const {result,snapshot}=await mutate('message',{conversationId,body,attachmentUrl:path,audioUrl,audioDurationSeconds:voice?.duration});return need(snapshot.messages,result.id)
     },
     markConversationRead:(conversationId)=>{
       if(currentUser&&data.messages.some(m=>m.conversationId===conversationId&&!m.readBy.includes(currentUser.id)))void mutate('read',{conversationId}).catch(showError)

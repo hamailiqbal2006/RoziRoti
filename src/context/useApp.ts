@@ -42,6 +42,10 @@ export interface CreateRequestInput {
 export interface CreateQuoteInput {
   requestId: string
   amountPkr: number
+  workScope: string
+  serviceAddress: string
+  scheduledDate: string
+  scheduledWindow: string
   estimatedDuration: string
   note: string
 }
@@ -73,6 +77,7 @@ export interface AppContextValue {
   signUp: (input: SignUpInput) => Promise<{ user: Profile; error?: string; requiresEmailConfirmation?: boolean }>
   signOut: () => Promise<void>
   requestPasswordReset: (email: string) => Promise<{ message: string }>
+  setAccountLifecycle: (op: 'deactivate'|'request_deletion'|'reactivate') => Promise<void>
   updateOwnProfile: (
     patch: Partial<Pick<Profile, 'fullName' | 'phone' | 'cityId' | 'areaId' | 'avatarUrl'>>,
   ) => Promise<void>
@@ -101,6 +106,7 @@ export interface AppContextValue {
     conversationId: string,
     body: string,
     attachmentUrl?: string,
+    voice?: { blob: Blob; duration: number },
   ) => Promise<ChatMessage>
   markConversationRead: (conversationId: string) => void
   toggleBlockConversation: (conversationId: string) => void

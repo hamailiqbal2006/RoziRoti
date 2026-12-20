@@ -443,7 +443,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
   const toggleWorkerAvailability = useCallback(
     async (available: boolean) => {
       if(db.bookings.some(b=>b.workerId===currentUser?.id&&['Confirmed','In progress'].includes(b.status)))throw new Error('Work is in progress.')
-      await upsertWorkerProfile({ available })
+      await upsertWorkerProfile({ available,manualAvailable:available })
     },
     [upsertWorkerProfile,db.bookings,currentUser],
   )
@@ -462,7 +462,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
       }
       if(!targetWorker.available||targetWorker.busy)throw new Error('Worker is currently unavailable.')
       if(!coversArea(targetWorker,input.cityId,input.areaId)||!targetWorker.categorySlugs.includes(input.categorySlug))throw new Error('Outside worker service area.')
-      if(db.requests.some(r=>r.customerId===currentUser.id&&r.workerId===input.workerId&&!['Completed','Cancelled'].includes(r.status)))throw new Error('An open request already exists.')
+      if(db.requests.some(r=>r.customerId===currentUser.id&&r.workerId===input.workerId&&!['Completed','Cancelled','Rejected'].includes(r.status)))throw new Error('An open request already exists.')
       if (targetWorker.userId === currentUser.id) {
         throw new Error('You cannot submit a service request to yourself.')
       }
@@ -527,7 +527,8 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
           c.participantIds.includes(targetWorker.userId),
       )
 
-      const conversation: Conversation = existingConv ?? {
+      if(existingConv?.blockedBy.length) throw new Error('Conversation blocked.')
+      const conversation: Conversation = {
         id: conversationId,
         bookingId,
         requestId,
@@ -559,19 +560,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
         ...prev,
         requests: [request, ...prev.requests],
         bookings: [booking, ...prev.bookings],
-        conversations: existingConv
-          ? prev.conversations.map((c) =>
-              c.id === existingConv.id
-                ? {
-                    ...c,
-                    bookingId,
-                    requestId,
-                    lastMessageAt: nowIso,
-                    lastMessagePreview: initialMessage.body,
-                  }
-                : c,
-            )
-          : [conversation, ...prev.conversations],
+        conversations: [conversation, ...prev.conversations],
         messages: [...prev.messages, initialMessage],
       }))
 
@@ -589,16 +578,18 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
       if (!req || req.workerId !== currentUser.id) {
         throw new Error('Service request not assigned to your account.')
       }
-      if (req.status !== 'Requested' && req.status !== 'Quoted') {
+      if (req.status !== 'Discussing' && req.status !== 'Quoted') {
         throw new Error('This request is no longer accepting quotations.')
       }
 
       const nowIso = new Date().toISOString()
+      if(!input.workScope.trim() || !input.serviceAddress.trim() || !input.scheduledDate || !input.scheduledWindow.trim() || input.amountPkr<100 || input.amountPkr>2000000) throw new Error('Enter valid agreement details.')
       const quotation: Quotation = {
         id: createEntityId('qt'),
         requestId: req.id,
         workerId: currentUser.id,
         amountPkr: Math.round(input.amountPkr),
+        workScope: input.workScope.trim(), serviceAddress: input.serviceAddress.trim(), scheduledDate: input.scheduledDate, scheduledWindow: input.scheduledWindow.trim(),
         estimatedDuration: input.estimatedDuration.trim(),
         note: input.note.trim(),
         status: 'Pending',
@@ -607,7 +598,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
 
       commitDb((prev) => ({
         ...prev,
-        quotations: [quotation, ...prev.quotations],
+        quotations: [quotation, ...prev.quotations.map(q=>q.requestId===req.id&&q.status==='Pending'?{...q,status:'Declined' as const}:q)],
         requests: prev.requests.map((r) =>
           r.id === req.id ? { ...r, status: 'Quoted' } : r,
         ),
@@ -644,26 +635,27 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
         throw new Error('Worker authorization required.')
       }
       const req = db.requests.find((r) => r.id === requestId)
-      if (!req || req.workerId !== currentUser.id) {
+      if (!req || req.workerId !== currentUser.id || !['Requested','Discussing','Quoted'].includes(req.status)) {
         throw new Error('Request not found for this worker.')
       }
       const nowIso = new Date().toISOString()
       commitDb((prev) => ({
         ...prev,
+        quotations: prev.quotations.map(q=>q.requestId===req.id&&q.status==='Pending'?{...q,status:'Declined'}:q),
         requests: prev.requests.map((r) =>
-          r.id === requestId ? { ...r, status: 'Cancelled' } : r,
+          r.id === requestId ? { ...r, status: 'Rejected' } : r,
         ),
         bookings: prev.bookings.map((b) =>
           b.requestId === requestId
             ? {
                 ...b,
-                status: 'Cancelled',
+                status: 'Rejected',
                 updatedAt: nowIso,
                 events: [
                   ...b.events,
                   {
                     id: createEntityId('ev'),
-                    status: 'Cancelled',
+                    status: 'Rejected',
                     actorId: currentUser.id,
                     actorRole: 'worker',
                     note: reason,
@@ -689,10 +681,11 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
       if (!req || req.customerId !== currentUser.id) {
         throw new Error('Only the requesting customer can accept this quotation.')
       }
-      if (req.status !== 'Requested' && req.status !== 'Quoted') {
+      if (req.status !== 'Quoted' || quote.status !== 'Pending') {
         throw new Error('This booking has already been confirmed or closed.')
       }
 
+      if(!db.workerProfiles.find(w=>w.userId===req.workerId)?.available||db.bookings.some(b=>b.workerId===req.workerId&&['Confirmed','In progress'].includes(b.status)))throw new Error('Worker is currently unavailable.')
       const nowIso = new Date().toISOString()
       let updatedBooking: Booking | null = null
 
@@ -702,14 +695,14 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
           updatedBooking = {
             ...b,
             quotationId: quote.id,
-            agreedAmountPkr: quote.amountPkr,
-            status: 'Quoted',
+            agreedAmountPkr: quote.amountPkr, privateAddress:quote.serviceAddress, scheduledDate:quote.scheduledDate, scheduledWindow:quote.scheduledWindow,
+            status: 'Confirmed',
             updatedAt: nowIso,
             events: [
               ...b.events,
               {
                 id: createEntityId('ev'),
-                status: 'Quoted',
+                status: 'Confirmed',
                 actorId: currentUser.id,
                 actorRole: 'customer',
                 note: `Quotation of PKR ${quote.amountPkr.toLocaleString('en-PK')} accepted.`,
@@ -727,9 +720,10 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
               : q,
           ),
           requests: prev.requests.map((r) =>
-            r.id === req.id ? { ...r, status: 'Quoted' } : r,
+            r.id === req.id ? { ...r, status: 'Confirmed' } : r,
           ),
           bookings: nextBookings,
+          workerProfiles:prev.workerProfiles.map(w=>w.userId===req.workerId?{...w,manualAvailable:w.manualAvailable??w.available,available:false,reserved:true}:w),
         }
       })
 
@@ -738,7 +732,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
       }
       return updatedBooking
     },
-    [commitDb, currentUser, db.quotations, db.requests],
+    [commitDb, currentUser, db.quotations, db.requests, db.workerProfiles, db.bookings],
   )
 
   const declineQuotation = useCallback(
@@ -749,11 +743,13 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
       const quote = db.quotations.find((q) => q.id === quotationId)
       if (!quote) throw new Error('Quotation not found.')
       const req = db.requests.find((r) => r.id === quote.requestId)
-      if (!req || req.customerId !== currentUser.id) {
+      if (!req || req.customerId !== currentUser.id || req.status!=='Quoted'||quote.status!=='Pending') {
         throw new Error('Not authorized to decline this quotation.')
       }
       commitDb((prev) => ({
         ...prev,
+        requests:prev.requests.map(r=>r.id===req.id?{...r,status:'Discussing'}:r),
+        bookings:prev.bookings.map(b=>b.requestId===req.id?{...b,status:'Discussing'}:b),
         quotations: prev.quotations.map((q) =>
           q.id === quotationId ? { ...q, status: 'Declined' } : q,
         ),
@@ -776,16 +772,12 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
       if (!ALLOWED_BOOKING_TRANSITIONS[booking.status].includes(nextStatus)) {
         throw new Error(`Invalid transition from ${booking.status} to ${nextStatus}.`)
       }
-      if ((nextStatus === 'In progress'||nextStatus==='Completed') && currentUser.id !== booking.workerId) {
+      if ((['Discussing','Rejected','In progress','Completed'].includes(nextStatus)) && currentUser.id !== booking.workerId) {
         throw new Error('Only the assigned professional can mark a job In progress.')
       }
 
-      if(nextStatus==='In progress'&&booking.status!=='Confirmed'){
-        const w=db.workerProfiles.find(w=>w.userId===booking.workerId)
-        if(!w?.available||db.bookings.some(b=>b.workerId===booking.workerId&&b.id!==booking.id&&['Confirmed','In progress'].includes(b.status)))throw new Error('Worker is currently unavailable.')
-        const conv=db.conversations.find(c=>c.bookingId===booking.id)
-        if(!conv||conv.blockedBy.length||!db.messages.some(m=>m.conversationId===conv.id&&m.senderId===booking.workerId&&m.createdAt>=booking.createdAt))throw new Error('Reply to the customer before approving.')
-      }
+      if(['Discussing','In progress'].includes(nextStatus)&&db.conversations.some(c=>c.bookingId===booking.id&&c.blockedBy.length))throw new Error('Conversation blocked.')
+      if(nextStatus==='Discussing'&&!db.workerProfiles.find(w=>w.userId===booking.workerId)?.available)throw new Error('Worker unavailable.')
       const nowIso = new Date().toISOString()
       const updated: Booking = {
         ...booking,
@@ -807,7 +799,8 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
       commitDb((prev) => ({
         ...prev,
         bookings: prev.bookings.map((b) => (b.id === bookingId ? updated : b)),
-        workerProfiles:prev.workerProfiles.map(w=>w.userId===booking.workerId?(nextStatus==='In progress'?{...w,available:false,busy:true}:['Completed','Cancelled'].includes(nextStatus)&&['Confirmed','In progress'].includes(booking.status)?{...w,available:true,busy:false}:w):w),
+        quotations:prev.quotations.map(q=>q.requestId===booking.requestId&&['Cancelled','Rejected'].includes(nextStatus)&&q.status==='Pending'?{...q,status:'Declined'}:q),
+        workerProfiles:prev.workerProfiles.map(w=>w.userId===booking.workerId?(nextStatus==='In progress'?{...w,available:false,reserved:false,busy:true}:['Completed','Cancelled'].includes(nextStatus)&&['Confirmed','In progress'].includes(booking.status)?{...w,available:w.manualAvailable??true,busy:false,reserved:false}:w):w),
         requests: prev.requests.map((r) =>
           r.id === booking.requestId ? { ...r, status: nextStatus } : r,
         ),
@@ -815,7 +808,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
 
       return updated
     },
-    [commitDb, currentUser, db.bookings,db.workerProfiles,db.conversations,db.messages],
+    [commitDb, currentUser, db.bookings,db.workerProfiles,db.conversations],
   )
 
   const ensureConversationWithWorker = useCallback(
@@ -862,17 +855,21 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
   )
 
   const sendMessage = useCallback(
-    async (conversationId: string, body: string, attachmentUrl?: string) => {
+    async (conversationId: string, body: string, attachmentUrl?: string, voice?:{blob:Blob;duration:number}) => {
       if (!currentUser) throw new Error('Authentication required.')
       const conv = db.conversations.find((c) => c.id === conversationId)
       if (!conv || !conv.participantIds.includes(currentUser.id)) {
         throw new Error('Access denied to this conversation.')
       }
+      if(db.accounts.some(a=>conv.participantIds.includes(a.profile.id)&&(a.profile.deactivatedAt||a.profile.suspended)))throw new Error('Participant unavailable.')
       if (conv.blockedBy.length > 0) {
         throw new Error('Messaging is disabled because a participant blocked this thread.')
       }
+      if(db.bookings.some(b=>b.id===conv.bookingId&&['Requested','Rejected','Cancelled'].includes(b.status)))throw new Error('Request must be accepted before chatting.')
+      let audioUrl:string|undefined
+      if(voice){if(voice.duration<1||voice.duration>90||voice.blob.size>1000000||attachmentUrl)throw new Error('Invalid voice note (demo limit 1 MB).');audioUrl=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(voice.blob)})}
       const cleanBody = body.trim()
-      if (!cleanBody && !attachmentUrl) {
+      if (!cleanBody && !attachmentUrl && !audioUrl) {
         throw new Error('Message cannot be empty.')
       }
       const nowIso = new Date().toISOString()
@@ -881,7 +878,8 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
         conversationId,
         senderId: currentUser.id,
         senderName: currentUser.fullName,
-        body: cleanBody || 'Shared an image attachment.',
+        body: cleanBody || (audioUrl?'Voice note':'Shared an image attachment.'),
+        audioUrl,audioDurationSeconds:voice?.duration,
         attachmentUrl,
         readBy: [currentUser.id],
         createdAt: nowIso,
@@ -901,7 +899,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
       }))
       return msg
     },
-    [commitDb, currentUser, db.conversations],
+    [commitDb, currentUser, db.conversations,db.bookings,db.accounts],
   )
 
   const markConversationRead = useCallback(
@@ -1136,7 +1134,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
     setAuthIntent,
     consumeAuthIntent,
     categories: db.categories,
-    workerProfiles: db.workerProfiles,
+    workerProfiles: db.workerProfiles.filter(w=>!db.accounts.find(a=>a.profile.id===w.userId)?.profile.deactivatedAt),
     allProfiles,
     requests: db.requests,
     quotations: db.quotations,
@@ -1149,6 +1147,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
     signUp,
     signOut,
     requestPasswordReset,
+    setAccountLifecycle:async(op)=>{if(!currentUser||currentUser.role==='admin')throw new Error('Account action unavailable.');if(op!=='reactivate'&&db.bookings.some(b=>[b.customerId,b.workerId].includes(currentUser.id)&&!['Completed','Cancelled','Rejected'].includes(b.status)))throw new Error('Close your open requests and jobs first.');commitDb(prev=>({...prev,accounts:prev.accounts.map(a=>a.profile.id===currentUser.id?{...a,profile:{...a.profile,deactivatedAt:op==='reactivate'?undefined:new Date().toISOString(),deletionRequestedAt:op==='request_deletion'?new Date().toISOString():op==='reactivate'?undefined:a.profile.deletionRequestedAt}}:a)}))},
     updateOwnProfile,
     upsertWorkerProfile,
     toggleWorkerAvailability,

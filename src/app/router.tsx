@@ -63,6 +63,8 @@ const NotFoundPage = lazy(() =>
   import('../pages/StaticPages').then((m) => ({ default: m.NotFoundPage })),
 )
 
+const AccountSettingsPage=lazy(()=>import('../pages/AccountSettingsPage').then(m=>({default:m.AccountSettingsPage})))
+
 function RouteFallback() {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-[#F6F6F1] text-[#161822]">
@@ -96,6 +98,7 @@ export function AppRouter() {
         <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
         <Route path="/worker/register" element={<SignUpPage defaultRole="worker" />} />
 
+        <Route path="/settings" element={<ProtectedRoute><AccountSettingsPage/></ProtectedRoute>}/>
         {/* Customer Protected */}
         <Route
           path="/dashboard"
@@ -173,3 +176,4 @@ export function AppRouter() {
     </Suspense>
   )
 }
+

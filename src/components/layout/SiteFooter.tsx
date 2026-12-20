@@ -62,6 +62,7 @@ export function SiteFooter({ onReplayIntro }: SiteFooterProps) {
                     {t('footer.createWorkerProfile')}
                   </Link>
                 </li>
+                {currentUser&&<li><Link to="/settings" className="hover:text-[#DBF86D]">{t('dashboard.settings')}</Link></li>}
                 <li>
                   <Link to={accountLink} className="hover:text-[#DBF86D]">
                     {currentUser ? t('nav.dashboard') : t('nav.signIn')}
@@ -116,6 +117,8 @@ export function SiteFooter({ onReplayIntro }: SiteFooterProps) {
           </p>
         </div>
       </div>
+      <div className="flex justify-center overflow-hidden px-[4%] pb-7 sm:pb-12" aria-hidden="true"><RoziRotiLogo theme="dark" size="footer"/></div>
     </footer>
   )
 }
+

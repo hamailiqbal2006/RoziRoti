@@ -38,6 +38,8 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
     return <div className="p-8 text-center" role="alert">This account is suspended.</div>
   }
 
+  if(currentUser.deactivatedAt&&location.pathname!=='/settings')return <Navigate to="/settings" replace/>
+
   if (allowedRoles && !allowedRoles.includes(currentUser.role)) {
     const fallback =
       currentUser.role === 'worker'

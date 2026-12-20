@@ -100,3 +100,9 @@ For branded confirmation mail, set the Confirm signup subject to `Confirm your R
 ### Conversation-first hiring
 
 A request creates a pending job record and opens private chat; no address, appointment or image upload is required. Discuss the schedule, price and address privately. Only the worker can approve after replying, which reserves that worker until completion/cancellation. PostgreSQL serializes request/approval changes against the worker row and enforces a unique active job per worker. Completed customers can leave one 1–5 star review with optional feedback. Available workers are ranked by review average, review count, then experience. A worker may choose a whole-city service-area marker, including unlisted neighborhoods (customers can select Other / unlisted area); this is manual coverage, not a claim of precise GPS geocoding. Four provinces and the capital/other regions are grouped separately.
+
+### Work agreement lifecycle (V3)
+
+A request is not a hire. Workers accept to discuss, propose a work scope, exact location, date/time, duration and price; the customer confirms the terms. The confirmed agreement reserves the worker; only the worker can start and complete it. One active/reserved job per worker is enforced in PostgreSQL. The Messages page exposes these controls and supports voice notes (private bucket with signed URLs). Customers can rate completed bookings once.
+
+Account settings are at `/settings`, including reversible deactivation and requesting account deletion. Deletion requests require manual fulfilment; no CNIC or police-clearance documents are collected.

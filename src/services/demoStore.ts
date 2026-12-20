@@ -357,6 +357,7 @@ export function createInitialDemoState(): DemoDatabaseState {
       requestId: completedReqId,
       workerId: 'usr-wrk-kamran',
       amountPkr: 1600,
+      workScope:'Repair sink drain',serviceAddress:'DHA, Karachi',scheduledDate:new Date(now.getTime()-48*3600_000).toISOString().slice(0,10),scheduledWindow:'Afternoon',
       estimatedDuration: '90 minutes',
       note: 'Includes replacing worn PVC P-trap washer and tightening angle valve.',
       status: 'Accepted',
@@ -536,10 +537,12 @@ export function createEntityId(prefix: string): string {
 }
 
 export const ALLOWED_BOOKING_TRANSITIONS: Record<BookingStatus, BookingStatus[]> = {
-  Requested: ['Quoted', 'In progress', 'Cancelled'],
-  Quoted: ['Confirmed', 'In progress', 'Cancelled'],
+  Requested: ['Discussing', 'Rejected', 'Cancelled'],
+  Discussing: ['Rejected', 'Cancelled'],
+  Quoted: ['Rejected', 'Cancelled'],
+  Rejected: [],
   Confirmed: ['In progress', 'Cancelled'],
-  'In progress': ['Completed', 'Cancelled'],
+  'In progress': ['Completed'],
   Completed: [],
   Cancelled: [],
 }

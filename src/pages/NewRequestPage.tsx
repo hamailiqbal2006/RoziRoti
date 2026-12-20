@@ -17,9 +17,10 @@ export function NewRequestPage() {
  const areas=getAreasForCity(cityId).filter(a=>worker&&coversArea(worker,cityId,a.id))
  const [areaId,setArea]=useState(areas.find(a=>a.id===location.areaId)?.id??areas[0]?.id??'')
  const [category,setCategory]=useState(worker?.categorySlugs[0]??'')
+ const [address,setAddress]=useState('')
  const [message,setMessage]=useState('')
  const [sending,setSending]=useState(false);const [error,setError]=useState('')
- const open=requests.find(r=>r.workerId===worker?.userId&&r.customerId===currentUser?.id&&!['Completed','Cancelled'].includes(r.status))
+ const open=requests.find(r=>r.workerId===worker?.userId&&r.customerId===currentUser?.id&&!['Completed','Cancelled','Rejected'].includes(r.status))
  const thread=conversations.find(x=>x.requestId===open?.id)
  const ratings=reviews.filter(r=>r.workerId===worker?.userId)
  const submit=async(e:FormEvent)=>{
@@ -27,7 +28,7 @@ export function NewRequestPage() {
    if(message.trim().length<10){setError(c('Tell the worker what you need in a short message.','کام کی مختصر تفصیل لکھیں۔'));return}
    setSending(true);setError('')
    try{
-     const {conversation}=await createServiceRequest({workerId:worker.userId,categorySlug:category,title:categories.find(x=>x.slug===category)?.name??'Service request',description:message.trim(),cityId,areaId,privateAddress:'',preferredDate:new Date().toISOString().slice(0,10),preferredWindow:'Discuss in chat'})
+     const {conversation}=await createServiceRequest({workerId:worker.userId,categorySlug:category,title:categories.find(x=>x.slug===category)?.name??'Service request',description:message.trim(),cityId,areaId,privateAddress:address.trim(),preferredDate:new Date().toISOString().slice(0,10),preferredWindow:'Discuss in chat'})
      navigate('/messages/'+conversation.id,{replace:true})
    }catch(e){setError(e instanceof Error?e.message:c('Could not send request.','درخواست نہیں بھیجی جا سکی۔'))}finally{setSending(false)}
  }
@@ -47,9 +48,9 @@ export function NewRequestPage() {
  <label className="grid gap-2 font-bold text-sm">{c('Your area','آپ کا علاقہ')}<select required value={areaId} onChange={e=>setArea(e.target.value)} className="min-h-12 rounded-xl border border-[#DCDDD5] px-3">{areas.map(a=><option key={a.id} value={a.id}>{a.id.endsWith(':other')?c('Other / unlisted area','دیگر علاقہ'):t('areas.'+a.id,{defaultValue:a.name})}</option>)}</select></label>
  </div>
  <label className="grid gap-2 font-bold">{c('What do you need help with?','آپ کو کس کام میں مدد چاہیے؟')}<textarea required minLength={10} maxLength={1800} rows={4} value={message} onChange={e=>setMessage(e.target.value)} placeholder={c('Hi! I need four ceiling fans replaced. Are you free today?','السلام علیکم، چار پنکھے تبدیل کروانے ہیں۔ کیا آج وقت ہے؟')} className="rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] p-4 font-normal"/></label>
- <p className="text-sm text-[#686A73]">{c('Discuss the price, time and location in chat. Sending this request does not hire the worker.','قیمت، وقت اور جگہ چیٹ میں طے کریں۔ درخواست بھیجنے سے کام منظور نہیں ہوتا۔')}</p>
+ <label className="grid gap-2 font-bold text-sm">{c("Custom location / landmark","مکمل جگہ یا قریبی نشانی")}<input value={address} onChange={e=>setAddress(e.target.value)} maxLength={300} placeholder={c("Street, house or nearby landmark","گلی، گھر یا قریبی نشانی")} className="min-h-12 rounded-xl border border-[#DCDDD5] px-3 font-normal"/><small className="font-normal text-[#686A73]">{c("Private until the worker accepts your request. You can agree the exact address in chat.","کارکن کے درخواست قبول کرنے تک یہ پتہ نجی ہے۔")}</small></label><p className="text-sm text-[#686A73]">{c('Discuss the price, time and location in chat. Sending this request does not hire the worker.','قیمت، وقت اور جگہ چیٹ میں طے کریں۔ درخواست بھیجنے سے کام منظور نہیں ہوتا۔')}</p>
  {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}
- <button disabled={sending||!areaId||!category} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#3044EE] font-bold text-white disabled:opacity-50"><MessageCircle className="size-5"/>{sending?c('Sending…','بھیج رہے ہیں…'):c('Send request & chat','درخواست بھیجیں اور بات کریں')}</button>
+ <button disabled={sending||!areaId||!category} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#3044EE] font-bold text-white disabled:opacity-50"><MessageCircle className="size-5"/>{sending?c('Sending…','بھیج رہے ہیں…'):c('Send work request','کام کی درخواست بھیجیں')}</button>
  </form>}</>}
  </main></div>
 }

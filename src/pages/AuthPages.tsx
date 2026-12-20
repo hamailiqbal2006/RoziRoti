@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight, IdCard, KeyRound, ShieldCheck } from 'lucide-react'
+import { VerificationComingSoon } from '../components/auth/VerificationComingSoon'
+import { ArrowLeft, ArrowRight, KeyRound, ShieldCheck } from 'lucide-react'
 import { useEffect, useCallback, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
@@ -245,7 +246,6 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
   const [error,setError]=useState('')
   const [confirmationSent,setConfirmationSent]=useState(false)
   const [submitting,setSubmitting]=useState(false)
-  const [cnic,setCnic]=useState(false)
   const field='min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-white px-4 text-base'
   const submit=async(e:FormEvent)=>{
     e.preventDefault();setError('')
@@ -282,8 +282,7 @@ export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker
       {step===3&&<>
         <label className="grid gap-2 font-bold">{t('auth.email')}<input id="signup-email" required type="email" dir="ltr" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className={field}/></label>
         <label className="grid gap-2 font-bold">{t('auth.password')}<input id="signup-password" required type="password" minLength={6} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className={field}/><span className="text-xs font-normal text-[#757781]">{t('auth.passwordMin')}</span></label>
-        <button type="button" aria-expanded={cnic} onClick={()=>setCnic(v=>!v)} className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-[#DCDDD5] px-4 text-start font-bold"><IdCard className="h-5 w-5 text-[#3044EE]"/>{copy('CNIC verification','شناختی کارڈ کی تصدیق')}<span className="ms-auto text-xs text-[#757781]">{copy('Coming soon','جلد آرہا ہے')}</span></button>
-        {cnic&&<p role="status" className="rounded-xl bg-white p-3 text-sm">{copy('Available in the next update. No CNIC information is collected.','اگلی اپ ڈیٹ میں دستیاب ہوگا۔ شناختی کارڈ کی معلومات نہیں لی جاتیں۔')}</p>}
+        {role==='worker'&&<VerificationComingSoon/>}
       </>}
       {error&&<p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       <div className="flex items-center gap-3">

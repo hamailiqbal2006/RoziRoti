@@ -1,4 +1,4 @@
-import { LogOut, Menu, MessageSquare, Shield, User, X } from 'lucide-react'
+import { LogOut, Menu, MessageSquare, Shield, User, X, Settings } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -63,7 +63,7 @@ export function SiteHeader({
             opacity: barOpacity,
             transform: `translate3d(0, ${((1 - barOpacity) * -10).toFixed(1)}px, 0)`,
           }}
-          className={`mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-3 rounded-full border border-[#DCDDD5] bg-[#FFFFFF]/95 px-4 shadow-[0_10px_30px_-14px_rgba(22,24,34,0.16)] backdrop-blur-md transition-opacity sm:px-6 ${
+          className={`mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-1.5 rounded-full border border-[#DCDDD5] bg-[#FFFFFF]/95 px-4 shadow-[0_10px_30px_-14px_rgba(22,24,34,0.16)] backdrop-blur-md transition-opacity sm:px-6 ${
             isInteractive ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
@@ -118,6 +118,7 @@ export function SiteHeader({
                   )}
                   <span className="max-w-[120px] truncate">{currentUser.fullName}</span>
                 </Link>
+                <Link to="/settings" aria-label={t('dashboard.settings')} className="grid size-10 place-items-center rounded-full border border-[#DCDDD5]"><Settings className="size-4"/></Link>
                 <button
                   type="button"
                   onClick={() => {
@@ -142,7 +143,7 @@ export function SiteHeader({
           {/* Mobile Controls: [rozi roti.]   [EN / اردو] [Sign in] (+ menu when signed in or extra links) */}
           <div
             style={{ opacity: actionsOpacity }}
-            className="flex items-center gap-2 md:hidden"
+            className="flex items-center gap-1 md:hidden"
           >
             {LanguageSwitch}
 
@@ -152,12 +153,12 @@ export function SiteHeader({
                 className="inline-flex min-h-9 items-center gap-1 rounded-full bg-[#3044EE] px-3 py-1.5 text-xs font-bold text-[#FFFFFF]"
               >
                 <User className="h-3.5 w-3.5" />
-                <span className="max-w-[68px] truncate">{currentUser.fullName.split(' ')[0]}</span>
+                <span className="hidden min-[420px]:inline max-w-[68px] truncate">{currentUser.fullName.split(' ')[0]}</span>
               </Link>
             ) : (
               <Link
                 to="/auth/sign-in"
-                className="inline-flex min-h-9 items-center rounded-full bg-[#3044EE] px-3.5 py-1.5 text-xs font-bold text-[#FFFFFF]"
+                className="inline-flex min-h-9 items-center rounded-full bg-[#3044EE] px-2.5 py-1.5 text-xs font-bold text-[#FFFFFF]"
               >
                 {t('nav.signIn')}
               </Link>
@@ -211,6 +212,7 @@ export function SiteHeader({
                   <Link to={dashboardPath} className="font-display text-2xl font-bold text-[#DBF86D]">
                     {t('nav.dashboard')} ({currentUser.fullName})
                   </Link>
+                  <Link to="/settings" className="font-display text-2xl font-bold hover:text-[#DBF86D]">{t('dashboard.settings')}</Link>
                   <Link to="/messages" className="font-display text-2xl font-bold hover:text-[#DBF86D]">
                     {t('nav.messages')} {unreadCount > 0 ? `(${unreadCount})` : ''}
                   </Link>

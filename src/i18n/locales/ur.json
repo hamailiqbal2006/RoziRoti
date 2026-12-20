@@ -268,7 +268,8 @@
     "notFoundDesc": "یہ پروفائل دستیاب نہیں ہے۔",
     "backToDirectory": "تمام ماہرین",
     "working": "کام جاری ہے",
-    "newWorker": "نیا کارکن"
+    "newWorker": "نیا کارکن",
+    "reserved": "کام طے ہوگیا"
   },
   "marketplace": {
     "eyebrow": "خدمات کی فہرست",
@@ -374,12 +375,14 @@
     "feedbackPlaceholder": "وقت کی پابندی اور کام کے معیار کے بارے میں لکھیں۔",
     "submitReview": "رائے جمع کروائیں",
     "statuses": {
-      "Requested": "بات چیت جاری ہے",
-      "Quoted": "قیمت طے کریں",
-      "Confirmed": "تصدیق شدہ",
+      "Requested": "نئی درخواست",
+      "Quoted": "معاہدہ بھیج دیا",
+      "Confirmed": "کام شروع کرنے کے لیے تیار",
       "In progress": "کام جاری ہے",
       "Completed": "مکمل",
-      "Cancelled": "منسوخ"
+      "Cancelled": "منسوخ",
+      "Discussing": "بات چیت جاری",
+      "Rejected": "مسترد"
     }
   },
   "dashboard": {
@@ -1030,5 +1033,9 @@
     "ICT": "اسلام آباد",
     "Azad Jammu and Kashmir": "آزاد جموں و کشمیر",
     "Gilgit-Baltistan": "گلگت بلتستان"
+  },
+  "account": {
+    "deletionPending": "حذف کرنے کی درخواست",
+    "deactivated": "غیر فعال"
   }
 }

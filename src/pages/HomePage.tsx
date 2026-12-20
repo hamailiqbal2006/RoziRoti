@@ -96,8 +96,8 @@ export function HomePage() {
 
       heroLogo.style.transform = `translate3d(${currentDx.toFixed(2)}px, ${currentDy.toFixed(2)}px, 0) scale(${currentScale.toFixed(4)})`
       // Hand off cleanly once docked inside navbar
-      heroLogo.style.opacity = raw >= 0.94 ? '0' : '1'
-      heroLogo.style.visibility = raw >= 0.94 ? 'hidden' : 'visible'
+      heroLogo.style.opacity = raw >= 0.995 ? '0' : '1'
+      heroLogo.style.visibility = raw >= 0.995 ? 'hidden' : 'visible'
       // Transition letter ink cleanly from white on Electric Blue to dark Primary Ink on white navbar
       const swapInk = raw >= 0.62
       heroLogo.setAttribute('data-docking-ink', swapInk ? 'dark' : 'light')
@@ -175,7 +175,7 @@ export function HomePage() {
     e.preventDefault()
     const target = document.getElementById('people-near-you')
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth' })
+      target.scrollIntoView({ behavior: 'smooth', block:'start' })
     }
   }
 
@@ -222,7 +222,7 @@ export function HomePage() {
 
       <SiteHeader
         scrollRevealProgress={scrollProgress}
-        hideLogoSlot={scrollProgress < 0.94}
+        hideLogoSlot={scrollProgress < 0.995}
       />
 
       {/* Centered giant wordmark (~85-90% width on desktop) transforming via scroll onto floating navbar */}
@@ -277,12 +277,12 @@ export function HomePage() {
         {/* SECTION 05: APPROVED ASYMMETRIC HIRING COMPOSITION */}
         <section
           id="hiring-canvas"
-          className="mx-auto max-w-[1440px] scroll-mt-24 px-[4%] pt-4 pb-14 sm:pt-6 sm:pb-20"
+          className="mx-auto max-w-[1600px] scroll-mt-24 px-[4%] pt-24 pb-14 sm:py-24"
         >
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
             {/* LEFT: Giant two-line editorial headline */}
             <div className="lg:col-span-7">
-              <h1 className="rr-display-hero">
+              <h1 className="rr-display-hero rr-hire-headline">
                 <span className="block text-[#161822]">{t('home.headlineLine1')}</span>
                 <span className="mt-1 block text-[#3044EE]">{t('home.headlineLine2')}</span>
               </h1>
@@ -380,20 +380,20 @@ export function HomePage() {
             )}
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-2.5 sm:gap-3">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {/* All services pill */}
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
               aria-pressed={selectedCategory === 'all'}
-              className={`inline-flex min-h-20 items-center gap-3 rounded-2xl border px-5 py-4 text-base font-bold transition-colors ${
+              className={`flex min-h-28 flex-col items-start justify-between gap-3 rounded-[22px] border px-4 py-4 text-start text-base font-bold transition-colors hover:-translate-y-0.5 sm:min-h-36 sm:p-5 ${
                 selectedCategory === 'all'
                   ? 'border-[#3044EE] bg-[#3044EE] text-[#FFFFFF]'
                   : 'border-[#DCDDD5] bg-[#FFFFFF] text-[#161822] hover:border-[#3044EE]'
               }`}
             >
               <span
-                className={`inline-flex h-7 w-7 items-center justify-center rounded-full ${
+                className={`inline-flex size-11 items-center justify-center rounded-2xl ${
                   selectedCategory === 'all'
                     ? 'bg-[#DBF86D] text-[#161822]'
                     : 'bg-[#F6F6F1] text-[#3044EE]'
@@ -412,20 +412,20 @@ export function HomePage() {
                   type="button"
                   onClick={() => setSelectedCategory(cat.slug)}
                   aria-pressed={selected}
-                  className={`inline-flex min-h-20 items-center gap-3 rounded-2xl border px-5 py-4 text-base font-bold transition-colors ${
+                  className={`flex min-h-28 flex-col items-start justify-between gap-3 rounded-[22px] border px-4 py-4 text-start text-base font-bold transition-colors hover:-translate-y-0.5 sm:min-h-36 sm:p-5 ${
                     selected
                       ? 'border-[#3044EE] bg-[#3044EE] text-[#FFFFFF]'
                       : 'border-[#DCDDD5] bg-[#FFFFFF] text-[#161822] hover:border-[#3044EE]'
                   }`}
                 >
                   <span
-                    className={`inline-flex h-7 w-7 items-center justify-center rounded-full ${
+                    className={`inline-flex size-11 items-center justify-center rounded-2xl ${
                       selected
                         ? 'bg-[#DBF86D] text-[#161822]'
                         : 'bg-[#F6F6F1] text-[#161822]'
                     }`}
                   >
-                    <CategoryIcon slug={cat.slug} className="h-3.5 w-3.5" />
+                    <CategoryIcon slug={cat.slug} className="size-6" />
                   </span>
                   <span>{t(`categories.${cat.slug}`, { defaultValue: cat.name })}</span>
                 </button>
@@ -438,7 +438,7 @@ export function HomePage() {
         <section
           id="people-near-you"
           aria-labelledby="people-near-you-heading"
-          className="mx-auto max-w-[1440px] px-[4%] py-10 sm:py-14"
+          className="mx-auto max-w-[1440px] scroll-mt-24 px-[4%] py-10 sm:py-14"
         >
           <div className="flex flex-col justify-between gap-4 border-b border-[#DCDDD5] pb-6 sm:flex-row sm:items-end">
             <div>
@@ -506,7 +506,7 @@ export function HomePage() {
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"><span className="font-bold">{rating.count?'★ '+rating.average.toFixed(1)+' ('+rating.count+')':t('pro.newWorker')}</span><span className="text-[#686A73]">{t('pro.yearsExp',{count:pro.yearsExperience})}</span><span className="flex items-center gap-1 text-[#686A73]"><MapPin className="size-4"/>{pro.serviceAreaIds.includes(pro.cityId+':all')?t('location.wholeCity'):cityLabel}</span></div>
                     <p className="mt-2 text-sm font-bold">{pro.startingPricePkr?t('pro.startingFrom',{price:formatPkr(pro.startingPricePkr)}):t('pro.quoteOnRequest')}</p></div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 sm:justify-end"><span className={`rounded-full px-3 py-1 text-xs font-bold ${pro.available?'bg-[#DBF86D]':'bg-[#F6F6F1]'}`}>{pro.busy?t('pro.working'):pro.available?t('pro.available'):t('pro.unavailable')}</span>{pro.isDemo&&<span className="text-xs">{t('pro.demoProfile')}</span>}<button type="button" disabled={!pro.available} onClick={()=>handleRequestPro(pro.userId)} className="min-h-12 rounded-full bg-[#3044EE] px-5 font-bold text-white disabled:opacity-40">{t('pro.requestService')}</button><Link to={'/pros/'+pro.userId} className="inline-flex min-h-12 items-center rounded-full border px-5 font-bold">{t('pro.viewProfile')}</Link></div>
+                  <div className="flex flex-wrap items-center gap-2 sm:justify-end"><span className={`rounded-full px-3 py-1 text-xs font-bold ${pro.available?'bg-[#DBF86D]':'bg-[#F6F6F1]'}`}>{pro.reserved?t('pro.reserved'):pro.busy?t('pro.working'):pro.available?t('pro.available'):t('pro.unavailable')}</span>{pro.isDemo&&<span className="text-xs">{t('pro.demoProfile')}</span>}<button type="button" disabled={!pro.available} onClick={()=>handleRequestPro(pro.userId)} className="min-h-12 rounded-full bg-[#3044EE] px-5 font-bold text-white disabled:opacity-40">{t('pro.requestService')}</button><Link to={'/pros/'+pro.userId} className="inline-flex min-h-12 items-center rounded-full border px-5 font-bold">{t('pro.viewProfile')}</Link></div>
                 </article>
               })}
             </div>
@@ -514,9 +514,9 @@ export function HomePage() {
         </section>
 
         {/* SECTION 11: BOLD ELECTRIC LIME WORKER RECRUITMENT SECTION */}
-        <section className="mx-auto max-w-[1440px] px-[4%] pt-6 pb-16 sm:pb-24">
-          <div className="relative overflow-hidden rounded-[28px] bg-[#DBF86D] p-8 text-[#161822] sm:p-14 lg:p-16">
-            <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
+        <section className="w-full pt-6">
+          <div className="relative flex min-h-[75svh] items-center overflow-hidden bg-[#DBF86D] px-[5%] py-14 text-[#161822] lg:min-h-[88svh]">
+            <div className="mx-auto w-full grid max-w-[1600px] grid-cols-1 items-end gap-10 lg:grid-cols-12">
               <div className="lg:col-span-7">
                 <h2 className="rr-display-hero text-[#161822]">
                   {t('home.workerHeadline1')}

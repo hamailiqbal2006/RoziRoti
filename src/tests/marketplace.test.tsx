@@ -73,10 +73,10 @@ describe('Rozi Roti Brand, i18n & Location Catalog', () => {
 
 describe('Booking Lifecycle & Demo Data Integrity', () => {
   it('enforces strict booking lifecycle transitions', () => {
-    expect(ALLOWED_BOOKING_TRANSITIONS.Requested).toEqual(['Quoted', 'In progress', 'Cancelled'])
-    expect(ALLOWED_BOOKING_TRANSITIONS.Quoted).toEqual(['Confirmed', 'In progress', 'Cancelled'])
+    expect(ALLOWED_BOOKING_TRANSITIONS.Requested).toEqual(['Discussing', 'Rejected', 'Cancelled'])
+    expect(ALLOWED_BOOKING_TRANSITIONS.Quoted).toEqual(['Rejected', 'Cancelled'])
     expect(ALLOWED_BOOKING_TRANSITIONS.Confirmed).toEqual(['In progress', 'Cancelled'])
-    expect(ALLOWED_BOOKING_TRANSITIONS['In progress']).toEqual(['Completed', 'Cancelled'])
+    expect(ALLOWED_BOOKING_TRANSITIONS['In progress']).toEqual(['Completed'])
     expect(ALLOWED_BOOKING_TRANSITIONS.Completed).toEqual([])
     expect(ALLOWED_BOOKING_TRANSITIONS.Cancelled).toEqual([])
   })
@@ -165,8 +165,12 @@ describe('Simple registration wizard', () => {
     expect(await screen.findByRole('progressbar')).toHaveAttribute('aria-valuenow','3')
     fireEvent.click(screen.getByRole('button',{name:/CNIC verification/}))
     expect(screen.getByRole('status')).toHaveTextContent('No CNIC information is collected')
+    fireEvent.click(screen.getByRole('button',{name:'Got it'}))
+    fireEvent.click(screen.getByRole('button',{name:/Police clearance/}))
+    expect(screen.getByRole('status')).toHaveTextContent('No police clearance documents are collected')
+    fireEvent.click(screen.getByRole('button',{name:'Got it'}))
     fireEvent.click(screen.getByRole('button',{name:'Switch to Urdu'}))
-    expect(await screen.findByText('شناختی کارڈ کی تصدیق')).toBeInTheDocument()
+    expect((await screen.findAllByText('شناختی کارڈ کی تصدیق')).length).toBeGreaterThan(0)
     expect(document.documentElement.dir).toBe('rtl')
   })
 })
