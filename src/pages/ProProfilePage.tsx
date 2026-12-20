@@ -48,7 +48,7 @@ export function ProProfilePage() {
   const city = getCityById(worker.cityId)
   const cityLabel = city ? t(`cities.${city.id}`, { defaultValue: city.name }) : ''
   const serviceAreas = worker.serviceAreaIds
-    .map((aid) => getAreaById(aid)?.name)
+    .map((aid) => { const area = getAreaById(aid); return area ? t(`areas.${aid}`, { defaultValue: area.name }) : undefined })
     .filter(Boolean) as string[]
   const workerReviews = reviews.filter((r) => r.workerId === worker.userId)
   const avgRating =
@@ -353,3 +353,4 @@ export function ProProfilePage() {
     </div>
   )
 }
+

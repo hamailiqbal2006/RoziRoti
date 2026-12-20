@@ -90,3 +90,9 @@ When `VITE_ROZIROTI_DEMO=1` is set in `.env.local` (or the application is runnin
    - **Environment variables:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (when connecting live Supabase).
 3. Ensure nested SPA routes fall back to `index.html`.
 
+
+### Registration and location update
+
+The bilingual three-step registration and worker setup use a rolling roti progress indicator. CNIC verification is a future feature only; no identity number or image is collected. The manually curated Pakistan location catalog covers provinces and regions with city/district choices and selected neighborhoods; new entries without validated coordinates use manual selection only. This is not a complete gazetteer of every Pakistani locality.
+
+For branded confirmation mail, set the Confirm signup subject to `Confirm your Rozi Roti account | روزی روٹی` and paste `supabase/templates/confirmation.html` into the project's Authentication email templates. The sender display name/address requires a configured custom SMTP provider; use a verified sender and set the name to Rozi Roti. Do not put SMTP credentials in this repository. The hosted settings must be configured separately.

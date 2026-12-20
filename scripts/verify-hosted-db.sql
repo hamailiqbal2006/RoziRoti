@@ -16,7 +16,7 @@ begin
  if (select role from public.profiles where id=o)<>'customer' then raise exception 'Privilege escalation';end if;
  perform set_config('request.jwt.claim.sub',w::text,true);
  execute 'set local role authenticated';
- perform public.rr_action('worker',jsonb_build_object('profession','Electrician','cityId','city-khi','categorySlugs',jsonb_build_array('electrical'),'serviceAreaIds',jsonb_build_array('area-khi-dha'),'available',true,'yearsExperience',5));
+ perform public.rr_action('worker',jsonb_build_object('profession','Electrician','cityId','city-khi','categorySlugs',jsonb_build_array('electrical'),'serviceAreaIds',jsonb_build_array('area-khi-dha'),'available',true,'yearsExperience',5,'portfolio','[]'::jsonb));
  execute 'reset role';perform set_config('request.jwt.claim.sub','',true);execute 'set local role anon';
  s:=public.rr_snapshot();
  if jsonb_array_length(s->'profiles')<>0 or not exists(select 1 from jsonb_array_elements(s->'workers') h where h->>'user_id'=w::text) then raise exception 'Guest directory failed';end if;
@@ -53,4 +53,4 @@ begin
  execute 'reset role';raise notice 'Rozi Roti hosted workflow passed';
 end $verify$;
 rollback;
-select 'PASS: hosted transaction rolled back' as result,(select count(*) from public.profiles) as retained_test_profiles;
+select 'PASS: hosted transaction rolled back' as result,(select count(*) from public.profiles) as existing_profiles;

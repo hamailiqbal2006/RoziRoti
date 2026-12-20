@@ -136,7 +136,7 @@ export function MarketplacePage() {
               <MapPin className="h-4 w-4 shrink-0 text-[#3044EE]" />
               <span>
                 {selectedArea
-                  ? `${cityLabel} · ${selectedArea.name}`
+                  ? `${cityLabel} · ${t(`areas.${selectedArea.id}`, { defaultValue: selectedArea.name })}`
                   : t('location.allAreasInCity', { city: cityLabel })}
               </span>
             </button>
@@ -144,7 +144,7 @@ export function MarketplacePage() {
         </div>
 
         {/* Search & Filter Toolbar */}
-        <section aria-label="Search and filter professionals" className="mt-8 space-y-5">
+        <section aria-label="Search and filter workers" className="mt-8 space-y-5">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="relative md:col-span-6">
               <Search className="pointer-events-none absolute top-1/2 start-4 h-4 w-4 -translate-y-1/2 text-[#757781]" />
@@ -180,7 +180,7 @@ export function MarketplacePage() {
                 <option value="">{t('location.allAreasInCity', { city: cityLabel })}</option>
                 {cityAreas.map((area) => (
                   <option key={area.id} value={area.id}>
-                    {area.name}
+                    {t(`areas.${area.id}`, { defaultValue: area.name })}
                   </option>
                 ))}
               </select>
@@ -308,7 +308,7 @@ export function MarketplacePage() {
         {filteredWorkers.length === 0 ? (
           <div className="rr-card mt-8 p-10">
             <h2 className="font-display text-2xl font-bold text-[#161822]">
-              {t('home.emptyTitle', { place: selectedArea ? selectedArea.name : cityLabel })}
+              {t('home.emptyTitle', { place: selectedArea ? t(`areas.${selectedArea.id}`, { defaultValue: selectedArea.name }) : cityLabel })}
             </h2>
             <p className="mt-2 max-w-xl text-sm text-[#757781]">
               {t('home.emptyBody', { city: cityLabel })}
@@ -349,7 +349,7 @@ export function MarketplacePage() {
                   : null
               const isCompared = compareIds.includes(pro.userId)
               const areaNames = pro.serviceAreaIds
-                .map((aid) => getAreaById(aid)?.name)
+                .map((aid) => { const area = getAreaById(aid); return area ? t(`areas.${aid}`, { defaultValue: area.name }) : undefined })
                 .filter(Boolean)
                 .join(', ')
 
@@ -474,3 +474,4 @@ export function MarketplacePage() {
     </div>
   )
 }
+

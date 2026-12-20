@@ -1,7 +1,9 @@
-import { ArrowLeft, ArrowRight, KeyRound, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, IdCard, KeyRound, ShieldCheck } from 'lucide-react'
 import { useEffect, useCallback, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { RotiProgress } from '../components/brand/RotiProgress'
+import { LocationFields } from '../components/location/LocationFields'
 import { RoziRotiLogo } from '../components/brand/RoziRotiLogo'
 import { useApp } from '../context/useApp'
 import { getAreasForCity, PAKISTAN_CITIES } from '../data/catalog'
@@ -23,7 +25,7 @@ function AuthShell({
   const isUrdu = currentLang === 'ur'
 
   return (
-    <div className="grid min-h-dvh grid-cols-1 bg-[#F6F6F1] text-[#161822] lg:grid-cols-12">
+    <div className="grid min-h-dvh content-start grid-cols-1 bg-[#F6F6F1] text-[#161822] lg:grid-cols-12 lg:content-stretch">
       <aside className="flex flex-col justify-between bg-[#3044EE] p-6 text-[#FFFFFF] sm:p-10 lg:col-span-5 lg:p-14">
         <div>
           <div className="flex items-center justify-between gap-3">
@@ -40,13 +42,13 @@ function AuthShell({
             </button>
           </div>
 
-          <h1 className="rr-display-section mt-12 text-[#FFFFFF]">{title}</h1>
+          <h1 className="rr-display-section mt-8 text-[#FFFFFF] lg:mt-12">{title}</h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-[#FFFFFF]/85 sm:text-base">
             {subtitle}
           </p>
         </div>
 
-        <div className="mt-10 border-t border-[#FFFFFF]/20 pt-6 text-xs">
+        <div className="mt-6 border-t border-[#FFFFFF]/20 pt-4 text-xs lg:mt-10 lg:pt-6">
           <Link
             to="/marketplace"
             className="inline-flex items-center gap-2 font-bold text-[#DBF86D] hover:underline"
@@ -226,256 +228,71 @@ export function SignInPage() {
 }
 
 export function SignUpPage({ defaultRole }: { defaultRole?: 'customer' | 'worker' }) {
-  const { t, i18n } = useTranslation()
-  const { signUp, consumeAuthIntent } = useApp()
-  const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-  const isUrdu = i18n.language === 'ur'
-
-  const initialRole =
-    defaultRole ?? (searchParams.get('role') === 'worker' ? 'worker' : 'customer')
-
-  const [role, setRole] = useState<'customer' | 'worker'>(initialRole)
-  const [fullName, setFullName] = useState('')
-  const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
-  const [password, setPassword] = useState('')
-  const [cityId, setCityId] = useState(PAKISTAN_CITIES[0].id)
-  const [areaId, setAreaId] = useState(getAreasForCity(PAKISTAN_CITIES[0].id)[0].id)
-  const [error, setError] = useState<string | null>(null)
-  const [confirmationSent, setConfirmationSent] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-
-  const cityAreas = getAreasForCity(cityId)
-
-  const onSubmit = async (e: FormEvent) => {
-    e.preventDefault()
-    setError(null)
-    if (fullName.trim().length < 2) {
-      setError('Please enter your full name.')
-      return
+  const {t,i18n}=useTranslation()
+  const ur=i18n.language==='ur'
+  const copy=(en:string,u:string)=>ur?u:en
+  const {signUp,consumeAuthIntent,location}=useApp()
+  const navigate=useNavigate()
+  const [searchParams]=useSearchParams()
+  const [role,setRole]=useState<'customer'|'worker'>(defaultRole??(searchParams.get('role')==='worker'?'worker':'customer'))
+  const [step,setStep]=useState(1)
+  const [fullName,setFullName]=useState('')
+  const [phone,setPhone]=useState('')
+  const [email,setEmail]=useState('')
+  const [password,setPassword]=useState('')
+  const [cityId,setCityId]=useState(location.cityId??PAKISTAN_CITIES[0].id)
+  const [areaId,setAreaId]=useState(location.areaId??getAreasForCity(cityId)[0]?.id??'')
+  const [error,setError]=useState('')
+  const [confirmationSent,setConfirmationSent]=useState(false)
+  const [submitting,setSubmitting]=useState(false)
+  const [cnic,setCnic]=useState(false)
+  const field='min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-white px-4 text-base'
+  const submit=async(e:FormEvent)=>{
+    e.preventDefault();setError('')
+    if(step===1){
+      if(fullName.trim().length<2){setError(copy('Enter your name.','اپنا نام لکھیں۔'));return}
+      if(phone.trim()&&!/^(?:\+92|92|0)3[0-9]{9}$/.test(phone.replace(/[\s-]/g,''))){setError(copy('Enter a valid Pakistani mobile number, or leave it blank.','درست پاکستانی موبائل نمبر لکھیں، یا خالی چھوڑ دیں۔'));return}
+      setStep(2);return
     }
-    if (password.length < 6) {
-      setError(t('auth.passwordMin'))
-      return
-    }
+    if(step===2){if(!areaId){setError(copy('Choose your area.','اپنا علاقہ منتخب کریں۔'));return}setStep(3);return}
+    if(password.length<6){setError(t('auth.passwordMin'));return}
     setSubmitting(true)
     try {
-      const result = await signUp({
-        fullName,
-        email,
-        password,
-        role,
-        cityId,
-        areaId,
-        phone,
-      })
-      if (result.requiresEmailConfirmation) {
-        setConfirmationSent(true)
-        return
-      }
-      const intent = consumeAuthIntent()
-      if (role === 'worker') {
-        navigate('/worker/onboarding', { replace: true })
-      } else if (intent?.redirectTo) {
-        navigate(intent.redirectTo, { replace: true })
-      } else {
-        navigate('/dashboard', { replace: true })
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to create account.')
-    } finally {
-      setSubmitting(false)
-    }
+      const result=await signUp({role,fullName:fullName.trim(),phone:phone.trim(),cityId,areaId,email:email.trim(),password})
+      if(result.requiresEmailConfirmation){setConfirmationSent(true);return}
+      const intent=consumeAuthIntent()
+      navigate(role==='worker'?'/worker/onboarding':intent?.redirectTo??'/dashboard',{replace:true})
+    }catch(err){
+      const msg=err instanceof Error?err.message:''
+      setError(/already|registered|exists/i.test(msg)?copy('This account already exists. Sign in or reset your password.','یہ اکاؤنٹ پہلے سے موجود ہے۔ سائن ان کریں یا پاس ورڈ تبدیل کریں۔'):copy('We could not create your account. Check your details and try again.','اکاؤنٹ نہیں بن سکا۔ معلومات چیک کریں اور دوبارہ کوشش کریں۔'))
+    }finally{setSubmitting(false)}
   }
-
-  if (confirmationSent) {
-    return (
-      <AuthShell title={isUrdu ? 'اپنا ای میل چیک کریں۔' : 'Check your email.'} subtitle={isUrdu ? 'اکاؤنٹ کی تصدیق کریں اور پھر لاگ ان کریں۔' : 'Confirm your new account, then continue to Rozi Roti.'}>
-        <div role="status" className="space-y-5 rounded-3xl border border-[#DCDDD5] bg-white p-6">
-          <ShieldCheck className="h-10 w-10 text-[#3044EE]" aria-hidden="true" />
-          <p className="text-sm leading-relaxed">{isUrdu ? 'تصدیقی لنک کے لیے اپنا ان باکس اور اسپیم فولڈر دیکھیں۔' : 'Look for the confirmation link in your inbox or spam folder.'}</p>
-          <Link to="/auth/sign-in" className="flex min-h-12 items-center justify-center rounded-full bg-[#3044EE] px-5 text-sm font-bold text-white">{t('auth.signInBtn')}</Link>
-          <button type="button" onClick={() => setConfirmationSent(false)} className="min-h-11 text-sm font-semibold text-[#3044EE] underline">{isUrdu ? 'ای میل درست کریں' : 'Change email address'}</button>
-        </div>
-      </AuthShell>
-    )
-  }
-
-  return (
-    <AuthShell
-      title={role === 'worker' ? t('auth.signUpWorkerTitle') : t('auth.signUpCustomerTitle')}
-      subtitle={t('auth.signUpSubtitle')}
-    >
-      <form onSubmit={(e) => void onSubmit(e)} className="space-y-4">
-        <div className="grid grid-cols-2 gap-2 rounded-full border border-[#DCDDD5] bg-[#FFFFFF] p-1">
-          <button
-            type="button"
-            onClick={() => setRole('customer')}
-            className={`min-h-11 rounded-full px-4 text-xs font-bold transition-colors sm:text-sm ${
-              role === 'customer' ? 'bg-[#3044EE] text-[#FFFFFF]' : 'text-[#161822]'
-            }`}
-          >
-            {t('auth.roleCustomer')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setRole('worker')}
-            className={`min-h-11 rounded-full px-4 text-xs font-bold transition-colors sm:text-sm ${
-              role === 'worker' ? 'bg-[#DBF86D] text-[#161822]' : 'text-[#161822]'
-            }`}
-          >
-            {t('auth.roleWorker')}
-          </button>
-        </div>
-
-        <div>
-          <label
-            htmlFor="signup-name"
-            className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-          >
-            {t('auth.fullName')}
-          </label>
-          <input
-            id="signup-name"
-            type="text"
-            required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#FFFFFF] px-4 text-sm"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="signup-email"
-              className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-            >
-              {t('auth.email')}
-            </label>
-            <input
-              id="signup-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#FFFFFF] px-4 text-sm"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="signup-phone"
-              className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-            >
-              {t('auth.phoneOptional')}
-            </label>
-            <input
-              id="signup-phone"
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#FFFFFF] px-4 text-sm"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="signup-city"
-              className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-            >
-              {t('auth.city')}
-            </label>
-            <select
-              id="signup-city"
-              value={cityId}
-              onChange={(e) => {
-                const nextCity = e.target.value
-                setCityId(nextCity)
-                setAreaId(getAreasForCity(nextCity)[0]?.id ?? '')
-              }}
-              className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#FFFFFF] px-4 text-sm"
-            >
-              {PAKISTAN_CITIES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {t(`cities.${c.id}`, { defaultValue: c.name })}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label
-              htmlFor="signup-area"
-              className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-            >
-              {t('auth.neighborhood')}
-            </label>
-            <select
-              id="signup-area"
-              value={areaId}
-              onChange={(e) => setAreaId(e.target.value)}
-              className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#FFFFFF] px-4 text-sm"
-            >
-              {cityAreas.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label
-            htmlFor="signup-password"
-            className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-          >
-            {t('auth.password')}
-          </label>
-          <input
-            id="signup-password"
-            type="password"
-            required
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder={t('auth.passwordMin')}
-            className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#FFFFFF] px-4 text-sm"
-          />
-        </div>
-
-        {error && (
-          <p role="alert" className="rounded-2xl border border-[#C83232] bg-[#FFFFFF] px-4 py-2.5 text-xs font-semibold text-[#C83232]">
-            {error}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#3044EE] px-6 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#161822] disabled:opacity-60"
-        >
-          <span>
-            {submitting
-              ? t('auth.creating')
-              : role === 'worker'
-                ? t('auth.continueWorker')
-                : t('auth.createCustomer')}
-          </span>
-          <ArrowRight className={`h-4 w-4 ${isUrdu ? 'rotate-180' : ''}`} />
-        </button>
-
-        <p className="text-sm text-[#757781]">
-          {t('auth.alreadyRegistered')}{' '}
-          <Link to="/auth/sign-in" className="font-bold text-[#3044EE] underline underline-offset-4">
-            {t('auth.signInBtn')}
-          </Link>
-        </p>
-      </form>
-    </AuthShell>
-  )
+  if(confirmationSent)return <AuthShell title={copy('Check your email.','اپنا ای میل چیک کریں۔')} subtitle={copy('Confirm your Rozi Roti account.','اپنے روزی روٹی اکاؤنٹ کی تصدیق کریں۔')}>
+    <div role="status" className="space-y-5 rounded-3xl border border-[#DCDDD5] bg-white p-6"><RotiProgress step={3} total={3}/><ShieldCheck className="h-10 w-10 text-[#3044EE]"/><p className="text-sm leading-relaxed">{copy('Check your inbox and spam folder for the confirmation link. If you already have an account, sign in or reset your password.','تصدیقی لنک کے لیے ان باکس اور اسپیم فولڈر دیکھیں۔ اگر اکاؤنٹ پہلے سے موجود ہے تو سائن ان کریں یا پاس ورڈ تبدیل کریں۔')}</p><Link to="/auth/sign-in" className="flex min-h-12 items-center justify-center rounded-full bg-[#3044EE] px-5 text-sm font-bold text-white">{t('auth.signInBtn')}</Link><Link to="/auth/forgot-password" className="block text-sm font-bold text-[#3044EE] underline">{copy('Reset password','پاس ورڈ تبدیل کریں')}</Link><button type="button" onClick={()=>setConfirmationSent(false)} className="min-h-11 text-sm font-semibold text-[#3044EE] underline">{copy('Change email address','ای میل درست کریں')}</button></div>
+  </AuthShell>
+  return <AuthShell title={role==='worker'?copy('Find work. Earn your rozi.','کام تلاش کریں۔ روزی کمائیں۔'):copy('Find help nearby.','اپنے قریب مدد تلاش کریں۔')} subtitle={copy('Create your account in three simple steps.','تین آسان مراحل میں اکاؤنٹ بنائیں۔')}>
+    <form onSubmit={e=>void submit(e)} className="space-y-5">
+      <RotiProgress step={step} total={3}/>
+      {step===1&&<>
+        {!defaultRole&&<div className="grid grid-cols-2 gap-2 rounded-full border border-[#DCDDD5] bg-white p-1">{(['customer','worker'] as const).map(r=><button key={r} type="button" aria-pressed={role===r} onClick={()=>setRole(r)} className={`min-h-12 rounded-full font-bold ${role===r?'bg-[#DBF86D]':'bg-white'}`}>{r==='customer'?copy('I need help','مجھے مدد چاہیے'):copy('I want work','مجھے کام چاہیے')}</button>)}</div>}
+        <label className="grid gap-2 font-bold">{t('auth.fullName')}<input id="signup-name" required autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} className={field}/></label>
+        <label className="grid gap-2 font-bold">{copy('Mobile number (optional)','موبائل نمبر (اختیاری)')}<input id="signup-phone" type="tel" dir="ltr" autoComplete="tel" placeholder="0300 1234567" value={phone} onChange={e=>setPhone(e.target.value)} className={field}/></label>
+      </>}
+      {step===2&&<LocationFields cityId={cityId} areaId={areaId} onChange={(c,a)=>{setCityId(c);setAreaId(a)}}/>}
+      {step===3&&<>
+        <label className="grid gap-2 font-bold">{t('auth.email')}<input id="signup-email" required type="email" dir="ltr" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className={field}/></label>
+        <label className="grid gap-2 font-bold">{t('auth.password')}<input id="signup-password" required type="password" minLength={6} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className={field}/><span className="text-xs font-normal text-[#757781]">{t('auth.passwordMin')}</span></label>
+        <button type="button" aria-expanded={cnic} onClick={()=>setCnic(v=>!v)} className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-[#DCDDD5] px-4 text-start font-bold"><IdCard className="h-5 w-5 text-[#3044EE]"/>{copy('CNIC verification','شناختی کارڈ کی تصدیق')}<span className="ms-auto text-xs text-[#757781]">{copy('Coming soon','جلد آرہا ہے')}</span></button>
+        {cnic&&<p role="status" className="rounded-xl bg-white p-3 text-sm">{copy('Available in the next update. No CNIC information is collected.','اگلی اپ ڈیٹ میں دستیاب ہوگا۔ شناختی کارڈ کی معلومات نہیں لی جاتیں۔')}</p>}
+      </>}
+      {error&&<p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      <div className="flex items-center gap-3">
+        {step>1&&<button type="button" disabled={submitting} className="min-h-12 rounded-full border border-[#DCDDD5] px-5 font-bold" onClick={()=>{setStep(s=>s-1);setError('')}}>{copy('Back','واپس')}</button>}
+        <button type="submit" disabled={submitting} className="flex flex-1 min-h-12 items-center justify-center gap-2 rounded-full bg-[#3044EE] px-5 font-bold text-white disabled:opacity-50">{submitting?copy('Creating...','اکاؤنٹ بن رہا ہے...'):step===3?copy('Create account','اکاؤنٹ بنائیں'):copy('Continue','آگے بڑھیں')}<ArrowRight className={`h-4 w-4 ${ur?'rotate-180':''}`}/></button>
+      </div>
+      <p className="text-sm text-[#757781]">{t('auth.alreadyRegistered')} <Link to="/auth/sign-in" className="font-bold text-[#3044EE] underline">{t('auth.signInBtn')}</Link></p>
+    </form>
+  </AuthShell>
 }
 
 export function ForgotPasswordPage() {

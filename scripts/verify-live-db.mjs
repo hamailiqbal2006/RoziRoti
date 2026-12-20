@@ -50,7 +50,7 @@ try {
  await assert.rejects(()=>db.query("update public.profiles set role='admin'"),/permission denied/)
  await as(worker)
  await assert.rejects(()=>act('worker',{cityId:'city-khi',categorySlugs:['electrical'],serviceAreaIds:['area-lhr-dha']}),/selected city/)
- await act('worker',{profession:'Electrician',cityId:'city-khi',categorySlugs:['electrical'],serviceAreaIds:['area-khi-dha'],available:true,yearsExperience:5})
+ await act('worker',{profession:'Electrician',cityId:'city-khi',categorySlugs:['electrical'],serviceAreaIds:['area-khi-dha'],available:true,yearsExperience:5,portfolio:[]})
  await as(null)
  assert.equal((await snapshot()).workers.length,1)
  assert.equal((await snapshot()).profiles.length,0)

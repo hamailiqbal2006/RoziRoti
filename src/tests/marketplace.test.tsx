@@ -93,7 +93,7 @@ describe('Marketplace, Auth Intent & Authorization Boundaries', () => {
     window.history.pushState({}, '', '/marketplace')
     render(<App />)
 
-    expect(await screen.findByText(/Professionals in Karachi\./i)).toBeInTheDocument()
+    expect(await screen.findByText(/Workers in Karachi\./i)).toBeInTheDocument()
     expect(screen.getByText('Tariq Mahmood')).toBeInTheDocument()
 
     fireEvent.click(screen.getAllByRole('link', { name: /Sign in/i })[0])
@@ -140,3 +140,24 @@ describe('Marketplace, Auth Intent & Authorization Boundaries', () => {
   })
 })
 
+
+describe('Simple registration wizard', () => {
+  it('uses three steps, regional choices, and a bilingual CNIC placeholder', async () => {
+    window.history.pushState({}, '', '/worker/register')
+    render(<App />)
+    expect(await screen.findByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
+    fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Test Worker' } })
+    fireEvent.click(screen.getByRole('button', {name:'Continue'}))
+    expect(await screen.findByRole('progressbar')).toHaveAttribute('aria-valuenow','2')
+    fireEvent.change(screen.getByLabelText('Province / region'), {target:{value:'Punjab'}})
+    fireEvent.change(screen.getByLabelText('City or district'), {target:{value:'city-ryk'}})
+    expect(screen.getByLabelText('Area / neighborhood')).toHaveValue('area-ryk-central')
+    fireEvent.click(screen.getByRole('button',{name:'Continue'}))
+    expect(await screen.findByRole('progressbar')).toHaveAttribute('aria-valuenow','3')
+    fireEvent.click(screen.getByRole('button',{name:/CNIC verification/}))
+    expect(screen.getByRole('status')).toHaveTextContent('No CNIC information is collected')
+    fireEvent.click(screen.getByRole('button',{name:'Switch to Urdu'}))
+    expect(await screen.findByText('شناختی کارڈ کی تصدیق')).toBeInTheDocument()
+    expect(document.documentElement.dir).toBe('rtl')
+  })
+})

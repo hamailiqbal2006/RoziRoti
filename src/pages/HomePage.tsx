@@ -313,7 +313,7 @@ export function HomePage() {
                         <MapPin className="h-4 w-4 shrink-0 text-[#3044EE]" />
                         <span className="truncate">
                           {selectedArea
-                            ? `${cityLabel} — ${selectedArea.name}`
+                            ? `${cityLabel} — ${t(`areas.${selectedArea.id}`, { defaultValue: selectedArea.name })}`
                             : cityLabel}
                         </span>
                       </span>
@@ -449,7 +449,7 @@ export function HomePage() {
                 {t('home.peopleNearYou')}
               </h2>
               <p className="mt-2 text-sm font-medium text-[#757781]">
-                {selectedArea ? `${cityLabel} · ${selectedArea.name}` : cityLabel} —{' '}
+                {selectedArea ? `${cityLabel} · ${t(`areas.${selectedArea.id}`, { defaultValue: selectedArea.name })}` : cityLabel} —{' '}
                 {t('home.matchingCount', { count: matchingProfessionals.length })}
               </p>
             </div>
@@ -467,7 +467,7 @@ export function HomePage() {
             <div className="rr-card mt-8 p-8 sm:p-10">
               <h3 className="font-display text-2xl font-bold text-[#161822]">
                 {t('home.emptyTitle', {
-                  place: selectedArea ? selectedArea.name : cityLabel,
+                  place: selectedArea ? t(`areas.${selectedArea.id}`, { defaultValue: selectedArea.name }) : cityLabel,
                 })}
               </h3>
               <p className="mt-2 max-w-xl text-sm text-[#757781]">
@@ -499,7 +499,7 @@ export function HomePage() {
             <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
               {matchingProfessionals.map((pro) => {
                 const areaNames = pro.serviceAreaIds
-                  .map((aid) => getAreaById(aid)?.name)
+                  .map((aid) => { const area = getAreaById(aid); return area ? t(`areas.${aid}`, { defaultValue: area.name }) : undefined })
                   .filter(Boolean)
                   .join(', ')
 

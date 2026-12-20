@@ -1,4 +1,5 @@
 import type { City, ServiceArea, ServiceCategory } from '../types/domain'
+import countryPlaces from './pakistanPlaces.json'
 
 export const PAKISTAN_CITIES: City[] = [
   {
@@ -36,6 +37,7 @@ export const PAKISTAN_CITIES: City[] = [
   { id: 'city-ryk', slug: 'rahim-yar-khan', name: 'Rahim Yar Khan', province: 'Punjab', lat: 28.42, lng: 70.30 },
   { id: 'city-bwp', slug: 'bahawalpur', name: 'Bahawalpur', province: 'Punjab', lat: 29.3956, lng: 71.6836 },
   { id: 'city-mul', slug: 'multan', name: 'Multan', province: 'Punjab', lat: 30.1575, lng: 71.5249 },
+  ...countryPlaces.map(({ur: _ur, ...place}) => ({...place, lat: Number.NaN, lng: Number.NaN})),
 ]
 
 export const PAKISTAN_AREAS: ServiceArea[] = [
@@ -60,6 +62,18 @@ export const PAKISTAN_AREAS: ServiceArea[] = [
   { id: 'area-ryk-central', cityId: 'city-ryk', name: 'Central city', lat: 28.42, lng: 70.30 },
   { id: 'area-bwp-central', cityId: 'city-bwp', name: 'Central city', lat: 29.3956, lng: 71.6836 },
   { id: 'area-mul-central', cityId: 'city-mul', name: 'Central city', lat: 30.1575, lng: 71.5249 },
+  { id: 'area-ryk-abbasia', cityId: 'city-ryk', name: 'Abbasia Town', lat: Number.NaN, lng: Number.NaN },
+  { id: 'area-ryk-satellite', cityId: 'city-ryk', name: 'Satellite Town', lat: Number.NaN, lng: Number.NaN },
+  { id: 'area-ryk-model', cityId: 'city-ryk', name: 'Model Town', lat: Number.NaN, lng: Number.NaN },
+  { id: 'area-khi-korangi', cityId: 'city-khi', name: 'Korangi', lat: Number.NaN, lng: Number.NaN },
+  { id: 'area-khi-malir', cityId: 'city-khi', name: 'Malir', lat: Number.NaN, lng: Number.NaN },
+  { id: 'area-khi-lyari', cityId: 'city-khi', name: 'Lyari', lat: Number.NaN, lng: Number.NaN },
+  { id: 'area-lhr-cantt', cityId: 'city-lhr', name: 'Cantt', lat: Number.NaN, lng: Number.NaN },
+  { id: 'area-lhr-iqbal', cityId: 'city-lhr', name: 'Allama Iqbal Town', lat: Number.NaN, lng: Number.NaN },
+  { id: 'area-mul-cantt', cityId: 'city-mul', name: 'Cantt', lat: Number.NaN, lng: Number.NaN },
+  { id: 'area-mul-bosan', cityId: 'city-mul', name: 'Bosan Road', lat: Number.NaN, lng: Number.NaN },
+  { id: 'area-bwp-model', cityId: 'city-bwp', name: 'Model Town', lat: Number.NaN, lng: Number.NaN },
+  ...countryPlaces.map(place => ({id: 'area-'+place.slug+'-central', cityId: place.id, name:'City / district centre',lat:Number.NaN,lng:Number.NaN})),
 ]
 
 export const DEFAULT_CATEGORIES: ServiceCategory[] = [
@@ -227,9 +241,9 @@ export function findNearestArea(lat: number, lng: number): { city: City; area: S
 // GPS is deliberately approximate: never map distant coordinates to an unrelated city.
 export function matchSupportedLocation(lat: number, lng: number, accuracyMeters = 0) {
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || accuracyMeters > 35000) return null
-  const city = [...PAKISTAN_CITIES].sort((a,b) => haversineKm(lat,lng,a.lat,a.lng)-haversineKm(lat,lng,b.lat,b.lng))[0]
+  const city = PAKISTAN_CITIES.filter(c=>Number.isFinite(c.lat)&&Number.isFinite(c.lng)).sort((a,b) => haversineKm(lat,lng,a.lat,a.lng)-haversineKm(lat,lng,b.lat,b.lng))[0]
   if (haversineKm(lat,lng,city.lat,city.lng)>35) return null
-  const area = [...getAreasForCity(city.id)].sort((a,b)=>haversineKm(lat,lng,a.lat,a.lng)-haversineKm(lat,lng,b.lat,b.lng))[0]
+  const area = getAreasForCity(city.id).filter(a=>Number.isFinite(a.lat)&&Number.isFinite(a.lng)).sort((a,b)=>haversineKm(lat,lng,a.lat,a.lng)-haversineKm(lat,lng,b.lat,b.lng))[0]
   // Only select a particular area on sufficiently accurate, close readings.
   return { cityId: city.id, areaId: area && accuracyMeters < 3000 && haversineKm(lat,lng,area.lat,area.lng)<4 ? area.id : null, source: 'gps' as const }
 }

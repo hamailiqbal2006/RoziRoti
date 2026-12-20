@@ -2,6 +2,7 @@ import { Crosshair, MapPin, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '../../context/useApp'
+import { LocationFields } from './LocationFields'
 import { getAreasForCity, PAKISTAN_CITIES } from '../../data/catalog'
 
 interface LocationModalProps {
@@ -85,36 +86,8 @@ export function LocationModal({ open, onClose }: LocationModalProps) {
         </div>
 
         <div className="mt-6">
-          <p className="text-xs font-bold tracking-wider text-[#757781] uppercase">
-            {t('location.cityLabel')}
-          </p>
-          <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {PAKISTAN_CITIES.map((city) => {
-              const selected = city.id === activeCity.id
-              return (
-                <button
-                  key={city.id}
-                  type="button"
-                  onClick={() => {
-                    setLocation({
-                      cityId: city.id,
-                      areaId: null,
-                      source: 'manual',
-                    })
-                  }}
-                  className={`min-h-11 rounded-2xl border px-3.5 py-2 text-start text-sm font-bold transition-colors ${
-                    selected
-                      ? 'border-[#3044EE] bg-[#3044EE] text-[#FFFFFF]'
-                      : 'border-[#DCDDD5] bg-[#F6F6F1] text-[#161822] hover:border-[#3044EE]'
-                  }`}
-                >
-                  {t(`cities.${city.id}`, { defaultValue: city.name })}
-                </button>
-              )
-            })}
-          </div>
+          <LocationFields cityId={activeCity.id} hideArea onChange={(cityId)=>setLocation({cityId,areaId:null,source:'manual'})}/>
         </div>
-
         <div className="mt-6">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-bold tracking-wider text-[#757781] uppercase">
@@ -157,7 +130,7 @@ export function LocationModal({ open, onClose }: LocationModalProps) {
                   }`}
                 >
                   <MapPin className="h-4 w-4 shrink-0 text-[#3044EE]" />
-                  <span>{area.name}</span>
+                  <span>{t('areas.'+area.id,{defaultValue:area.name})}</span>
                 </button>
               )
             })}

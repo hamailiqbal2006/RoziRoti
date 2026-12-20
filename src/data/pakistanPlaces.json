@@ -1,0 +1,1150 @@
+[
+  {
+    "id": "city-faisalabad",
+    "slug": "faisalabad",
+    "name": "Faisalabad",
+    "province": "Punjab",
+    "ur": "فیصل آباد"
+  },
+  {
+    "id": "city-gujranwala",
+    "slug": "gujranwala",
+    "name": "Gujranwala",
+    "province": "Punjab",
+    "ur": "گوجرانوالہ"
+  },
+  {
+    "id": "city-sialkot",
+    "slug": "sialkot",
+    "name": "Sialkot",
+    "province": "Punjab",
+    "ur": "سیالکوٹ"
+  },
+  {
+    "id": "city-sargodha",
+    "slug": "sargodha",
+    "name": "Sargodha",
+    "province": "Punjab",
+    "ur": "سرگودھا"
+  },
+  {
+    "id": "city-sheikhupura",
+    "slug": "sheikhupura",
+    "name": "Sheikhupura",
+    "province": "Punjab",
+    "ur": "شیخوپورہ"
+  },
+  {
+    "id": "city-gujrat",
+    "slug": "gujrat",
+    "name": "Gujrat",
+    "province": "Punjab",
+    "ur": "گجرات"
+  },
+  {
+    "id": "city-jhelum",
+    "slug": "jhelum",
+    "name": "Jhelum",
+    "province": "Punjab",
+    "ur": "جہلم"
+  },
+  {
+    "id": "city-attock",
+    "slug": "attock",
+    "name": "Attock",
+    "province": "Punjab",
+    "ur": "اٹک"
+  },
+  {
+    "id": "city-chakwal",
+    "slug": "chakwal",
+    "name": "Chakwal",
+    "province": "Punjab",
+    "ur": "چکوال"
+  },
+  {
+    "id": "city-murree",
+    "slug": "murree",
+    "name": "Murree",
+    "province": "Punjab",
+    "ur": "مری"
+  },
+  {
+    "id": "city-mandi-bahauddin",
+    "slug": "mandi-bahauddin",
+    "name": "Mandi Bahauddin",
+    "province": "Punjab",
+    "ur": "منڈی بہاؤالدین"
+  },
+  {
+    "id": "city-hafizabad",
+    "slug": "hafizabad",
+    "name": "Hafizabad",
+    "province": "Punjab",
+    "ur": "حافظ آباد"
+  },
+  {
+    "id": "city-narowal",
+    "slug": "narowal",
+    "name": "Narowal",
+    "province": "Punjab",
+    "ur": "نارووال"
+  },
+  {
+    "id": "city-kasur",
+    "slug": "kasur",
+    "name": "Kasur",
+    "province": "Punjab",
+    "ur": "قصور"
+  },
+  {
+    "id": "city-nankana-sahib",
+    "slug": "nankana-sahib",
+    "name": "Nankana Sahib",
+    "province": "Punjab",
+    "ur": "ننکانہ صاحب"
+  },
+  {
+    "id": "city-okara",
+    "slug": "okara",
+    "name": "Okara",
+    "province": "Punjab",
+    "ur": "اوکاڑہ"
+  },
+  {
+    "id": "city-sahiwal",
+    "slug": "sahiwal",
+    "name": "Sahiwal",
+    "province": "Punjab",
+    "ur": "ساہیوال"
+  },
+  {
+    "id": "city-pakpattan",
+    "slug": "pakpattan",
+    "name": "Pakpattan",
+    "province": "Punjab",
+    "ur": "پاکپتن"
+  },
+  {
+    "id": "city-chiniot",
+    "slug": "chiniot",
+    "name": "Chiniot",
+    "province": "Punjab",
+    "ur": "چنیوٹ"
+  },
+  {
+    "id": "city-jhang",
+    "slug": "jhang",
+    "name": "Jhang",
+    "province": "Punjab",
+    "ur": "جھنگ"
+  },
+  {
+    "id": "city-toba-tek-singh",
+    "slug": "toba-tek-singh",
+    "name": "Toba Tek Singh",
+    "province": "Punjab",
+    "ur": "ٹوبہ ٹیک سنگھ"
+  },
+  {
+    "id": "city-khushab",
+    "slug": "khushab",
+    "name": "Khushab",
+    "province": "Punjab",
+    "ur": "خوشاب"
+  },
+  {
+    "id": "city-mianwali",
+    "slug": "mianwali",
+    "name": "Mianwali",
+    "province": "Punjab",
+    "ur": "میانوالی"
+  },
+  {
+    "id": "city-bhakkar",
+    "slug": "bhakkar",
+    "name": "Bhakkar",
+    "province": "Punjab",
+    "ur": "بھکر"
+  },
+  {
+    "id": "city-layyah",
+    "slug": "layyah",
+    "name": "Layyah",
+    "province": "Punjab",
+    "ur": "لیہ"
+  },
+  {
+    "id": "city-kot-addu",
+    "slug": "kot-addu",
+    "name": "Kot Addu",
+    "province": "Punjab",
+    "ur": "کوٹ ادو"
+  },
+  {
+    "id": "city-muzaffargarh",
+    "slug": "muzaffargarh",
+    "name": "Muzaffargarh",
+    "province": "Punjab",
+    "ur": "مظفر گڑھ"
+  },
+  {
+    "id": "city-dera-ghazi-khan",
+    "slug": "dera-ghazi-khan",
+    "name": "Dera Ghazi Khan",
+    "province": "Punjab",
+    "ur": "ڈیرہ غازی خان"
+  },
+  {
+    "id": "city-rajanpur",
+    "slug": "rajanpur",
+    "name": "Rajanpur",
+    "province": "Punjab",
+    "ur": "راجن پور"
+  },
+  {
+    "id": "city-vehari",
+    "slug": "vehari",
+    "name": "Vehari",
+    "province": "Punjab",
+    "ur": "وہاڑی"
+  },
+  {
+    "id": "city-khanewal",
+    "slug": "khanewal",
+    "name": "Khanewal",
+    "province": "Punjab",
+    "ur": "خانیوال"
+  },
+  {
+    "id": "city-lodhran",
+    "slug": "lodhran",
+    "name": "Lodhran",
+    "province": "Punjab",
+    "ur": "لودھراں"
+  },
+  {
+    "id": "city-bahawalnagar",
+    "slug": "bahawalnagar",
+    "name": "Bahawalnagar",
+    "province": "Punjab",
+    "ur": "بہاول نگر"
+  },
+  {
+    "id": "city-khanpur",
+    "slug": "khanpur",
+    "name": "Khanpur",
+    "province": "Punjab",
+    "ur": "خان پور"
+  },
+  {
+    "id": "city-sadiqabad",
+    "slug": "sadiqabad",
+    "name": "Sadiqabad",
+    "province": "Punjab",
+    "ur": "صادق آباد"
+  },
+  {
+    "id": "city-liaquatpur",
+    "slug": "liaquatpur",
+    "name": "Liaquatpur",
+    "province": "Punjab",
+    "ur": "لیاقت پور"
+  },
+  {
+    "id": "city-ahmedpur-east",
+    "slug": "ahmedpur-east",
+    "name": "Ahmedpur East",
+    "province": "Punjab",
+    "ur": "احمد پور شرقیہ"
+  },
+  {
+    "id": "city-hasilpur",
+    "slug": "hasilpur",
+    "name": "Hasilpur",
+    "province": "Punjab",
+    "ur": "حاصل پور"
+  },
+  {
+    "id": "city-burewala",
+    "slug": "burewala",
+    "name": "Burewala",
+    "province": "Punjab",
+    "ur": "بورے والا"
+  },
+  {
+    "id": "city-mian-channu",
+    "slug": "mian-channu",
+    "name": "Mian Channu",
+    "province": "Punjab",
+    "ur": "میاں چنوں"
+  },
+  {
+    "id": "city-taxila",
+    "slug": "taxila",
+    "name": "Taxila",
+    "province": "Punjab",
+    "ur": "ٹیکسلا"
+  },
+  {
+    "id": "city-wah-cantt",
+    "slug": "wah-cantt",
+    "name": "Wah Cantt",
+    "province": "Punjab",
+    "ur": "واہ کینٹ"
+  },
+  {
+    "id": "city-kamoke",
+    "slug": "kamoke",
+    "name": "Kamoke",
+    "province": "Punjab",
+    "ur": "کامونکی"
+  },
+  {
+    "id": "city-daska",
+    "slug": "daska",
+    "name": "Daska",
+    "province": "Punjab",
+    "ur": "ڈسکہ"
+  },
+  {
+    "id": "city-wazirabad",
+    "slug": "wazirabad",
+    "name": "Wazirabad",
+    "province": "Punjab",
+    "ur": "وزیر آباد"
+  },
+  {
+    "id": "city-samundri",
+    "slug": "samundri",
+    "name": "Samundri",
+    "province": "Punjab",
+    "ur": "سمندری"
+  },
+  {
+    "id": "city-jaranwala",
+    "slug": "jaranwala",
+    "name": "Jaranwala",
+    "province": "Punjab",
+    "ur": "جڑانوالہ"
+  },
+  {
+    "id": "city-gojra",
+    "slug": "gojra",
+    "name": "Gojra",
+    "province": "Punjab",
+    "ur": "گوجرہ"
+  },
+  {
+    "id": "city-chishtian",
+    "slug": "chishtian",
+    "name": "Chishtian",
+    "province": "Punjab",
+    "ur": "چشتیاں"
+  },
+  {
+    "id": "city-fort-abbas",
+    "slug": "fort-abbas",
+    "name": "Fort Abbas",
+    "province": "Punjab",
+    "ur": "فورٹ عباس"
+  },
+  {
+    "id": "city-taunsa",
+    "slug": "taunsa",
+    "name": "Taunsa",
+    "province": "Punjab",
+    "ur": "تونسہ"
+  },
+  {
+    "id": "city-pattoki",
+    "slug": "pattoki",
+    "name": "Pattoki",
+    "province": "Punjab",
+    "ur": "پتوکی"
+  },
+  {
+    "id": "city-hyderabad",
+    "slug": "hyderabad",
+    "name": "Hyderabad",
+    "province": "Sindh",
+    "ur": "حیدر آباد"
+  },
+  {
+    "id": "city-sukkur",
+    "slug": "sukkur",
+    "name": "Sukkur",
+    "province": "Sindh",
+    "ur": "سکھر"
+  },
+  {
+    "id": "city-larkana",
+    "slug": "larkana",
+    "name": "Larkana",
+    "province": "Sindh",
+    "ur": "لاڑکانہ"
+  },
+  {
+    "id": "city-mirpur-khas",
+    "slug": "mirpur-khas",
+    "name": "Mirpur Khas",
+    "province": "Sindh",
+    "ur": "میرپور خاص"
+  },
+  {
+    "id": "city-nawabshah",
+    "slug": "nawabshah",
+    "name": "Nawabshah",
+    "province": "Sindh",
+    "ur": "نواب شاہ"
+  },
+  {
+    "id": "city-khairpur",
+    "slug": "khairpur",
+    "name": "Khairpur",
+    "province": "Sindh",
+    "ur": "خیرپور"
+  },
+  {
+    "id": "city-dadu",
+    "slug": "dadu",
+    "name": "Dadu",
+    "province": "Sindh",
+    "ur": "دادو"
+  },
+  {
+    "id": "city-jamshoro",
+    "slug": "jamshoro",
+    "name": "Jamshoro",
+    "province": "Sindh",
+    "ur": "جامشورو"
+  },
+  {
+    "id": "city-matiari",
+    "slug": "matiari",
+    "name": "Matiari",
+    "province": "Sindh",
+    "ur": "مٹیاری"
+  },
+  {
+    "id": "city-tando-allahyar",
+    "slug": "tando-allahyar",
+    "name": "Tando Allahyar",
+    "province": "Sindh",
+    "ur": "ٹنڈو الہ یار"
+  },
+  {
+    "id": "city-tando-muhammad-khan",
+    "slug": "tando-muhammad-khan",
+    "name": "Tando Muhammad Khan",
+    "province": "Sindh",
+    "ur": "ٹنڈو محمد خان"
+  },
+  {
+    "id": "city-badin",
+    "slug": "badin",
+    "name": "Badin",
+    "province": "Sindh",
+    "ur": "بدین"
+  },
+  {
+    "id": "city-thatta",
+    "slug": "thatta",
+    "name": "Thatta",
+    "province": "Sindh",
+    "ur": "ٹھٹھہ"
+  },
+  {
+    "id": "city-sujawal",
+    "slug": "sujawal",
+    "name": "Sujawal",
+    "province": "Sindh",
+    "ur": "سجاول"
+  },
+  {
+    "id": "city-umerkot",
+    "slug": "umerkot",
+    "name": "Umerkot",
+    "province": "Sindh",
+    "ur": "عمر کوٹ"
+  },
+  {
+    "id": "city-mithi",
+    "slug": "mithi",
+    "name": "Mithi",
+    "province": "Sindh",
+    "ur": "مٹھی"
+  },
+  {
+    "id": "city-sanghar",
+    "slug": "sanghar",
+    "name": "Sanghar",
+    "province": "Sindh",
+    "ur": "سانگھڑ"
+  },
+  {
+    "id": "city-naushahro-feroze",
+    "slug": "naushahro-feroze",
+    "name": "Naushahro Feroze",
+    "province": "Sindh",
+    "ur": "نوشہرو فیروز"
+  },
+  {
+    "id": "city-ghotki",
+    "slug": "ghotki",
+    "name": "Ghotki",
+    "province": "Sindh",
+    "ur": "گھوٹکی"
+  },
+  {
+    "id": "city-shikarpur",
+    "slug": "shikarpur",
+    "name": "Shikarpur",
+    "province": "Sindh",
+    "ur": "شکار پور"
+  },
+  {
+    "id": "city-jacobabad",
+    "slug": "jacobabad",
+    "name": "Jacobabad",
+    "province": "Sindh",
+    "ur": "جیکب آباد"
+  },
+  {
+    "id": "city-kashmore",
+    "slug": "kashmore",
+    "name": "Kashmore",
+    "province": "Sindh",
+    "ur": "کشمور"
+  },
+  {
+    "id": "city-kamber",
+    "slug": "kamber",
+    "name": "Kamber",
+    "province": "Sindh",
+    "ur": "قمبر"
+  },
+  {
+    "id": "city-shahdadkot",
+    "slug": "shahdadkot",
+    "name": "Shahdadkot",
+    "province": "Sindh",
+    "ur": "شہداد کوٹ"
+  },
+  {
+    "id": "city-rohri",
+    "slug": "rohri",
+    "name": "Rohri",
+    "province": "Sindh",
+    "ur": "روہڑی"
+  },
+  {
+    "id": "city-hala",
+    "slug": "hala",
+    "name": "Hala",
+    "province": "Sindh",
+    "ur": "ہالا"
+  },
+  {
+    "id": "city-peshawar",
+    "slug": "peshawar",
+    "name": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "پشاور"
+  },
+  {
+    "id": "city-mardan",
+    "slug": "mardan",
+    "name": "Mardan",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "مردان"
+  },
+  {
+    "id": "city-abbottabad",
+    "slug": "abbottabad",
+    "name": "Abbottabad",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "ایبٹ آباد"
+  },
+  {
+    "id": "city-mingora",
+    "slug": "mingora",
+    "name": "Mingora",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "مینگورہ"
+  },
+  {
+    "id": "city-swabi",
+    "slug": "swabi",
+    "name": "Swabi",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "صوابی"
+  },
+  {
+    "id": "city-nowshera",
+    "slug": "nowshera",
+    "name": "Nowshera",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "نوشہرہ"
+  },
+  {
+    "id": "city-charsadda",
+    "slug": "charsadda",
+    "name": "Charsadda",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "چارسدہ"
+  },
+  {
+    "id": "city-kohat",
+    "slug": "kohat",
+    "name": "Kohat",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "کوہاٹ"
+  },
+  {
+    "id": "city-bannu",
+    "slug": "bannu",
+    "name": "Bannu",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "بنوں"
+  },
+  {
+    "id": "city-dera-ismail-khan",
+    "slug": "dera-ismail-khan",
+    "name": "Dera Ismail Khan",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "ڈیرہ اسماعیل خان"
+  },
+  {
+    "id": "city-haripur",
+    "slug": "haripur",
+    "name": "Haripur",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "ہری پور"
+  },
+  {
+    "id": "city-mansehra",
+    "slug": "mansehra",
+    "name": "Mansehra",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "مانسہرہ"
+  },
+  {
+    "id": "city-battagram",
+    "slug": "battagram",
+    "name": "Battagram",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "بٹگرام"
+  },
+  {
+    "id": "city-chitral",
+    "slug": "chitral",
+    "name": "Chitral",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "چترال"
+  },
+  {
+    "id": "city-timergara",
+    "slug": "timergara",
+    "name": "Timergara",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "تیمرگرہ"
+  },
+  {
+    "id": "city-dir",
+    "slug": "dir",
+    "name": "Dir",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "دیر"
+  },
+  {
+    "id": "city-karak",
+    "slug": "karak",
+    "name": "Karak",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "کرک"
+  },
+  {
+    "id": "city-hangu",
+    "slug": "hangu",
+    "name": "Hangu",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "ہنگو"
+  },
+  {
+    "id": "city-lakki-marwat",
+    "slug": "lakki-marwat",
+    "name": "Lakki Marwat",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "لکی مروت"
+  },
+  {
+    "id": "city-tank",
+    "slug": "tank",
+    "name": "Tank",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "ٹانک"
+  },
+  {
+    "id": "city-dargai",
+    "slug": "dargai",
+    "name": "Dargai",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "درگئی"
+  },
+  {
+    "id": "city-buner",
+    "slug": "buner",
+    "name": "Buner",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "بونیر"
+  },
+  {
+    "id": "city-alpuri",
+    "slug": "alpuri",
+    "name": "Alpuri",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "الپوری"
+  },
+  {
+    "id": "city-parachinar",
+    "slug": "parachinar",
+    "name": "Parachinar",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "پاراچنار"
+  },
+  {
+    "id": "city-landi-kotal",
+    "slug": "landi-kotal",
+    "name": "Landi Kotal",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "لنڈی کوتل"
+  },
+  {
+    "id": "city-jamrud",
+    "slug": "jamrud",
+    "name": "Jamrud",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "جمرود"
+  },
+  {
+    "id": "city-khar",
+    "slug": "khar",
+    "name": "Khar",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "خار"
+  },
+  {
+    "id": "city-ghalanai",
+    "slug": "ghalanai",
+    "name": "Ghalanai",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "غلنئی"
+  },
+  {
+    "id": "city-miranshah",
+    "slug": "miranshah",
+    "name": "Miranshah",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "میران شاہ"
+  },
+  {
+    "id": "city-wana",
+    "slug": "wana",
+    "name": "Wana",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "وانا"
+  },
+  {
+    "id": "city-dasu",
+    "slug": "dasu",
+    "name": "Dasu",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "داسو"
+  },
+  {
+    "id": "city-pattan",
+    "slug": "pattan",
+    "name": "Pattan",
+    "province": "Khyber Pakhtunkhwa",
+    "ur": "پٹن"
+  },
+  {
+    "id": "city-quetta",
+    "slug": "quetta",
+    "name": "Quetta",
+    "province": "Balochistan",
+    "ur": "کوئٹہ"
+  },
+  {
+    "id": "city-gwadar",
+    "slug": "gwadar",
+    "name": "Gwadar",
+    "province": "Balochistan",
+    "ur": "گوادر"
+  },
+  {
+    "id": "city-turbat",
+    "slug": "turbat",
+    "name": "Turbat",
+    "province": "Balochistan",
+    "ur": "تربت"
+  },
+  {
+    "id": "city-khuzdar",
+    "slug": "khuzdar",
+    "name": "Khuzdar",
+    "province": "Balochistan",
+    "ur": "خضدار"
+  },
+  {
+    "id": "city-chaman",
+    "slug": "chaman",
+    "name": "Chaman",
+    "province": "Balochistan",
+    "ur": "چمن"
+  },
+  {
+    "id": "city-pishin",
+    "slug": "pishin",
+    "name": "Pishin",
+    "province": "Balochistan",
+    "ur": "پشین"
+  },
+  {
+    "id": "city-mastung",
+    "slug": "mastung",
+    "name": "Mastung",
+    "province": "Balochistan",
+    "ur": "مستونگ"
+  },
+  {
+    "id": "city-kalat",
+    "slug": "kalat",
+    "name": "Kalat",
+    "province": "Balochistan",
+    "ur": "قلات"
+  },
+  {
+    "id": "city-sibi",
+    "slug": "sibi",
+    "name": "Sibi",
+    "province": "Balochistan",
+    "ur": "سبی"
+  },
+  {
+    "id": "city-zhob",
+    "slug": "zhob",
+    "name": "Zhob",
+    "province": "Balochistan",
+    "ur": "ژوب"
+  },
+  {
+    "id": "city-loralai",
+    "slug": "loralai",
+    "name": "Loralai",
+    "province": "Balochistan",
+    "ur": "لورالائی"
+  },
+  {
+    "id": "city-dera-murad-jamali",
+    "slug": "dera-murad-jamali",
+    "name": "Dera Murad Jamali",
+    "province": "Balochistan",
+    "ur": "ڈیرہ مراد جمالی"
+  },
+  {
+    "id": "city-dera-allah-yar",
+    "slug": "dera-allah-yar",
+    "name": "Dera Allah Yar",
+    "province": "Balochistan",
+    "ur": "ڈیرہ اللہ یار"
+  },
+  {
+    "id": "city-nushki",
+    "slug": "nushki",
+    "name": "Nushki",
+    "province": "Balochistan",
+    "ur": "نوشکی"
+  },
+  {
+    "id": "city-dalbandin",
+    "slug": "dalbandin",
+    "name": "Dalbandin",
+    "province": "Balochistan",
+    "ur": "دالبندین"
+  },
+  {
+    "id": "city-kharan",
+    "slug": "kharan",
+    "name": "Kharan",
+    "province": "Balochistan",
+    "ur": "خاران"
+  },
+  {
+    "id": "city-panjgur",
+    "slug": "panjgur",
+    "name": "Panjgur",
+    "province": "Balochistan",
+    "ur": "پنجگور"
+  },
+  {
+    "id": "city-awaran",
+    "slug": "awaran",
+    "name": "Awaran",
+    "province": "Balochistan",
+    "ur": "آواران"
+  },
+  {
+    "id": "city-hub",
+    "slug": "hub",
+    "name": "Hub",
+    "province": "Balochistan",
+    "ur": "حب"
+  },
+  {
+    "id": "city-uthal",
+    "slug": "uthal",
+    "name": "Uthal",
+    "province": "Balochistan",
+    "ur": "اوتھل"
+  },
+  {
+    "id": "city-bela",
+    "slug": "bela",
+    "name": "Bela",
+    "province": "Balochistan",
+    "ur": "بیلہ"
+  },
+  {
+    "id": "city-ziarat",
+    "slug": "ziarat",
+    "name": "Ziarat",
+    "province": "Balochistan",
+    "ur": "زیارت"
+  },
+  {
+    "id": "city-harnai",
+    "slug": "harnai",
+    "name": "Harnai",
+    "province": "Balochistan",
+    "ur": "ہرنائی"
+  },
+  {
+    "id": "city-duki",
+    "slug": "duki",
+    "name": "Duki",
+    "province": "Balochistan",
+    "ur": "دکی"
+  },
+  {
+    "id": "city-musakhel",
+    "slug": "musakhel",
+    "name": "Musakhel",
+    "province": "Balochistan",
+    "ur": "موسیٰ خیل"
+  },
+  {
+    "id": "city-barkhan",
+    "slug": "barkhan",
+    "name": "Barkhan",
+    "province": "Balochistan",
+    "ur": "بارکھان"
+  },
+  {
+    "id": "city-kohlu",
+    "slug": "kohlu",
+    "name": "Kohlu",
+    "province": "Balochistan",
+    "ur": "کوہلو"
+  },
+  {
+    "id": "city-dera-bugti",
+    "slug": "dera-bugti",
+    "name": "Dera Bugti",
+    "province": "Balochistan",
+    "ur": "ڈیرہ بگٹی"
+  },
+  {
+    "id": "city-sohbatpur",
+    "slug": "sohbatpur",
+    "name": "Sohbatpur",
+    "province": "Balochistan",
+    "ur": "صحبت پور"
+  },
+  {
+    "id": "city-gandava",
+    "slug": "gandava",
+    "name": "Gandava",
+    "province": "Balochistan",
+    "ur": "گنداوا"
+  },
+  {
+    "id": "city-dhadar",
+    "slug": "dhadar",
+    "name": "Dhadar",
+    "province": "Balochistan",
+    "ur": "ڈھاڈر"
+  },
+  {
+    "id": "city-killa-saifullah",
+    "slug": "killa-saifullah",
+    "name": "Killa Saifullah",
+    "province": "Balochistan",
+    "ur": "قلعہ سیف اللہ"
+  },
+  {
+    "id": "city-washuk",
+    "slug": "washuk",
+    "name": "Washuk",
+    "province": "Balochistan",
+    "ur": "واشک"
+  },
+  {
+    "id": "city-sherani",
+    "slug": "sherani",
+    "name": "Sherani",
+    "province": "Balochistan",
+    "ur": "شیرانی"
+  },
+  {
+    "id": "city-muzaffarabad",
+    "slug": "muzaffarabad",
+    "name": "Muzaffarabad",
+    "province": "Azad Jammu and Kashmir",
+    "ur": "مظفر آباد"
+  },
+  {
+    "id": "city-mirpur",
+    "slug": "mirpur",
+    "name": "Mirpur",
+    "province": "Azad Jammu and Kashmir",
+    "ur": "میرپور"
+  },
+  {
+    "id": "city-kotli",
+    "slug": "kotli",
+    "name": "Kotli",
+    "province": "Azad Jammu and Kashmir",
+    "ur": "کوٹلی"
+  },
+  {
+    "id": "city-rawalakot",
+    "slug": "rawalakot",
+    "name": "Rawalakot",
+    "province": "Azad Jammu and Kashmir",
+    "ur": "راولاکوٹ"
+  },
+  {
+    "id": "city-bagh",
+    "slug": "bagh",
+    "name": "Bagh",
+    "province": "Azad Jammu and Kashmir",
+    "ur": "باغ"
+  },
+  {
+    "id": "city-bhimber",
+    "slug": "bhimber",
+    "name": "Bhimber",
+    "province": "Azad Jammu and Kashmir",
+    "ur": "بھمبر"
+  },
+  {
+    "id": "city-pallandri",
+    "slug": "pallandri",
+    "name": "Pallandri",
+    "province": "Azad Jammu and Kashmir",
+    "ur": "پلندری"
+  },
+  {
+    "id": "city-hattian-bala",
+    "slug": "hattian-bala",
+    "name": "Hattian Bala",
+    "province": "Azad Jammu and Kashmir",
+    "ur": "ہٹیاں بالا"
+  },
+  {
+    "id": "city-athmuqam",
+    "slug": "athmuqam",
+    "name": "Athmuqam",
+    "province": "Azad Jammu and Kashmir",
+    "ur": "آٹھ مقام"
+  },
+  {
+    "id": "city-haveli",
+    "slug": "haveli",
+    "name": "Haveli",
+    "province": "Azad Jammu and Kashmir",
+    "ur": "حویلی"
+  },
+  {
+    "id": "city-gilgit",
+    "slug": "gilgit",
+    "name": "Gilgit",
+    "province": "Gilgit-Baltistan",
+    "ur": "گلگت"
+  },
+  {
+    "id": "city-skardu",
+    "slug": "skardu",
+    "name": "Skardu",
+    "province": "Gilgit-Baltistan",
+    "ur": "سکردو"
+  },
+  {
+    "id": "city-chilas",
+    "slug": "chilas",
+    "name": "Chilas",
+    "province": "Gilgit-Baltistan",
+    "ur": "چلاس"
+  },
+  {
+    "id": "city-gahkuch",
+    "slug": "gahkuch",
+    "name": "Gahkuch",
+    "province": "Gilgit-Baltistan",
+    "ur": "گاہکوچ"
+  },
+  {
+    "id": "city-karimabad",
+    "slug": "karimabad",
+    "name": "Karimabad",
+    "province": "Gilgit-Baltistan",
+    "ur": "کریم آباد"
+  },
+  {
+    "id": "city-aliabad",
+    "slug": "aliabad",
+    "name": "Aliabad",
+    "province": "Gilgit-Baltistan",
+    "ur": "علی آباد"
+  },
+  {
+    "id": "city-khaplu",
+    "slug": "khaplu",
+    "name": "Khaplu",
+    "province": "Gilgit-Baltistan",
+    "ur": "خپلو"
+  },
+  {
+    "id": "city-shigar",
+    "slug": "shigar",
+    "name": "Shigar",
+    "province": "Gilgit-Baltistan",
+    "ur": "شگر"
+  },
+  {
+    "id": "city-astore",
+    "slug": "astore",
+    "name": "Astore",
+    "province": "Gilgit-Baltistan",
+    "ur": "استور"
+  },
+  {
+    "id": "city-nagar",
+    "slug": "nagar",
+    "name": "Nagar",
+    "province": "Gilgit-Baltistan",
+    "ur": "نگر"
+  }
+]
