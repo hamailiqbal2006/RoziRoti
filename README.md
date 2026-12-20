@@ -1,112 +1,219 @@
-# rozi roti.
+<div align="center">
+
+<img src="public/favicon.svg" alt="Rozi Roti bitten-roti logo" width="92" height="92">
+
+# Rozi Roti.
 
 **Good people. Nearby.**
 
-Rozi Roti is a Pakistani location-based, fully bilingual (**English LTR / اردو RTL**) service marketplace connecting customers with skilled local professionals — electricians, mechanics, plumbers, AC technicians, carpenters, painters, cleaners, and appliance repair technicians.
+A local services marketplace connecting Pakistani communities with skilled workers — making it easier to find help and earn a living.
+
+[![Live website](https://img.shields.io/badge/Explore-Rozi%20Roti-3044EE?style=for-the-badge)](https://roziroti.pages.dev/)
+[![Aspire Hackathon](https://img.shields.io/badge/Aspire-Hackathon%202026-DBF86D?style=for-the-badge&labelColor=161822)](https://roziroti.pages.dev/)
+
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white&labelColor=161822)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
+[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-F38020?logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
+
+[Overview](#overview) · [Features](#features) · [How it works](#how-it-works) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [Roadmap](#roadmap) · [Team](#team)
+
+</div>
 
 ---
 
-## Creative & Architectural Highlights
+## Overview
 
-- **Locked Brand Identity (`rozi roti.`):** Original horizontal wordmark where the first `"o"` in `"rozi"` is replaced by the scalable natural toasted-wheat bitten-roti emblem (`src/components/brand/BittenRotiMark.tsx`, `src/components/brand/RoziRotiLogo.tsx`, `public/favicon.svg`), always rendered `dir="ltr"` including in RTL Urdu layouts.
-- **Approved Design System:** Electric Blue (`#3044EE`), Electric Lime (`#DBF86D`), Porcelain White (`#F6F6F1`), Primary Ink (`#161822`), Muted Text (`#757781`), Neutral Border (`#DCDDD5`), and Pure White (`#FFFFFF`), paired with locally hosted `@fontsource/space-grotesk`, `@fontsource/inter`, and `@fontsource/noto-sans-arabic`.
-- **Signature Opening & Scroll-Driven Navigation Transformation (`CinematicOpening.tsx`, `HomePage.tsx`, `SiteHeader.tsx`):**
-  - Renders pure `#000000` on frame 0 (`index.html`), contracts continuously into a circle revealing `#3044EE` Electric Blue around it, transforms into the bitten-roti emblem at `[data-hero-roti="true"]`, reveals the centered giant `rozi roti.` wordmark, and **stops** at `100svh` until the visitor scrolls.
-  - Scroll progress smoothly scales and moves the giant wordmark into `[data-nav-wordmark="true"]` inside the sticky floating white pill navigation bar (`For professionals`, `EN | اردو`, `Sign in`) while revealing the asymmetric hiring composition (`Good people. Nearby.` + `What do you need?`).
-- **Bilingual English LTR & Urdu RTL (`src/i18n/`):** Instant `EN / اردو` toggle persisted in `localStorage['roziroti.language']` that switches `document.documentElement.lang` and `dir` without resetting active searches, sessions, or form state.
-- **Complete Marketplace, Worker, Chat & Admin Workflows:**
-  - Guest browsing, Pakistani city & area matching + on-demand GPS lookup (`src/components/location/LocationModal.tsx`), category filtering (`Explore by service.`), availability/experience sorting, side-by-side comparison, and honest `DEMO PROFILE` labeling (`/marketplace`, `/pros/:id`).
-  - Intended-action-preserving authentication (`/auth/sign-in`, `/auth/sign-up`, `/auth/forgot-password`, `/auth/reset-password`).
-  - Service requests, worker quotations, quotation acceptance/decline, server-enforced booking lifecycle (`Requested -> Quoted -> Confirmed -> In progress -> Completed` / `Cancelled`), and completed-job reviews (`/request/new`, `/bookings/:id`).
-  - Separate Worker website (`/worker`), 4-step progressive onboarding (`/worker/onboarding`), Worker Dashboard (`/worker/dashboard`), and Customer Dashboard (`/dashboard`).
-  - Participant-restricted private chat with image attachment support, unread indicators, and Report/Block moderation (`/messages`).
-  - Role-protected Admin Console (`/admin`) for category management, worker verification decisions, account suspension, and report resolution.
+Finding a reliable electrician, plumber, mechanic or other skilled worker often depends on word of mouth. At the same time, independent workers can struggle to reach customers outside their immediate network.
 
----
+Rozi Roti brings local discovery, direct communication and job-based reviews into one bilingual marketplace. Customers can find workers by service and location; workers can build a public profile, manage availability and discuss work directly with customers.
 
-## Local Development
+**Explore the website:** [roziroti.pages.dev](https://roziroti.pages.dev/)
+
+Built for the **Aspire Hackathon 2026**, with Karachi as a demonstration market and a vision to expand across Pakistan.
+
+## Features
+
+| For customers | For workers |
+| --- | --- |
+| Browse public profiles without signing in | Progressive onboarding and worker dashboard |
+| Search in English, Urdu and Roman Urdu | Publish services, experience and service coverage |
+| Filter by location, category and availability | Edit profile photos, portfolio and optional public shop location |
+| Compare workers and completed-job ratings | Accept or decline incoming requests |
+| Send a request and discuss work in private chat | Start and complete work directly from chat |
+| Rate completed work | Automatically become available again when work is done |
+
+### Designed for local communities
+
+- **Bilingual experience:** English and Urdu, with right-to-left layout and persistent language selection.
+- **Local search:** Deterministic keyword matching for common phrases such as `pankha kharab hai`, `دروازہ بنوانا ہے` and `washing machine repair`.
+- **Accessible communication:** Text, photos and voice notes, with an optional text-first communication preference shared with conversation partners.
+- **Location flexibility:** Manually curated city and area selections, whole-city worker coverage, custom landmarks and approximate GPS matching for supported cities.
+- **Responsive interface:** Desktop and mobile layouts, original bitten-roti emblem and cinematic opening.
+- **Safety controls:** Participant-restricted messages, reporting, blocking, role-based admin tools and account management.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Find a worker] --> B[Send request]
+    B --> C{Worker accepts?}
+    C -->|No| D[Request closed]
+    C -->|Yes| E[Discuss in chat]
+    E --> F[Worker starts work]
+    F --> G[Worker marks work done]
+    G --> H[Customer leaves rating]
+    F -.-> I[Worker unavailable]
+    G -.-> J[Worker available]
+```
+
+Accepting a request only opens discussion. Customers and workers agree on the work, price and location in chat; a separate agreement form is not required. An explicit start action makes the worker unavailable for new jobs. Completion restores availability and prompts the customer to rate the service.
+
+Rozi Roti does not process payments in the current release. Payment arrangements are made directly between customers and workers.
+
+## Tech stack
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React, TypeScript, Vite |
+| Styling & motion | Tailwind CSS, GSAP, Lucide icons |
+| State & validation | React Context, TanStack Query, React Hook Form, Zod |
+| Localization | i18next, React i18next, English LTR / Urdu RTL |
+| Backend | Supabase Auth, PostgreSQL, transactional RPCs |
+| Messaging & media | Supabase Realtime, Storage, signed URLs |
+| Deployment | Cloudflare Pages |
+| Testing | Vitest, Testing Library, Playwright, PGlite, Oxlint |
+
+### Architecture
+
+```mermaid
+flowchart TD
+    U[Desktop / mobile browser] --> F[React application]
+    F --> A[Supabase Auth]
+    F --> R[Transactional RPCs]
+    R --> D[(PostgreSQL + RLS)]
+    F --> T[Supabase Realtime]
+    F --> S[Supabase Storage]
+    D --> T
+    H[Cloudflare Pages] -. serves app .-> F
+```
+
+The backend enforces role permissions, private conversation access, worker availability and booking transitions. Customer reviews are restricted to completed jobs, with one review per booking.
+
+## Design identity
+
+| Electric Blue | Electric Lime | Porcelain White | Primary Ink |
+| --- | --- | --- | --- |
+| `#3044EE` | `#DBF86D` | `#F6F6F1` | `#161822` |
+
+The original bitten-roti mark replaces the first “o” in the wordmark. The visual identity combines locally bundled typography, a bold color palette and motion that carries the logo into the navigation. Urdu layouts preserve the Latin wordmark's orientation.
+
+## Getting started
+
+Clone the repository and install dependencies:
 
 ```bash
-npm install
+git clone https://github.com/hamailiqbal2006/RoziRoti.git
+cd RoziRoti
+npm ci
+```
+
+**For development and safe exploration**, copy `.env.example` to `.env.local` and add:
+
+```env
+VITE_ROZIROTI_DEMO=1
+```
+
+```bash
 npm run dev
 ```
 
-### Verification Commands
+Demo mode uses local browser persistence and clearly labeled sample profiles. It is not connected to live customer records.
+
+### Connect a dedicated Supabase project
+
+The frontend defaults to the dedicated Rozi Roti hosted project unless overridden. To use your own isolated backend, configure both browser-safe values in `.env.local` and disable demo mode:
+
+```env
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+```
+
+Apply **all** SQL migrations in [supabase/migrations](supabase/migrations) in filename order to a dedicated project. Configure Auth confirmation, callback URLs, storage and email delivery before enabling public registration.
+
+Never commit service-role credentials, SMTP secrets, private CAPTCHA secrets or other administrative keys. Browser publishable keys are public by design; server-side authorization remains essential.
+
+See [authentication launch notes](docs/launch-auth.md) for email/SMS setup, rate limits, CAPTCHA and session management.
+
+### Quality checks
 
 ```bash
 npm run typecheck
 npm run lint
-npm run test
+npm test
 npm run test:db
 npm run build
-# Optional local Chromium smoke test (demo mode only)
+# Optional browser smoke tests (local demo)
 npx playwright install chromium
 npm run test:browser
 ```
 
----
+The database test applies migrations in an isolated PGlite environment. It does not exercise actual hosted email/SMS delivery. See [build status](docs/build-status.md) for recorded checks and outstanding verification tasks.
 
-## Environment Configuration & Supabase Setup
+### Deployment
 
-The application now connects by default to the dedicated Rozi Roti Supabase project (`https://tltdkmiclolowwxfesyz.supabase.co`). No local environment file is needed. To use a different Supabase project, copy `.env.example` to `.env.local` and explicitly override both public browser credentials:
+Cloudflare Pages serves the Vite production build:
 
-```env
-VITE_SUPABASE_URL=https://your-project-ref.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
+- Build command: `npm run build`
+- Output directory: `dist`
+- Configure browser-safe environment values and the SPA route fallback.
+
+## Project structure
+
+```
+RoziRoti/
+├── public/              # Brand assets, SEO and hosting configuration
+├── src/
+│   ├── components/      # Shared interface and brand components
+│   ├── context/         # Application state
+│   ├── i18n/            # English and Urdu localization
+│   ├── pages/           # Marketplace, worker, chat and account screens
+│   └── services/        # Marketplace data providers
+├── supabase/
+│   ├── migrations/      # Database schema and authorization logic
+│   └── templates/       # Authentication email templates
+├── scripts/             # Verification scripts
+└── docs/                # Build and launch documentation
 ```
 
-> **Security:** Never place `service_role` or admin secrets in `.env.local` or frontend source code.
+## Roadmap
 
-### Database Migrations
+| Status | Capability |
+| --- | --- |
+| Implemented in MVP | Local search, bilingual interfaces, customer/worker accounts, private chat, job lifecycle, ratings and profile management |
+| Prepared, provider setup required | Phone-only SMS verification, branded email delivery, server-side anti-abuse configuration |
+| Planned | CNIC verification and police character certificate verification |
+| Future expansion | Broader locality coverage, support operations, stronger trust mechanisms and optional monetization |
 
-Apply the SQL migrations in sequence against your Supabase PostgreSQL instance:
+Identity and police-certificate verification are not active; the current interface marks them as coming soon and does not collect those documents. Account deletion requests currently require manual fulfillment. Live authentication delivery, final device QA and operational/legal review remain release checks.
 
-1. `supabase/migrations/001_schema.sql`
-2. `supabase/migrations/002_rls_and_functions.sql`
-3. `supabase/migrations/003_seed.sql`
-4. `supabase/migrations/20261219224752_live_marketplace.sql`
-5. `supabase/migrations/20261219225239_marketplace_media.sql`
+## Team
 
-All five migrations have been applied to the dedicated hosted Rozi Roti project. For any new environment, apply them to a **dedicated Rozi Roti project**, not another application's database. New accounts are provisioned by an auth trigger; administrator access must be granted by a trusted database operator, never through public signup metadata.
+**Aspire Hackathon 2026**
 
-Once configured, the live provider uses Supabase Auth, transactional RPCs, scoped database snapshots, Realtime (with periodic reconciliation), private attachment Storage and signed URLs. It does not fall back to demo data if a server request fails. Enable email confirmation and configure the deployed site's URL and approved sign-in/reset-password redirect URLs in Supabase Auth.
-
-`npm run test:db` applies the migrations in isolated PGlite PostgreSQL with simulated auth identities and Storage tables. It checks access control and the booking lifecycle, but does not replace live Supabase email, Storage, Realtime or deployment testing.
-
-GPS uses browser permission and approximate matching to seven supported Pakistani cities; users can choose city and area manually. It is not a nationwide address or reverse-geocoding service.
-
-### Demo Mode Behavior
-
-When `VITE_ROZIROTI_DEMO=1` is set in `.env.local` (or the application is running automated tests), the application runs in an **explicitly labeled Demo Mode** backed by browser `localStorage` with cross-tab synchronization so the full customer -> worker -> chat -> review -> admin journey can be demonstrated locally. Sample profiles are clearly labeled `DEMO PROFILE`.
+| Name | Role |
+| --- | --- |
+| Hamail Iqbal | Team Leader |
+| Fahad Ali | Team Member |
+| Abdul Rehman | Team Member |
+| Sarmad Nadeem | Team Member |
 
 ---
 
-## Deployment
+<div align="center">
 
-1. Push the verified repository to GitHub.
-2. Connect the repository to Cloudflare Pages / Vercel / static host:
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - **Environment variables:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (when connecting live Supabase).
-3. Ensure nested SPA routes fall back to `index.html`.
+**Local skills. Real opportunities.**
 
+[Visit Rozi Roti](https://roziroti.pages.dev/) · [Report an issue](https://github.com/hamailiqbal2006/RoziRoti/issues)
 
-### Registration and location update
-
-The bilingual three-step registration and worker setup use a rolling roti progress indicator. CNIC verification is a future feature only; no identity number or image is collected. The manually curated Pakistan location catalog covers provinces and regions with city/district choices and selected neighborhoods; new entries without validated coordinates use manual selection only. This is not a complete gazetteer of every Pakistani locality.
-
-For branded confirmation mail, set the Confirm signup subject to `Confirm your Rozi Roti account | روزی روٹی` and paste `supabase/templates/confirmation.html` into the project's Authentication email templates. The sender display name/address requires a configured custom SMTP provider; use a verified sender and set the name to Rozi Roti. Do not put SMTP credentials in this repository. The hosted settings must be configured separately.
-
-### Conversation-first hiring
-
-A request creates a pending job record and opens private chat; no address, appointment or image upload is required. Discuss the schedule, price and address privately. Only the worker can approve after replying, which reserves that worker until completion/cancellation. PostgreSQL serializes request/approval changes against the worker row and enforces a unique active job per worker. Completed customers can leave one 1–5 star review with optional feedback. Available workers are ranked by review average, review count, then experience. A worker may choose a whole-city service-area marker, including unlisted neighborhoods (customers can select Other / unlisted area); this is manual coverage, not a claim of precise GPS geocoding. Four provinces and the capital/other regions are grouped separately.
-
-### Work agreement lifecycle (V3)
-
-A request is not a hire. Workers accept to discuss, propose a work scope, exact location, date/time, duration and price; the customer confirms the terms. The confirmed agreement reserves the worker; only the worker can start and complete it. One active/reserved job per worker is enforced in PostgreSQL. The Messages page exposes these controls and supports voice notes (private bucket with signed URLs). Customers can rate completed bookings once.
-
-Account settings are at `/settings`, including reversible deactivation and requesting account deletion. Deletion requests require manual fulfilment; no CNIC or police-clearance documents are collected.
-
-**Current work flow (V4):** request → accept and discuss → worker starts work → worker marks work done → customer rates. No separate agreement form. Existing accepted agreement history is retained. Job actions are visible in chat, and availability is enforced in the database.
-
-**V5 feedback:** Shared branded confirmation dialogs replace native browser prompts. On completion, the customer automatically receives a required 1–5-star review prompt (comment optional). The database prevents new requests until completed work is rated; help and account settings remain accessible.
+</div>
