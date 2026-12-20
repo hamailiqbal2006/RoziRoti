@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {useTranslation} from 'react-i18next'
-import {captchaEnabled} from '../../lib/captcha'
+import {captchaEnabled,captchaSiteKey} from '../../lib/captcha'
 type Turnstile = {render:(element:HTMLElement,options:Record<string,unknown>)=>string;remove:(id:string)=>void}
 let loader:Promise<Turnstile>|undefined
 function loadWidget():Promise<Turnstile> {
@@ -33,7 +33,7 @@ export function AuthCaptcha({onToken,attempt}:{onToken:(token:string)=>void;atte
       setFailed(false)
       api=widget
       id=widget.render(host.current,{
-        sitekey:import.meta.env.VITE_TURNSTILE_SITE_KEY,
+        sitekey:captchaSiteKey,
         theme:'light',size:'flexible',language:'auto',
         callback:(token:string)=>onToken(token),
         'expired-callback':()=>onToken(''),
