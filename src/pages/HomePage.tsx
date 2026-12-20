@@ -1,5 +1,5 @@
 import { serviceMatches } from '../lib/serviceSearch'
-import { compareWorkers, workerRating } from '../lib/workerRanking'
+import { compareWorkers } from '../lib/workerRanking'
 import {
   ArrowDown,
   ArrowRight,
@@ -19,7 +19,7 @@ import { LocationModal } from '../components/location/LocationModal'
 import { CinematicOpening } from '../components/motion/CinematicOpening'
 import { useApp } from '../context/useApp'
 import { coversArea, getAreaById, getCityById, PAKISTAN_CITIES } from '../data/catalog'
-import { formatPkr, getInitials } from '../lib/formatting'
+import { WorkerCard } from '../components/worker/WorkerCard'
 
 function shouldPlayIntroOnMount(): boolean {
   if (typeof window === 'undefined') return false
@@ -483,19 +483,8 @@ export function HomePage() {
               </div>
             </div>
           ) : (
-            <div className="mt-6 grid gap-4">
-              {matchingProfessionals.map(pro=>{
-                const rating=workerRating(pro.userId,reviews)
-                return <article key={pro.userId} className="grid gap-5 rounded-[24px] border border-[#DCDDD5] bg-white p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7">
-                  <div className="flex min-w-0 gap-4">
-                    <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-[#E6E8FF] text-[#3044EE] text-xl font-bold">{pro.avatarUrl?<img src={pro.avatarUrl} alt="" className="size-full rounded-2xl object-cover"/>:getInitials(pro.fullName)}</div>
-                    <div className="min-w-0"><h3 className="font-display text-2xl font-bold break-words">{pro.fullName}</h3><p className="mt-1 text-sm font-semibold text-[#686A73]">{pro.categorySlugs.map(slug=>t('categories.'+slug,{defaultValue:slug})).join(' · ')}</p>
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"><span className="font-bold">{rating.count?'★ '+rating.average.toFixed(1)+' ('+rating.count+')':t('pro.newWorker')}</span><span className="text-[#686A73]">{t('pro.yearsExp',{count:pro.yearsExperience})}</span><span className="flex items-center gap-1 text-[#686A73]"><MapPin className="size-4"/>{pro.serviceAreaIds.includes(pro.cityId+':all')?t('location.wholeCity'):cityLabel}</span></div>
-                    <p className="mt-2 text-sm font-bold">{pro.startingPricePkr?t('pro.startingFrom',{price:formatPkr(pro.startingPricePkr)}):t('pro.quoteOnRequest')}</p></div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 sm:justify-end"><span className={`rounded-full px-3 py-1 text-xs font-bold ${pro.available?'bg-[#DBF86D]':'bg-[#F6F6F1]'}`}>{pro.reserved?t('pro.reserved'):pro.busy?t('pro.working'):pro.available?t('pro.available'):t('pro.unavailable')}</span>{pro.isDemo&&<span className="text-xs">{t('pro.demoProfile')}</span>}<button type="button" disabled={!pro.available} onClick={()=>handleRequestPro(pro.userId)} className="min-h-12 rounded-full bg-[#3044EE] px-5 font-bold text-white disabled:opacity-40">{t('pro.requestService')}</button><Link to={'/pros/'+pro.userId} className="inline-flex min-h-12 items-center rounded-full border px-5 font-bold">{t('pro.viewProfile')}</Link></div>
-                </article>
-              })}
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {matchingProfessionals.map(pro=><WorkerCard key={pro.userId} worker={pro} reviews={reviews} onRequest={()=>handleRequestPro(pro.userId)}/>)}
             </div>
           )}
         </section>

@@ -245,12 +245,16 @@ export function LiveAppProvider({children}:PropsWithChildren) {
     updateOwnProfile:async(patch)=>{
       const next={...patch}
       if(patch.avatarUrl){if(!uid)throw new Error('Authentication required');next.avatarUrl=await uploadMedia(supabase,PUBLIC_MEDIA,uid,patch.avatarUrl)}
-      await mutate('profile',next)
+      const {error:writeError}=await supabase.rpc('rr_action',{op:'profile',payload:next})
+      if(writeError)throw new Error(writeError.message)
+      await refresh().catch(showError)
     },
     upsertWorkerProfile:async(patch)=>{
       const next={...patch}
       if(patch.portfolio){if(!uid)throw new Error('Authentication required');next.portfolio=await Promise.all(patch.portfolio.map(async p=>({...p,imageUrl:p.imageUrl?await uploadMedia(supabase,PUBLIC_MEDIA,uid,p.imageUrl):undefined})))}
-      await mutate('worker',next)
+      const {error:writeError}=await supabase.rpc('rr_action',{op:'worker',payload:next})
+      if(writeError)throw new Error(writeError.message)
+      await refresh().catch(showError)
     },
     toggleWorkerAvailability:async(available)=>{await mutate('worker',{available})},
     createServiceRequest:async(input)=>{

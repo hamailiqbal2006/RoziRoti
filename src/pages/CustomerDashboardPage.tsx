@@ -1,14 +1,13 @@
-import { ArrowRight, Calendar, MessageSquare, Settings, Star } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { ArrowRight, Calendar, MessageSquare, Star } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { useApp } from '../context/useApp'
-import { getAreasForCity, PAKISTAN_CITIES } from '../data/catalog'
 import { formatPkr, formatShortDate } from '../lib/formatting'
 
-type CustomerTab = 'overview' | 'active' | 'history' | 'messages' | 'reviews' | 'settings'
+type CustomerTab = 'overview' | 'active' | 'history' | 'messages' | 'reviews'
 
 export function CustomerDashboardPage() {
   const { t, i18n } = useTranslation()
@@ -18,19 +17,10 @@ export function CustomerDashboardPage() {
     conversations,
     messages,
     reviews,
-    updateOwnProfile,
   } = useApp()
 
   const isUrdu = i18n.language === 'ur'
   const [tab, setTab] = useState<CustomerTab>('overview')
-  const [nameInput, setNameInput] = useState(currentUser?.fullName ?? '')
-  const [phoneInput, setPhoneInput] = useState(currentUser?.phone ?? '')
-  const [cityId, setCityId] = useState(currentUser?.cityId ?? PAKISTAN_CITIES[0].id)
-  const [areaId, setAreaId] = useState(
-    currentUser?.areaId ?? getAreasForCity(PAKISTAN_CITIES[0].id)[0].id,
-  )
-  const [savedNotice, setSavedNotice] = useState(false)
-
   const myBookings = useMemo(
     () => bookings.filter((b) => b.customerId === currentUser?.id),
     [bookings, currentUser?.id],
@@ -63,18 +53,6 @@ export function CustomerDashboardPage() {
   )
 
   const pendingQuotesCount = activeBookings.filter(b=>b.status==='Requested').length
-
-  const handleSaveSettings = async (e: FormEvent) => {
-    e.preventDefault()
-    await updateOwnProfile({
-      fullName: nameInput,
-      phone: phoneInput,
-      cityId,
-      areaId,
-    })
-    setSavedNotice(true)
-    setTimeout(() => setSavedNotice(false), 2500)
-  }
 
   return (
     <div className="min-h-dvh bg-[#F6F6F1] text-[#161822]">
@@ -112,7 +90,6 @@ export function CustomerDashboardPage() {
                   ['history', t('dashboard.history', { count: historyBookings.length })],
                   ['messages', t('dashboard.messages', { count: myConversations.length })],
                   ['reviews', t('dashboard.reviews', { count: myReviews.length })],
-                  ['settings', t('dashboard.settings')],
                 ] as const
               ).map(([key, label]) => (
                 <button
@@ -328,92 +305,6 @@ export function CustomerDashboardPage() {
               </div>
             )}
 
-            {tab === 'settings' && (
-              <form
-                onSubmit={(e) => void handleSaveSettings(e)}
-                className="rr-card max-w-xl space-y-4 p-6 sm:p-8"
-              >
-                <div className="flex items-center gap-2">
-                  <Settings className="h-4 w-4 text-[#3044EE]" />
-                  <h2 className="font-display text-xl font-bold">{t('dashboard.settings')}</h2>
-                </div>
-                <div>
-                  <label htmlFor="cust-name" className="block text-xs font-bold text-[#757781] uppercase">
-                    {t('auth.fullName')}
-                  </label>
-                  <input
-                    id="cust-name"
-                    type="text"
-                    required
-                    value={nameInput}
-                    onChange={(e) => setNameInput(e.target.value)}
-                    className="mt-1 min-h-11 w-full rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-3.5 text-sm"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="cust-phone" className="block text-xs font-bold text-[#757781] uppercase">
-                    {t('auth.phoneOptional')}
-                  </label>
-                  <input
-                    id="cust-phone"
-                    type="tel"
-                    value={phoneInput}
-                    onChange={(e) => setPhoneInput(e.target.value)}
-                    className="mt-1 min-h-11 w-full rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-3.5 text-sm"
-                  />
-                </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="cust-city" className="block text-xs font-bold text-[#757781] uppercase">
-                      {t('auth.city')}
-                    </label>
-                    <select
-                      id="cust-city"
-                      value={cityId}
-                      onChange={(e) => {
-                        setCityId(e.target.value)
-                        setAreaId(getAreasForCity(e.target.value)[0]?.id ?? '')
-                      }}
-                      className="mt-1 min-h-11 w-full rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-3.5 text-sm"
-                    >
-                      {PAKISTAN_CITIES.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {t(`cities.${c.id}`, { defaultValue: c.name })}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="cust-area" className="block text-xs font-bold text-[#757781] uppercase">
-                      {t('auth.neighborhood')}
-                    </label>
-                    <select
-                      id="cust-area"
-                      value={areaId}
-                      onChange={(e) => setAreaId(e.target.value)}
-                      className="mt-1 min-h-11 w-full rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-3.5 text-sm"
-                    >
-                      {getAreasForCity(cityId).map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-                {savedNotice && (
-                  <p className="rounded-2xl bg-[#DBF86D] px-4 py-2 text-xs font-bold text-[#161822]">
-                    {t('dashboard.savedNotice')}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  className="min-h-11 rounded-full bg-[#3044EE] px-6 text-sm font-bold text-[#FFFFFF] hover:bg-[#161822]"
-                >
-                  {t('dashboard.saveChanges')}
-                </button>
-              </form>
-            )}
           </section>
         </div>
       </main>

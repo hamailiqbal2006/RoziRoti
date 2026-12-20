@@ -1,6 +1,6 @@
 import { serviceMatches } from '../lib/serviceSearch'
 import { compareWorkers } from '../lib/workerRanking'
-import { ArrowRight, Check, MapPin, Search, SlidersHorizontal, Star, X } from 'lucide-react'
+import { Check, MapPin, Search, SlidersHorizontal } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -10,7 +10,9 @@ import { SiteHeader } from '../components/layout/SiteHeader'
 import { LocationModal } from '../components/location/LocationModal'
 import { useApp } from '../context/useApp'
 import { coversArea, getAreaById, getAreasForCity, getCityById, PAKISTAN_CITIES } from '../data/catalog'
-import { formatPkr, getInitials } from '../lib/formatting'
+import { formatPkr } from '../lib/formatting'
+
+import { WorkerCard } from '../components/worker/WorkerCard'
 
 export function MarketplacePage() {
   const { t, i18n } = useTranslation()
@@ -292,133 +294,8 @@ export function MarketplacePage() {
             </div>
           </div>
         ) : (
-          <div className={`mt-6 grid grid-cols-1 gap-4 ${filteredWorkers.length>1?'lg:grid-cols-2':''}`}>
-            {filteredWorkers.map((pro) => {
-              const proReviews = reviews.filter((r) => r.workerId === pro.userId)
-              const avgRating =
-                proReviews.length > 0
-                  ? (
-                      proReviews.reduce((sum, r) => sum + r.rating, 0) / proReviews.length
-                    ).toFixed(1)
-                  : null
-              const isCompared = compareIds.includes(pro.userId)
-              const areaNames = pro.serviceAreaIds
-                .map((aid) => { const area = getAreaById(aid); return area ? aid.endsWith(':all')?t('location.wholeCity'):t(`areas.${aid}`, { defaultValue: area.name }) : undefined })
-                .filter(Boolean)
-                .join(', ')
-
-              return (
-                <article
-                  key={pro.userId}
-                  className="rr-card min-w-0 flex flex-col justify-between p-4 sm:p-6 transition-colors hover:border-[#3044EE]/50"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-3.5">
-                        {pro.avatarUrl ? (
-                          <img
-                            src={pro.avatarUrl}
-                            alt={pro.fullName}
-                            className="h-14 w-14 rounded-2xl object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#161822] font-display text-base font-bold text-[#DBF86D]">
-                            {getInitials(pro.fullName)}
-                          </div>
-                        )}
-                        <div>
-                          <h2 className="break-words font-display text-xl font-bold text-[#161822]">
-                            {pro.fullName}
-                          </h2>
-                          <p className="text-sm text-[#757781]">{pro.profession}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col items-end gap-1">
-                        <span
-                          className={`rounded-full px-3 py-1 text-[11px] font-bold ${
-                            pro.available
-                              ? 'bg-[#DBF86D] text-[#161822]'
-                              : 'bg-[#F6F6F1] text-[#757781]'
-                          }`}
-                        >
-                          {pro.reserved ? t('pro.reserved') : pro.busy ? t('pro.working') : pro.available ? t('pro.available') : t('pro.unavailable')}
-                        </span>
-                        {pro.verificationStatus === 'verified' && (
-                          <span className="rounded-full border border-[#3044EE] px-2.5 py-0.5 text-[10px] font-bold text-[#3044EE] uppercase">
-                            {t('pro.adminVerified')}
-                          </span>
-                        )}
-                        {pro.isDemo && (
-                          <span className="text-[10px] font-semibold text-[#757781] uppercase">
-                            {t('pro.demoProfile')}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <p className="mt-3 text-xs font-medium text-[#757781]">
-                      <MapPin className="me-1 inline h-3.5 w-3.5 text-[#3044EE]" />
-                      {areaNames || cityLabel}
-                    </p>
-
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {pro.skills.slice(0, 4).map((skill) => (
-                        <span
-                          key={skill}
-                          className="rounded-full border border-[#DCDDD5] bg-[#F6F6F1] px-3 py-1 text-xs font-medium text-[#161822]"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="mt-6 border-t border-[#DCDDD5] pt-4">
-                    <div className="flex items-center justify-between text-xs text-[#757781]">
-                      <span>
-                        {t('pro.yearsExp', { count: pro.yearsExperience })} ·{' '}
-                        <strong className="text-[#161822]">
-                          {pro.startingPricePkr ? formatPkr(pro.startingPricePkr) : t('pro.quoteOnRequest')}
-                        </strong>
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-bold text-[#161822]">
-                        {avgRating ? (
-                          <>
-                            <Star className="h-3.5 w-3.5 fill-[#DBF86D] text-[#161822]" />
-                            {t('pro.reviewsCount', { rating: avgRating, count: proReviews.length })}
-                          </>
-                        ) : (
-                          t('pro.noReviewsYet')
-                        )}
-                      </span>
-                    </div>
-
-                    <div className="mt-4 flex items-center gap-2">
-                      <Link
-                        to={`/pros/${pro.userId}`}
-                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#3044EE] px-4 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#161822]"
-                      >
-                        <span>{t('pro.viewProfile')}</span>
-                        <ArrowRight className={`h-4 w-4 ${isUrdu ? 'rotate-180' : ''}`} />
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => toggleCompare(pro.userId)}
-                        aria-pressed={isCompared}
-                        className={`inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-xs font-bold transition-colors ${
-                          isCompared
-                            ? 'border-[#3044EE] bg-[#DBF86D] text-[#161822]'
-                            : 'border-[#DCDDD5] bg-[#FFFFFF] text-[#161822] hover:border-[#3044EE]'
-                        }`}
-                      >
-                        {isCompared ? <X className="h-4 w-4" /> : t('marketplace.compare')}
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              )
-            })}
+          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {filteredWorkers.map(pro=><WorkerCard key={pro.userId} worker={pro} reviews={reviews} compared={compareIds.includes(pro.userId)} onCompare={()=>toggleCompare(pro.userId)}/>)}
           </div>
         )}
       </main>

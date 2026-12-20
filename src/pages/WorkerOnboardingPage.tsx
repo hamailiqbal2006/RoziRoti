@@ -27,7 +27,7 @@ export function WorkerOnboardingPage() {
  const [years,setYears]=useState(currentWorkerProfile?.yearsExperience??0)
  const [available,setAvailable]=useState(currentWorkerProfile?.available??true)
  const [error,setError]=useState('')
- const [saving,setSaving]=useState(false)
+ const [saving,setSaving]=useState(false),[locating,setLocating]=useState(false)
  const titles=[copy('What work do you do?','آپ کیا کام کرتے ہیں؟'),copy('Where do you work?','آپ کہاں کام کرتے ہیں؟'),copy('Ready to work?','کام کے لیے تیار ہیں؟')]
  const cityAreas=getAreasForCity(city)
  const toggle=(values:string[],id:string)=>values.includes(id)?values.filter(x=>x!==id):[...values,id]
@@ -41,7 +41,7 @@ export function WorkerOnboardingPage() {
    try{
      const trades=selected.map(id=>categories.find(c=>c.slug===id)?.name??id)
      await updateOwnProfile({cityId:city,areaId:areas[0].endsWith(':all')?city+':other':areas[0]})
-     await upsertWorkerProfile({...shop,profession:trades.join(', '),categorySlugs:selected,skills:trades,yearsExperience:years,cityId:city,serviceAreaIds:areas,available,bio:currentWorkerProfile?.bio??'',pricingNote:currentWorkerProfile?.pricingNote??'',startingPricePkr:price?Number(price):null,portfolio:currentWorkerProfile?.portfolio??[]})
+     await upsertWorkerProfile({...shop,profession:trades.join(', '),categorySlugs:selected,skills:trades,yearsExperience:years,cityId:city,serviceAreaIds:areas,...(currentWorkerProfile?.busy||currentWorkerProfile?.reserved?{}:{available}),bio:currentWorkerProfile?.bio??'',pricingNote:currentWorkerProfile?.pricingNote??'',startingPricePkr:price?Number(price):null,portfolio:currentWorkerProfile?.portfolio??[]})
      navigate('/worker/dashboard',{replace:true})
    }catch{setError(copy('Could not save your profile. Please try again.','پروفائل محفوظ نہیں ہوا۔ دوبارہ کوشش کریں۔'))}
    finally{setSaving(false)}
@@ -66,14 +66,14 @@ export function WorkerOnboardingPage() {
        {step===3&&<div className="mt-6 space-y-5">
          <label className="grid gap-2 font-bold">{copy('Years of experience (optional)','تجربہ کتنے سال؟ (اختیاری)')}<select value={years} onChange={e=>setYears(Number(e.target.value))} className="min-h-12 rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-4">{Array.from({length:51},(_,i)=><option key={i} value={i}>{i===0?copy('Just starting','ابھی شروع کیا ہے'):i}</option>)}</select></label>
          <label className="grid gap-2 font-bold">{copy("Starting visit price (PKR, optional)","ابتدائی وزٹ کی قیمت (روپے، اختیاری)")}<input type="number" min="1" max="2000000" inputMode="numeric" value={price} onChange={e=>setPrice(e.target.value)} placeholder={copy("Discuss in chat","چیٹ میں طے کریں")} className="min-h-12 rounded-2xl border px-4"/></label>
-         <button type="button" role="switch" disabled={currentWorkerProfile?.busy} aria-checked={available} onClick={()=>setAvailable(v=>!v)} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-[#DCDDD5] px-4 font-bold">{copy('Available for work','کام کے لیے دستیاب')}<span className={`rounded-full px-4 py-2 text-sm ${available?'bg-[#DBF86D]':'bg-[#DCDDD5]'}`}>{available?copy('Yes','ہاں'):copy('No','نہیں')}</span></button>
-         <ShopLocation value={shop} onChange={setShop}/>
+         <button type="button" role="switch" disabled={currentWorkerProfile?.busy||currentWorkerProfile?.reserved} aria-checked={available} onClick={()=>setAvailable(v=>!v)} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-[#DCDDD5] px-4 font-bold">{copy('Available for work','کام کے لیے دستیاب')}<span className={`rounded-full px-4 py-2 text-sm ${available?'bg-[#DBF86D]':'bg-[#DCDDD5]'}`}>{available?copy('Yes','ہاں'):copy('No','نہیں')}</span></button>
+         <ShopLocation value={shop} onChange={setShop} onBusyChange={setLocating}/>
          <VerificationComingSoon/>
        </div>}
        {error&&<p role="alert" className="mt-5 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
        <div className="mt-7 flex items-center justify-between gap-3 border-t border-[#DCDDD5] pt-5">
-        {step>1?<button type="button" disabled={saving} onClick={()=>{setStep(s=>s-1);setError('')}} className="inline-flex min-h-12 items-center gap-2 rounded-full border px-4 font-bold"><ArrowLeft className={`h-4 w-4 ${ur?'rotate-180':''}`}/>{copy('Back','واپس')}</button>:<span/>}
-        <button type="button" disabled={saving} onClick={()=>void next()} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#3044EE] px-6 font-bold text-white disabled:opacity-50">{saving?copy('Saving...','محفوظ ہو رہا ہے...'):step===3?copy('Start working','کام شروع کریں'):copy('Continue','آگے بڑھیں')}<ArrowRight className={`h-4 w-4 ${ur?'rotate-180':''}`}/></button>
+        {step>1?<button type="button" disabled={saving||locating} onClick={()=>{setStep(s=>s-1);setError('')}} className="inline-flex min-h-12 items-center gap-2 rounded-full border px-4 font-bold"><ArrowLeft className={`h-4 w-4 ${ur?'rotate-180':''}`}/>{copy('Back','واپس')}</button>:<span/>}
+        <button type="button" disabled={saving||locating} onClick={()=>void next()} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#3044EE] px-6 font-bold text-white disabled:opacity-50">{saving?copy('Saving...','محفوظ ہو رہا ہے...'):step===3?copy('Save profile','پروفائل محفوظ کریں'):copy('Continue','آگے بڑھیں')}<ArrowRight className={`h-4 w-4 ${ur?'rotate-180':''}`}/></button>
        </div>
      </div>
    </main>

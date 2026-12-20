@@ -85,3 +85,11 @@
 - Dedicated bilingual privacy, terms, FAQ, help and contact pages; configure VITE_SUPPORT_EMAIL to enable email contact. Legal documents require operator review before public launch.
 - Cloudflare Pages SPA routing and baseline security headers provided. The browser publishable Supabase key is public by design; never expose secret/service-role keys.
 - Typecheck, lint, 20 application tests, isolated DB workflow test, hosted rollback workflow test and production build passed. Real-browser/mobile visual QA remains pending (Chromium missing in test environment).
+
+## Profile and listing refinement
+- Single account settings screen; customer dashboard duplicate removed. Form validation, save progress and success/error feedback are adjacent to the save button.
+- Account profile writes and public worker writes distinguish confirmed database writes from refresh failures.
+- Shared portrait worker cards on home and marketplace; responsive layout, availability, review count, experience, price and existing actions.
+- Worker public profile editor: photo and bio, optional shop location, work photos; square crop preview with zoom and position controls; explicit map pin, map check and removal.
+- GPS pending state prevents advancing before capture; existing busy workers can edit service details without toggling availability. Hearing-related notice includes Urdu and English; additional support uses a coming-soon dialog.
+- Typecheck, lint, 23 application tests, isolated DB tests (including profile and shop-location updates/clear), and production build passed. Existing hosted profile/shop updates were checked in a rolled-back transaction; no new migration was required. Browser suite extended, but cannot run in this environment because the Chromium executable is absent; visual/crop/GPS checks on real devices remain necessary.

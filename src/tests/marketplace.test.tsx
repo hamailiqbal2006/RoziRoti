@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../app/App'
 import { RoziRotiLogo } from '../components/brand/RoziRotiLogo'
 import { coversArea, findNearestArea, matchSupportedLocation } from '../data/catalog'
@@ -172,5 +172,52 @@ describe('Simple registration wizard', () => {
     fireEvent.click(screen.getByRole('button',{name:'Switch to Urdu'}))
     expect((await screen.findAllByText('شناختی کارڈ کی تصدیق')).length).toBeGreaterThan(0)
     expect(document.documentElement.dir).toBe('rtl')
+  })
+})
+
+describe('Account and profile editing',()=>{
+  it('saves profile changes, then displays persisted values on revisit',async()=>{
+    window.localStorage.setItem('roziroti.session.userId','usr-cust-ayesha')
+    window.history.pushState({},'', '/settings')
+    render(<App/>)
+    fireEvent.change(await screen.findByLabelText('Full name'),{target:{value:'Ayesha Updated'}})
+    fireEvent.click(screen.getByRole('button',{name:'Save changes'}))
+    expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
+    cleanup()
+    render(<App/>)
+    expect(await screen.findByLabelText('Full name')).toHaveValue('Ayesha Updated')
+  })
+  it('shows a proper coming-soon notice for additional help',async()=>{
+    window.history.pushState({},'', '/contact')
+    render(<App/>)
+    fireEvent.click(await screen.findByRole('button',{name:/still need help/i}))
+    expect(screen.getByRole('dialog')).toHaveTextContent(/next update/i)
+  })
+})
+
+describe('Worker shop location editing',()=>{
+  it('saves the captured location and shows it after reopening the editor',async()=>{
+    const original=Object.getOwnPropertyDescriptor(navigator,'geolocation')
+    Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:vi.fn(cb=>cb({coords:{latitude:28.42,longitude:70.30}}))}})
+    try {
+      window.localStorage.setItem('roziroti.session.userId','usr-wrk-tariq')
+      window.history.pushState({},'', '/worker/profile')
+      render(<App/>)
+      fireEvent.click(await screen.findByRole('button',{name:'Shop location'}))
+      fireEvent.change(screen.getByLabelText('Shop address (optional)'),{target:{value:'Test shop'}})
+      fireEvent.click(screen.getByRole('button',{name:'Use current shop location'}))
+      expect(await screen.findByText('Location pin selected')).toBeInTheDocument()
+      expect(screen.getByRole('link',{name:'Check on map'})).toHaveAttribute('href','https://www.google.com/maps/search/?api=1&query=28.42%2C70.3')
+      fireEvent.click(screen.getByRole('button',{name:'Save & continue'}))
+      expect(await screen.findByRole('heading',{name:'Show your work.'})).toBeInTheDocument()
+      cleanup()
+      render(<App/>)
+      fireEvent.click(await screen.findByRole('button',{name:'Shop location'}))
+      expect(screen.getByLabelText('Shop address (optional)')).toHaveValue('Test shop')
+      expect(screen.getByText('Location pin selected')).toBeInTheDocument()
+    } finally {
+      if(original)Object.defineProperty(navigator,'geolocation',original)
+      else Reflect.deleteProperty(navigator,'geolocation')
+    }
   })
 })

@@ -142,7 +142,7 @@ export function MessagesPage() {
     const key=currentUser.id+':'+activeConversation.id
     if(noticeSeen.current.has(key))return
     noticeSeen.current.add(key)
-    void ask({title:isUrdu?'تحریری بات چیت بہتر ہے':'Text communication preferred',description:isUrdu?'آپ کے ساتھی کو سماعت میں دشواری ہو سکتی ہے۔ براہ کرم احترام سے واضح الفاظ میں لکھیں۔':'This person has opted to share a hearing-related text-first preference. Please communicate respectfully using clear written messages.',confirmLabel:isUrdu?'ٹھیک ہے':'Got it',notice:true})
+    void ask({title:isUrdu?'تحریری بات چیت بہتر ہے':'Text communication preferred',description:'This person prefers written messages because of a hearing-related need. Please communicate clearly and respectfully.',urduDescription:'یہ شخص سماعت میں دشواری کی وجہ سے تحریری پیغامات کو ترجیح دیتا ہے۔ براہ کرم احترام سے واضح الفاظ میں لکھیں۔',confirmLabel:isUrdu?'ٹھیک ہے':'Got it',notice:true})
   },[textFirst,activeConversation,currentUser,dialogBusy,conversationId,ask,isUrdu])
   const filteredConversations=myConversations.filter(conv=>{if(filter==='unread'&&!messages.some(m=>m.conversationId===conv.id&&!m.readBy.includes(currentUser?.id??'')))return false;if(filter==='active'&&(!conv.bookingId||['Completed','Rejected','Cancelled'].includes(bookings.find(b=>b.id===conv.bookingId)?.status??'')))return false;const id=conv.participantIds.find(x=>x!==currentUser?.id)??'';return (conv.participantNames[id]??'').toLowerCase().includes(search.toLowerCase())||conv.lastMessagePreview.toLowerCase().includes(search.toLowerCase())})
   const isBlocked = Boolean(activeConversation && activeConversation.blockedBy.length > 0)
