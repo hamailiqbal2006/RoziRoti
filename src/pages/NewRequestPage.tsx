@@ -1,394 +1,55 @@
-import { ArrowLeft, ImagePlus, Lock } from 'lucide-react'
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { ArrowLeft, MessageCircle, MapPin, Star } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { useApp } from '../context/useApp'
-import { getAreasForCity, getCityById, PAKISTAN_CITIES } from '../data/catalog'
-
-const TIME_WINDOWS = [
-  'Morning (9 AM – 12 PM)',
-  'Afternoon (12 PM – 4 PM)',
-  'Evening (4 PM – 8 PM)',
-  'Urgent — earliest today',
-]
+import { coversArea, getAreasForCity, getCityById } from '../data/catalog'
+import { formatPkr, getInitials } from '../lib/formatting'
 
 export function NewRequestPage() {
-  const { t, i18n } = useTranslation()
-  const {
-    currentUser,
-    workerProfiles,
-    categories,
-    location,
-    createServiceRequest,
-  } = useApp()
-  const [searchParams] = useSearchParams()
-  const navigate = useNavigate()
-  const isUrdu = i18n.language === 'ur'
-
-  const preselectedWorkerId = searchParams.get('worker') ?? ''
-  const [workerId, setWorkerId] = useState(
-    preselectedWorkerId || workerProfiles[0]?.userId || '',
-  )
-  const selectedWorker = workerProfiles.find((w) => w.userId === workerId)
-
-  const [categorySlug, setCategorySlug] = useState(
-    selectedWorker?.categorySlugs[0] ?? categories[0]?.slug ?? 'electrical',
-  )
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [cityId, setCityId] = useState(
-    selectedWorker?.cityId ?? currentUser?.cityId ?? location.cityId,
-  )
-  const [areaId, setAreaId] = useState(
-    selectedWorker?.serviceAreaIds[0] ??
-      currentUser?.areaId ??
-      getAreasForCity(cityId)[0]?.id ??
-      '',
-  )
-  const [privateAddress, setPrivateAddress] = useState('')
-  const [preferredDate, setPreferredDate] = useState(() =>
-    new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
-  )
-  const [preferredWindow, setPreferredWindow] = useState(TIME_WINDOWS[0])
-  const [attachments, setAttachments] = useState<string[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
-
-  const cityAreas = getAreasForCity(cityId)
-
-  const handlePhotoUpload = (e: ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files
-    if (!files) return
-    const validTypes = ['image/jpeg', 'image/png', 'image/webp']
-    Array.from(files)
-      .slice(0, 3 - attachments.length)
-      .forEach((file) => {
-        if (!validTypes.includes(file.type)) {
-          setError('Only JPG, PNG, or WebP images are supported.')
-          return
-        }
-        if (file.size > 1_500_000) {
-          setError('Each photo must be under 1.5 MB.')
-          return
-        }
-        const reader = new FileReader()
-        reader.onload = () => {
-          if (typeof reader.result === 'string') {
-            setAttachments((prev) => [...prev, reader.result as string].slice(0, 3))
-          }
-        }
-        reader.readAsDataURL(file)
-      })
-  }
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault()
-    setError(null)
-    if (title.trim().length < 4) {
-      setError('Please enter a brief job title (at least 4 characters).')
-      return
-    }
-    if (description.trim().length < 10) {
-      setError('Describe the issue or task in at least 10 characters.')
-      return
-    }
-    if (privateAddress.trim().length < 5) {
-      setError('Please enter the street or house location for the service visit.')
-      return
-    }
-    setSubmitting(true)
-    try {
-      const { booking } = await createServiceRequest({
-        workerId,
-        categorySlug,
-        title,
-        description,
-        cityId,
-        areaId,
-        privateAddress,
-        preferredDate,
-        preferredWindow,
-        attachmentUrls: attachments,
-      })
-      navigate(`/bookings/${booking.id}`, { replace: true })
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to send service request.')
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  return (
-    <div className="min-h-dvh bg-[#F6F6F1] text-[#161822]">
-      <SiteHeader />
-
-      <main className="mx-auto max-w-3xl px-[4%] pt-24 pb-16 sm:pt-28">
-        <Link
-          to={selectedWorker ? `/pros/${selectedWorker.userId}` : '/marketplace'}
-          className="inline-flex items-center gap-2 rounded-full border border-[#DCDDD5] bg-[#FFFFFF] px-4 py-1.5 text-xs font-bold text-[#161822]"
-        >
-          <ArrowLeft className={`h-3.5 w-3.5 ${isUrdu ? 'rotate-180' : ''}`} />
-          <span>{t('pro.backToDirectory')}</span>
-        </Link>
-
-        <div className="mt-6 rounded-[24px] bg-[#3044EE] p-6 text-[#FFFFFF] sm:p-8">
-          <span className="inline-flex rounded-full bg-[#DBF86D] px-3 py-1 text-xs font-bold text-[#161822]">
-            {t('request.eyebrow')}
-          </span>
-          <h1 className="rr-display-section mt-3 text-[#FFFFFF]">{t('request.title')}</h1>
-          <p className="mt-2 text-sm text-[#FFFFFF]/85">{t('request.subtitle')}</p>
-        </div>
-
-        <form onSubmit={(e) => void handleSubmit(e)} className="rr-card mt-6 space-y-6 p-6 sm:p-8">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="req-worker"
-                className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-              >
-                {t('request.professional')}
-              </label>
-              <select
-                id="req-worker"
-                value={workerId}
-                onChange={(e) => {
-                  const nextId = e.target.value
-                  setWorkerId(nextId)
-                  const wp = workerProfiles.find((w) => w.userId === nextId)
-                  if (wp) {
-                    setCategorySlug(wp.categorySlugs[0] ?? categorySlug)
-                    setCityId(wp.cityId)
-                    setAreaId(wp.serviceAreaIds[0] ?? '')
-                  }
-                }}
-                className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-3.5 text-sm font-medium"
-              >
-                {workerProfiles.map((wp) => (
-                  <option key={wp.userId} value={wp.userId}>
-                    {wp.fullName} — {wp.profession} ({getCityById(wp.cityId)?.name})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="req-category"
-                className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-              >
-                {t('request.category')}
-              </label>
-              <select
-                id="req-category"
-                value={categorySlug}
-                onChange={(e) => setCategorySlug(e.target.value)}
-                className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-3.5 text-sm font-medium"
-              >
-                {categories
-                  .filter((c) => c.active)
-                  .map((cat) => (
-                    <option key={cat.id} value={cat.slug}>
-                      {t(`categories.${cat.slug}`, { defaultValue: cat.name })}
-                    </option>
-                  ))}
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="req-title"
-              className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-            >
-              {t('request.jobTitle')}
-            </label>
-            <input
-              id="req-title"
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={t('request.jobTitlePlaceholder')}
-              className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-4 text-sm"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="req-desc"
-              className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-            >
-              {t('request.description')}
-            </label>
-            <textarea
-              id="req-desc"
-              rows={4}
-              required
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder={t('request.descriptionPlaceholder')}
-              className="mt-1.5 w-full rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] p-4 text-sm"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="req-date"
-                className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-              >
-                {t('request.preferredDate')}
-              </label>
-              <input
-                id="req-date"
-                type="date"
-                required
-                value={preferredDate}
-                onChange={(e) => setPreferredDate(e.target.value)}
-                className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-4 text-sm"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="req-window"
-                className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-              >
-                {t('request.preferredWindow')}
-              </label>
-              <select
-                id="req-window"
-                value={preferredWindow}
-                onChange={(e) => setPreferredWindow(e.target.value)}
-                className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-3.5 text-sm"
-              >
-                {TIME_WINDOWS.map((w) => (
-                  <option key={w} value={w}>
-                    {w}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="req-city"
-                className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-              >
-                {t('auth.city')}
-              </label>
-              <select
-                id="req-city"
-                value={cityId}
-                onChange={(e) => {
-                  const next = e.target.value
-                  setCityId(next)
-                  setAreaId(getAreasForCity(next)[0]?.id ?? '')
-                }}
-                className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-3.5 text-sm"
-              >
-                {PAKISTAN_CITIES.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {t(`cities.${c.id}`, { defaultValue: c.name })}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label
-                htmlFor="req-area"
-                className="block text-xs font-bold tracking-wider text-[#757781] uppercase"
-              >
-                {t('auth.neighborhood')}
-              </label>
-              <select
-                id="req-area"
-                value={areaId}
-                onChange={(e) => setAreaId(e.target.value)}
-                className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-3.5 text-sm"
-              >
-                {cityAreas.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="req-address"
-              className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#757781] uppercase"
-            >
-              <Lock className="h-3.5 w-3.5 text-[#3044EE]" />
-              <span>{t('request.privateAddress')}</span>
-            </label>
-            <input
-              id="req-address"
-              type="text"
-              required
-              value={privateAddress}
-              onChange={(e) => setPrivateAddress(e.target.value)}
-              placeholder={t('request.privateAddressPlaceholder')}
-              className="mt-1.5 min-h-12 w-full rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] px-4 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold tracking-wider text-[#757781] uppercase">
-              {t('request.photosLabel')}
-            </label>
-            <div className="mt-2 flex flex-wrap items-center gap-3">
-              {attachments.length < 3 && (
-                <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#DCDDD5] bg-[#F6F6F1] px-4 py-2 text-xs font-bold hover:border-[#3044EE]">
-                  <ImagePlus className="h-4 w-4 text-[#3044EE]" />
-                  <span>{t('request.attachPhoto')}</span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    multiple
-                    onChange={handlePhotoUpload}
-                    className="sr-only"
-                  />
-                </label>
-              )}
-              {attachments.map((src, i) => (
-                <div key={i} className="relative h-16 w-16 overflow-hidden rounded-2xl border border-[#DCDDD5]">
-                  <img src={src} alt={`Attachment ${i + 1}`} className="h-full w-full object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => setAttachments((prev) => prev.filter((_, idx) => idx !== i))}
-                    aria-label="Remove photo"
-                    className="absolute top-1 end-1 h-5 w-5 rounded-full bg-[#161822] text-[10px] font-bold text-[#FFFFFF]"
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {error && (
-            <p role="alert" className="rounded-2xl border border-[#C83232] bg-[#FFFFFF] px-4 py-3 text-xs font-semibold text-[#C83232]">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="flex min-h-13 w-full items-center justify-center rounded-full bg-[#3044EE] px-6 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#161822] disabled:opacity-60"
-          >
-            {submitting ? t('request.submitting') : t('request.submit')}
-          </button>
-        </form>
-      </main>
-
-      <SiteFooter />
-    </div>
-  )
+ const {t,i18n}=useTranslation();const ur=i18n.language==='ur'
+ const c=(en:string,u:string)=>ur?u:en
+ const {currentUser,workerProfiles,location,categories,createServiceRequest,requests,conversations,reviews}=useApp()
+ const [params]=useSearchParams();const navigate=useNavigate()
+ const worker=workerProfiles.find(w=>w.userId===params.get('worker'))
+ const cityId=worker?.cityId??location.cityId
+ const areas=getAreasForCity(cityId).filter(a=>worker&&coversArea(worker,cityId,a.id))
+ const [areaId,setArea]=useState(areas.find(a=>a.id===location.areaId)?.id??areas[0]?.id??'')
+ const [category,setCategory]=useState(worker?.categorySlugs[0]??'')
+ const [message,setMessage]=useState('')
+ const [sending,setSending]=useState(false);const [error,setError]=useState('')
+ const open=requests.find(r=>r.workerId===worker?.userId&&r.customerId===currentUser?.id&&!['Completed','Cancelled'].includes(r.status))
+ const thread=conversations.find(x=>x.requestId===open?.id)
+ const ratings=reviews.filter(r=>r.workerId===worker?.userId)
+ const submit=async(e:FormEvent)=>{
+   e.preventDefault();if(!worker||sending||!worker.available||open)return
+   if(message.trim().length<10){setError(c('Tell the worker what you need in a short message.','کام کی مختصر تفصیل لکھیں۔'));return}
+   setSending(true);setError('')
+   try{
+     const {conversation}=await createServiceRequest({workerId:worker.userId,categorySlug:category,title:categories.find(x=>x.slug===category)?.name??'Service request',description:message.trim(),cityId,areaId,privateAddress:'',preferredDate:new Date().toISOString().slice(0,10),preferredWindow:'Discuss in chat'})
+     navigate('/messages/'+conversation.id,{replace:true})
+   }catch(e){setError(e instanceof Error?e.message:c('Could not send request.','درخواست نہیں بھیجی جا سکی۔'))}finally{setSending(false)}
+ }
+ return <div className="min-h-dvh bg-[#F6F6F1]"><SiteHeader/><main className="mx-auto max-w-3xl px-4 pt-28 pb-12">
+ <Link to={worker?'/pros/'+worker.userId:'/marketplace'} className="inline-flex items-center gap-2 font-bold text-sm"><ArrowLeft className="h-4 w-4"/>{c('Back to worker','کارکن کے پاس واپس')}</Link>
+ <h1 className="mt-5 font-display text-4xl font-bold sm:text-6xl">{c('Start a conversation.','بات چیت شروع کریں۔')}</h1>
+ {!worker?<p className="mt-6">{c('Choose a worker from the directory.','فہرست سے کارکن منتخب کریں۔')}</p>:<>
+ <div className="mt-6 flex items-center gap-4 rounded-3xl bg-[#3044EE] p-5 text-white sm:p-7">
+ <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-[#DBF86D] text-xl font-bold text-[#161822]">{worker.avatarUrl?<img src={worker.avatarUrl} className="size-full rounded-2xl object-cover" alt=""/>:getInitials(worker.fullName)}</div>
+ <div className="min-w-0"><h2 className="font-display text-xl font-bold break-words">{worker.fullName}</h2><p className="text-sm text-white/90">{worker.profession}</p><p className="mt-2 flex flex-wrap items-center gap-2 text-xs"><Star className="size-4 fill-[#DBF86D] text-[#DBF86D]"/>{ratings.length?((ratings.reduce((sum,r)=>sum+r.rating,0)/ratings.length).toFixed(1)+' ('+ratings.length+')'):c('New worker','نیا کارکن')} · {worker.startingPricePkr?c('From ','ابتدائی قیمت ')+formatPkr(worker.startingPricePkr):c('Price discussed in chat','قیمت چیٹ میں طے کریں')}</p></div>
+ </div>
+ {open?<div className="mt-4 rounded-3xl border border-[#DCDDD5] bg-white p-6"><p>{c('You already have an open request with this worker.','اس کارکن کے ساتھ آپ کی درخواست پہلے سے موجود ہے۔')}</p><Link className="mt-4 inline-flex rounded-full bg-[#3044EE] px-5 py-3 text-white font-bold" to={thread?'/messages/'+thread.id:'/messages'}>{c('Open conversation','بات چیت کھولیں')}</Link></div>:!worker.available?<p className="mt-5 rounded-2xl bg-white p-5 font-bold">{worker.busy?c('Working right now. Try again when work is done.','فی الحال کام میں مصروف ہیں۔'):c('Not available right now.','ابھی دستیاب نہیں۔')}</p>:
+ <form onSubmit={e=>void submit(e)} className="mt-4 space-y-5 rounded-3xl border border-[#DCDDD5] bg-white p-5 sm:p-8">
+ <div className="flex items-center gap-2 text-sm font-bold text-[#3044EE]"><MapPin className="size-4"/>{t('cities.'+cityId,{defaultValue:getCityById(cityId)?.name??cityId})}</div>
+ <div className="grid gap-4 sm:grid-cols-2">
+ <label className="grid gap-2 font-bold text-sm">{c('Type of work','کام کی قسم')}<select value={category} onChange={e=>setCategory(e.target.value)} className="min-h-12 rounded-xl border border-[#DCDDD5] px-3">{worker.categorySlugs.map(s=><option key={s} value={s}>{t('categories.'+s,{defaultValue:s})}</option>)}</select></label>
+ <label className="grid gap-2 font-bold text-sm">{c('Your area','آپ کا علاقہ')}<select required value={areaId} onChange={e=>setArea(e.target.value)} className="min-h-12 rounded-xl border border-[#DCDDD5] px-3">{areas.map(a=><option key={a.id} value={a.id}>{a.id.endsWith(':other')?c('Other / unlisted area','دیگر علاقہ'):t('areas.'+a.id,{defaultValue:a.name})}</option>)}</select></label>
+ </div>
+ <label className="grid gap-2 font-bold">{c('What do you need help with?','آپ کو کس کام میں مدد چاہیے؟')}<textarea required minLength={10} maxLength={1800} rows={4} value={message} onChange={e=>setMessage(e.target.value)} placeholder={c('Hi! I need four ceiling fans replaced. Are you free today?','السلام علیکم، چار پنکھے تبدیل کروانے ہیں۔ کیا آج وقت ہے؟')} className="rounded-2xl border border-[#DCDDD5] bg-[#F6F6F1] p-4 font-normal"/></label>
+ <p className="text-sm text-[#686A73]">{c('Discuss the price, time and location in chat. Sending this request does not hire the worker.','قیمت، وقت اور جگہ چیٹ میں طے کریں۔ درخواست بھیجنے سے کام منظور نہیں ہوتا۔')}</p>
+ {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}
+ <button disabled={sending||!areaId||!category} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#3044EE] font-bold text-white disabled:opacity-50"><MessageCircle className="size-5"/>{sending?c('Sending…','بھیج رہے ہیں…'):c('Send request & chat','درخواست بھیجیں اور بات کریں')}</button>
+ </form>}</>}
+ </main></div>
 }

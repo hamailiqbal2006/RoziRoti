@@ -205,11 +205,11 @@ export function getCityById(cityId: string): City | undefined {
 
 export function getAreaById(areaId: string | null | undefined): ServiceArea | undefined {
   if (!areaId) return undefined
-  return PAKISTAN_AREAS.find((a) => a.id === areaId)
+  return PAKISTAN_AREAS.find((a) => a.id === areaId) ?? PAKISTAN_CITIES.flatMap(c=>[{id:c.id+':all',cityId:c.id,name:'Whole city',lat:NaN,lng:NaN},{id:c.id+':other',cityId:c.id,name:'Other / unlisted area',lat:NaN,lng:NaN}]).find(a=>a.id===areaId)
 }
 
 export function getAreasForCity(cityId: string): ServiceArea[] {
-  return PAKISTAN_AREAS.filter((a) => a.cityId === cityId)
+  return [...PAKISTAN_AREAS.filter((a) => a.cityId === cityId), ...(getCityById(cityId)?[{id:cityId+':other',cityId,name:'Other / unlisted area',lat:NaN,lng:NaN}]:[])]
 }
 
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -246,4 +246,8 @@ export function matchSupportedLocation(lat: number, lng: number, accuracyMeters 
   const area = getAreasForCity(city.id).filter(a=>Number.isFinite(a.lat)&&Number.isFinite(a.lng)).sort((a,b)=>haversineKm(lat,lng,a.lat,a.lng)-haversineKm(lat,lng,b.lat,b.lng))[0]
   // Only select a particular area on sufficiently accurate, close readings.
   return { cityId: city.id, areaId: area && accuracyMeters < 3000 && haversineKm(lat,lng,area.lat,area.lng)<4 ? area.id : null, source: 'gps' as const }
+}
+
+export function coversArea(worker: {cityId:string; serviceAreaIds:string[]}, cityId:string, areaId:string|null) {
+ return worker.cityId===cityId && (!areaId || worker.serviceAreaIds.includes(cityId+':all') || worker.serviceAreaIds.includes(areaId))
 }

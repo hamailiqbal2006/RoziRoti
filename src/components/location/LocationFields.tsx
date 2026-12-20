@@ -14,7 +14,8 @@ export function LocationFields({cityId,areaId,onChange,hideArea=false}:{cityId:s
  return <div className="grid gap-4">
    <label className="grid gap-2 text-sm font-bold">{ur?'صوبہ / علاقہ':'Province / region'}
     <select className={field} value={currentProvince} onChange={e=>{setProvince(e.target.value); const first=PAKISTAN_CITIES.find(c=>c.province===e.target.value);if(first)selectCity(first.id)}}>
-      {Array.from(new Set(PAKISTAN_CITIES.map(c=>c.province))).map(p=><option key={p} value={p}>{t('provinces.'+p,{defaultValue:p})}</option>)}
+      <optgroup label={ur?'چار صوبے':'Provinces (4)'}>{['Punjab','Sindh','Khyber Pakhtunkhwa','Balochistan'].map(p=><option key={p} value={p}>{t('provinces.'+p,{defaultValue:p})}</option>)}</optgroup>
+      <optgroup label={ur?'وفاقی دارالحکومت اور دیگر علاقے':'Capital territory & other regions'}>{['ICT','Azad Jammu and Kashmir','Gilgit-Baltistan'].map(p=><option key={p} value={p}>{p==='ICT'?(ur?'اسلام آباد وفاقی دارالحکومت':'Islamabad Capital Territory'):t('provinces.'+p,{defaultValue:p})}</option>)}</optgroup>
     </select>
    </label>
    <label className="grid gap-2 text-sm font-bold">{ur?'شہر یا ضلع':'City or district'}
@@ -24,7 +25,7 @@ export function LocationFields({cityId,areaId,onChange,hideArea=false}:{cityId:s
    </label>
    {!hideArea&&<label className="grid gap-2 text-sm font-bold">{ur?'علاقہ / محلہ':'Area / neighborhood'}
     <select className={field} value={areaId??areas[0]?.id??''} onChange={e=>onChange(cityId,e.target.value)}>
-      {areas.map(a=><option key={a.id} value={a.id}>{t('areas.'+a.id,{defaultValue:a.name})}</option>)}
+      {areas.map(a=><option key={a.id} value={a.id}>{a.id.endsWith(':other')?(ur?'دیگر علاقہ':'Other / unlisted area'):t('areas.'+a.id,{defaultValue:a.name})}</option>)}
     </select>
    </label>}
  </div>

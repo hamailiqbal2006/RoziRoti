@@ -48,7 +48,7 @@ export function ProProfilePage() {
   const city = getCityById(worker.cityId)
   const cityLabel = city ? t(`cities.${city.id}`, { defaultValue: city.name }) : ''
   const serviceAreas = worker.serviceAreaIds
-    .map((aid) => { const area = getAreaById(aid); return area ? t(`areas.${aid}`, { defaultValue: area.name }) : undefined })
+    .map((aid) => { const area = getAreaById(aid); return area ? aid.endsWith(':all')?t('location.wholeCity'):t(`areas.${aid}`, { defaultValue: area.name }) : undefined })
     .filter(Boolean) as string[]
   const workerReviews = reviews.filter((r) => r.workerId === worker.userId)
   const avgRating =
@@ -125,7 +125,7 @@ export function ProProfilePage() {
                             : 'bg-[#F6F6F1] text-[#757781]'
                         }`}
                       >
-                        {worker.available ? t('pro.available') : t('pro.unavailable')}
+                        {worker.busy?t('pro.working'):worker.available ? t('pro.available') : t('pro.unavailable')}
                       </span>
                       {worker.verificationStatus === 'verified' ? (
                         <span className="inline-flex items-center gap-1 rounded-full border border-[#3044EE] px-3 py-1 text-xs font-bold text-[#3044EE]">
@@ -324,8 +324,9 @@ export function ProProfilePage() {
                   <>
                     <button
                       type="button"
+                      disabled={!worker.available}
                       onClick={handleRequestService}
-                      className="flex min-h-12 w-full items-center justify-center rounded-full bg-[#DBF86D] px-5 text-sm font-bold text-[#161822] transition-colors hover:bg-[#FFFFFF]"
+                      className="flex min-h-12 w-full items-center justify-center rounded-full bg-[#DBF86D] px-5 text-sm font-bold text-[#161822] transition-colors hover:bg-[#FFFFFF] disabled:opacity-40"
                     >
                       {t('pro.requestService')}
                     </button>

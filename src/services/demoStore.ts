@@ -536,8 +536,8 @@ export function createEntityId(prefix: string): string {
 }
 
 export const ALLOWED_BOOKING_TRANSITIONS: Record<BookingStatus, BookingStatus[]> = {
-  Requested: ['Quoted', 'Cancelled'],
-  Quoted: ['Confirmed', 'Cancelled'],
+  Requested: ['Quoted', 'In progress', 'Cancelled'],
+  Quoted: ['Confirmed', 'In progress', 'Cancelled'],
   Confirmed: ['In progress', 'Cancelled'],
   'In progress': ['Completed', 'Cancelled'],
   Completed: [],
@@ -577,3 +577,4 @@ export function updateWorkerPortfolioInState(
 export function toggleRoleSafe(role: UserRole): UserRole {
   return role
 }
+

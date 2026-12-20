@@ -1,3 +1,4 @@
+import { compareWorkers } from '../lib/workerRanking'
 import { ArrowRight, Check, MapPin, Search, SlidersHorizontal, Star, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +8,7 @@ import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { LocationModal } from '../components/location/LocationModal'
 import { useApp } from '../context/useApp'
-import { getAreaById, getAreasForCity, getCityById, PAKISTAN_CITIES } from '../data/catalog'
+import { coversArea, getAreaById, getAreasForCity, getCityById, PAKISTAN_CITIES } from '../data/catalog'
 import { formatPkr, getInitials } from '../lib/formatting'
 
 export function MarketplacePage() {
@@ -44,7 +45,7 @@ export function MarketplacePage() {
       .filter((wp) => {
         if (suspendedUserIds.has(wp.userId)) return false
         if (wp.cityId !== location.cityId) return false
-        if (location.areaId && !wp.serviceAreaIds.includes(location.areaId)) return false
+        if (!coversArea(wp,location.cityId,location.areaId)) return false
         if (selectedCategory !== 'all' && !wp.categorySlugs.includes(selectedCategory)) {
           return false
         }
@@ -67,13 +68,7 @@ export function MarketplacePage() {
         }
         return true
       })
-      .sort((a, b) => {
-        if (a.available !== b.available) return a.available ? -1 : 1
-        if (a.verificationStatus !== b.verificationStatus) {
-          return a.verificationStatus === 'verified' ? -1 : 1
-        }
-        return b.yearsExperience - a.yearsExperience
-      })
+.sort((a,b)=>compareWorkers(a,b,reviews))
   }, [
     availableOnly,
     location.areaId,
@@ -83,6 +78,7 @@ export function MarketplacePage() {
     suspendedUserIds,
     t,
     workerProfiles,
+    reviews,
   ])
 
   const comparedWorkers = useMemo(
@@ -349,7 +345,7 @@ export function MarketplacePage() {
                   : null
               const isCompared = compareIds.includes(pro.userId)
               const areaNames = pro.serviceAreaIds
-                .map((aid) => { const area = getAreaById(aid); return area ? t(`areas.${aid}`, { defaultValue: area.name }) : undefined })
+                .map((aid) => { const area = getAreaById(aid); return area ? aid.endsWith(':all')?t('location.wholeCity'):t(`areas.${aid}`, { defaultValue: area.name }) : undefined })
                 .filter(Boolean)
                 .join(', ')
 
@@ -388,7 +384,7 @@ export function MarketplacePage() {
                               : 'bg-[#F6F6F1] text-[#757781]'
                           }`}
                         >
-                          {pro.available ? t('pro.available') : t('pro.unavailable')}
+                          {pro.busy ? t('pro.working') : pro.available ? t('pro.available') : t('pro.unavailable')}
                         </span>
                         {pro.verificationStatus === 'verified' && (
                           <span className="rounded-full border border-[#3044EE] px-2.5 py-0.5 text-[10px] font-bold text-[#3044EE] uppercase">

@@ -72,6 +72,7 @@ export interface WorkerProfile {
   cityId: string
   serviceAreaIds: string[]
   available: boolean
+  busy?: boolean
   pricingNote: string
   startingPricePkr: number | null
   portfolio: PortfolioItem[]
@@ -201,3 +202,4 @@ export interface AuthIntent {
   action?: 'hire' | 'message' | 'request' | 'review' | 'manage'
   targetWorkerId?: string
 }
+

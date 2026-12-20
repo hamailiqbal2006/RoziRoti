@@ -1,3 +1,4 @@
+import { compareWorkers, workerRating } from '../lib/workerRanking'
 import {
   ArrowDown,
   ArrowRight,
@@ -16,8 +17,8 @@ import { SiteHeader } from '../components/layout/SiteHeader'
 import { LocationModal } from '../components/location/LocationModal'
 import { CinematicOpening } from '../components/motion/CinematicOpening'
 import { useApp } from '../context/useApp'
-import { getAreaById, getCityById, PAKISTAN_CITIES } from '../data/catalog'
-import { getInitials } from '../lib/formatting'
+import { coversArea, getAreaById, getCityById, PAKISTAN_CITIES } from '../data/catalog'
+import { formatPkr, getInitials } from '../lib/formatting'
 
 function shouldPlayIntroOnMount(): boolean {
   if (typeof window === 'undefined') return false
@@ -40,6 +41,7 @@ export function HomePage() {
     categories,
     workerProfiles,
     allProfiles,
+    reviews,
     location,
     setLocation,
     setAuthIntent,
@@ -135,7 +137,7 @@ export function HomePage() {
       .filter((wp) => {
         if (suspendedIds.has(wp.userId)) return false
         if (wp.cityId !== location.cityId) return false
-        if (location.areaId && !wp.serviceAreaIds.includes(location.areaId)) return false
+        if (!coversArea(wp,location.cityId,location.areaId)) return false
         if (selectedCategory !== 'all' && !wp.categorySlugs.includes(selectedCategory)) {
           return false
         }
@@ -157,10 +159,7 @@ export function HomePage() {
         }
         return true
       })
-      .sort((a, b) => {
-        if (a.available !== b.available) return a.available ? -1 : 1
-        return b.yearsExperience - a.yearsExperience
-      })
+.sort((a,b)=>compareWorkers(a,b,reviews))
   }, [
     location.areaId,
     location.cityId,
@@ -169,6 +168,7 @@ export function HomePage() {
     suspendedIds,
     t,
     workerProfiles,
+    reviews,
   ])
 
   const handleFindSubmit = (e: React.FormEvent) => {
@@ -386,7 +386,7 @@ export function HomePage() {
               type="button"
               onClick={() => setSelectedCategory('all')}
               aria-pressed={selectedCategory === 'all'}
-              className={`inline-flex min-h-12 items-center gap-2.5 rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
+              className={`inline-flex min-h-20 items-center gap-3 rounded-2xl border px-5 py-4 text-base font-bold transition-colors ${
                 selectedCategory === 'all'
                   ? 'border-[#3044EE] bg-[#3044EE] text-[#FFFFFF]'
                   : 'border-[#DCDDD5] bg-[#FFFFFF] text-[#161822] hover:border-[#3044EE]'
@@ -412,7 +412,7 @@ export function HomePage() {
                   type="button"
                   onClick={() => setSelectedCategory(cat.slug)}
                   aria-pressed={selected}
-                  className={`inline-flex min-h-12 items-center gap-2.5 rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
+                  className={`inline-flex min-h-20 items-center gap-3 rounded-2xl border px-5 py-4 text-base font-bold transition-colors ${
                     selected
                       ? 'border-[#3044EE] bg-[#3044EE] text-[#FFFFFF]'
                       : 'border-[#DCDDD5] bg-[#FFFFFF] text-[#161822] hover:border-[#3044EE]'
@@ -450,7 +450,7 @@ export function HomePage() {
               </h2>
               <p className="mt-2 text-sm font-medium text-[#757781]">
                 {selectedArea ? `${cityLabel} · ${t(`areas.${selectedArea.id}`, { defaultValue: selectedArea.name })}` : cityLabel} —{' '}
-                {t('home.matchingCount', { count: matchingProfessionals.length })}
+                {t('home.matchingCount', { count: matchingProfessionals.filter(w=>w.available).length })}
               </p>
             </div>
 
@@ -496,99 +496,18 @@ export function HomePage() {
               </div>
             </div>
           ) : (
-            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-              {matchingProfessionals.map((pro) => {
-                const areaNames = pro.serviceAreaIds
-                  .map((aid) => { const area = getAreaById(aid); return area ? t(`areas.${aid}`, { defaultValue: area.name }) : undefined })
-                  .filter(Boolean)
-                  .join(', ')
-
-                return (
-                  <article
-                    key={pro.userId}
-                    className="rr-card flex flex-col justify-between p-6 transition-colors hover:border-[#3044EE]/50 sm:p-7"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex items-center gap-4">
-                          {pro.avatarUrl ? (
-                            <img
-                              src={pro.avatarUrl}
-                              alt={pro.fullName}
-                              className="h-14 w-14 rounded-2xl object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#161822] font-display text-base font-bold text-[#DBF86D]">
-                              {getInitials(pro.fullName)}
-                            </div>
-                          )}
-                          <div>
-                            <h3 className="font-display text-xl font-bold text-[#161822]">
-                              {pro.fullName}
-                            </h3>
-                            <p className="text-sm font-medium text-[#757781]">
-                              {pro.profession}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col items-end gap-1">
-                          <span
-                            className={`rounded-full px-3 py-1 text-[11px] font-bold ${
-                              pro.available
-                                ? 'bg-[#DBF86D] text-[#161822]'
-                                : 'bg-[#F6F6F1] text-[#757781]'
-                            }`}
-                          >
-                            {pro.available ? t('pro.available') : t('pro.unavailable')}
-                          </span>
-                          {pro.isDemo && (
-                            <span className="text-[10px] font-semibold text-[#757781] uppercase">
-                              {t('pro.demoProfile')}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#757781]">
-                        {pro.yearsExperience > 0 && (
-                          <span>{t('pro.yearsExp', { count: pro.yearsExperience })}</span>
-                        )}
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5 text-[#3044EE]" />
-                          {areaNames || cityLabel}
-                        </span>
-                      </div>
-
-                      <div className="mt-4 flex flex-wrap gap-1.5">
-                        {pro.skills.slice(0, 4).map((skill) => (
-                          <span
-                            key={skill}
-                            className="rounded-full border border-[#DCDDD5] bg-[#F6F6F1] px-3 py-1 text-xs font-medium text-[#161822]"
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[#DCDDD5] pt-4">
-                      <button
-                        type="button"
-                        onClick={() => handleRequestPro(pro.userId)}
-                        className="min-h-11 flex-1 rounded-full bg-[#3044EE] px-5 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#161822]"
-                      >
-                        {t('pro.requestService')}
-                      </button>
-                      <Link
-                        to={`/pros/${pro.userId}`}
-                        className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#DCDDD5] bg-[#FFFFFF] px-5 text-sm font-bold text-[#161822] transition-colors hover:border-[#3044EE]"
-                      >
-                        {t('pro.viewProfile')}
-                      </Link>
-                    </div>
-                  </article>
-                )
+            <div className="mt-6 grid gap-4">
+              {matchingProfessionals.map(pro=>{
+                const rating=workerRating(pro.userId,reviews)
+                return <article key={pro.userId} className="grid gap-5 rounded-[24px] border border-[#DCDDD5] bg-white p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7">
+                  <div className="flex min-w-0 gap-4">
+                    <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-[#E6E8FF] text-[#3044EE] text-xl font-bold">{pro.avatarUrl?<img src={pro.avatarUrl} alt="" className="size-full rounded-2xl object-cover"/>:getInitials(pro.fullName)}</div>
+                    <div className="min-w-0"><h3 className="font-display text-2xl font-bold break-words">{pro.fullName}</h3><p className="mt-1 text-sm font-semibold text-[#686A73]">{pro.categorySlugs.map(slug=>t('categories.'+slug,{defaultValue:slug})).join(' · ')}</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"><span className="font-bold">{rating.count?'★ '+rating.average.toFixed(1)+' ('+rating.count+')':t('pro.newWorker')}</span><span className="text-[#686A73]">{t('pro.yearsExp',{count:pro.yearsExperience})}</span><span className="flex items-center gap-1 text-[#686A73]"><MapPin className="size-4"/>{pro.serviceAreaIds.includes(pro.cityId+':all')?t('location.wholeCity'):cityLabel}</span></div>
+                    <p className="mt-2 text-sm font-bold">{pro.startingPricePkr?t('pro.startingFrom',{price:formatPkr(pro.startingPricePkr)}):t('pro.quoteOnRequest')}</p></div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 sm:justify-end"><span className={`rounded-full px-3 py-1 text-xs font-bold ${pro.available?'bg-[#DBF86D]':'bg-[#F6F6F1]'}`}>{pro.busy?t('pro.working'):pro.available?t('pro.available'):t('pro.unavailable')}</span>{pro.isDemo&&<span className="text-xs">{t('pro.demoProfile')}</span>}<button type="button" disabled={!pro.available} onClick={()=>handleRequestPro(pro.userId)} className="min-h-12 rounded-full bg-[#3044EE] px-5 font-bold text-white disabled:opacity-40">{t('pro.requestService')}</button><Link to={'/pros/'+pro.userId} className="inline-flex min-h-12 items-center rounded-full border px-5 font-bold">{t('pro.viewProfile')}</Link></div>
+                </article>
               })}
             </div>
           )}

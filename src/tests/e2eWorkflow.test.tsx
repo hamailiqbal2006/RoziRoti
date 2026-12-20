@@ -17,7 +17,7 @@ afterEach(() => {
 })
 
 describe('End-to-End Customer -> Worker -> Chat -> Review -> Admin Workflow', () => {
-  it('runs opening skip, category filter, request, quotation, acceptance, chat, completion, review, and admin verification', async () => {
+  it('runs opening skip, category filter, request, discussion, approval, completion, review, and admin verification', async () => {
     // 1. Fresh visit to `/` triggers Signature Opening Animation
     window.history.pushState({}, '', '/')
     render(<App />)
@@ -41,93 +41,36 @@ describe('End-to-End Customer -> Worker -> Chat -> Review -> Admin Workflow', ()
     expect(await screen.findByText(/Welcome back\./i)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /Ayesha Khan/i }))
-    expect(await screen.findByRole('heading', { name: /Describe your job\./i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Start a conversation\./i })).toBeInTheDocument()
 
-    // 4. Customer submits service request
-    fireEvent.change(screen.getByLabelText(/Job summary title/i), {
-      target: { value: 'Main UPS changeover fault' },
-    })
-    fireEvent.change(screen.getByLabelText(/Work description/i), {
-      target: { value: 'Breaker trips immediately when load shifts to inverter.' },
-    })
-    fireEvent.change(screen.getByLabelText(/Service address/i), {
-      target: { value: 'House 22-B, Lane 6, DHA Phase 6' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: /Send service request/i }))
+    fireEvent.change(screen.getByLabelText(/What do you need help with/i), {target:{value:'Please repair four ceiling fans today.'}})
+    fireEvent.click(screen.getByRole('button',{name:/Send request & chat/i}))
+    expect(await screen.findByText('Awaiting worker approval')).toBeInTheDocument()
+    expect(screen.queryByRole('button',{name:/Approve & start work/i})).not.toBeInTheDocument()
 
-    expect(await screen.findByRole('heading', { name: 'Main UPS changeover fault' })).toBeInTheDocument()
-    expect(screen.getAllByText('Requested').length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button',{name:/Sign out/i}))
+    fireEvent.click((await screen.findAllByRole('link',{name:/Sign in/i}))[0])
+    fireEvent.click(screen.getByRole('button',{name:/Tariq Mahmood/i}))
+    await screen.findByRole('heading',{name:'Tariq Mahmood'})
+    fireEvent.click(screen.getAllByRole('link',{name:/View request & chat/i})[0])
+    fireEvent.click(await screen.findByRole('link',{name:/Open conversation/i}))
+    const approve=await screen.findByRole('button',{name:/Approve & start work/i})
+    expect(approve).toBeDisabled()
+    fireEvent.change(screen.getByLabelText(/Write a message/i),{target:{value:'I can help today. Let us discuss the price.'}})
+    fireEvent.click(screen.getByRole('button',{name:/^Send$/i}))
+    await waitFor(()=>expect(approve).toBeEnabled())
+    fireEvent.click(approve)
+    expect(await screen.findByText('Working right now')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button',{name:/Work done/i}))
+    expect(await screen.findByText('Completed')).toBeInTheDocument()
 
-    // 5. Sign out as Customer, sign in as Worker (Tariq Mahmood)
-    fireEvent.click(screen.getByRole('button', { name: /Sign out/i }))
-    expect(await screen.findByText('Good people.')).toBeInTheDocument()
-
-    fireEvent.click(screen.getAllByRole('link', { name: /Sign in/i })[0])
-    fireEvent.click(screen.getByRole('button', { name: /Tariq Mahmood/i }))
-
-    expect(await screen.findByRole('heading', { name: 'Tariq Mahmood' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('link', { name: /Review & send quotation/i }))
-
-    expect(await screen.findByRole('heading', { name: 'Main UPS changeover fault' })).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText(/Amount \(PKR\)/i), { target: { value: '1850' } })
-    fireEvent.change(screen.getByLabelText(/Estimated duration/i), { target: { value: '90 mins' } })
-    fireEvent.change(screen.getByLabelText(/Scope & parts note/i), {
-      target: { value: 'Includes breaker test and terminal tightening.' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: /Send quotation/i }))
-
-    expect((await screen.findAllByText('Quoted')).length).toBeGreaterThan(0)
-    expect(screen.getByText('PKR 1,850')).toBeInTheDocument()
-
-    // 6. Customer signs back in and accepts quotation
-    fireEvent.click(screen.getByRole('button', { name: /Sign out/i }))
-    fireEvent.click((await screen.findAllByRole('link', { name: /Sign in/i }))[0])
-    fireEvent.click(screen.getByRole('button', { name: /Ayesha Khan/i }))
-
-    expect(await screen.findByRole('heading', { name: 'Ayesha Khan' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Review quotations/i }))
-    fireEvent.click(screen.getByRole('link', { name: /Open booking/i }))
-
-    fireEvent.click(await screen.findByRole('button', { name: /Accept & confirm booking/i }))
-    expect((await screen.findAllByText('Confirmed')).length).toBeGreaterThan(0)
-
-    // 7. Customer opens conversation and sends message
-    fireEvent.click(screen.getByRole('button', { name: /Open conversation/i }))
-    expect(await screen.findByRole('heading', { name: 'Messages' })).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText(/Write a message/i), {
-      target: { value: 'Please ring the gate bell on arrival.' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: /Send/i }))
-    expect(
-      (await screen.findAllByText('Please ring the gate bell on arrival.')).length,
-    ).toBeGreaterThan(0)
-
-    // 8. Worker marks In progress -> Completed
-    fireEvent.click(screen.getByRole('button', { name: /Sign out/i }))
-    fireEvent.click((await screen.findAllByRole('link', { name: /Sign in/i }))[0])
-    fireEvent.click(screen.getByRole('button', { name: /Tariq Mahmood/i }))
-    await screen.findByRole('heading', { name: 'Tariq Mahmood' })
-
-    fireEvent.click(screen.getByRole('button', { name: /^Jobs \(/i }))
-    fireEvent.click(await screen.findByRole('link', { name: /Open booking/i }))
-
-    fireEvent.click(await screen.findByRole('button', { name: /Mark as In Progress/i }))
-    expect((await screen.findAllByText('In progress')).length).toBeGreaterThan(0)
-
-    fireEvent.click(screen.getByRole('button', { name: /Mark Booking Completed/i }))
-    expect((await screen.findAllByText('Completed')).length).toBeGreaterThan(0)
-
-    // 9. Customer submits completed-job review
-    fireEvent.click(screen.getByRole('button', { name: /Sign out/i }))
-    fireEvent.click((await screen.findAllByRole('link', { name: /Sign in/i }))[0])
-    fireEvent.click(screen.getByRole('button', { name: /Ayesha Khan/i }))
-    await screen.findByRole('heading', { name: 'Ayesha Khan' })
-
-    fireEvent.click(screen.getByRole('link', { name: /Write review/i }))
-    fireEvent.change(await screen.findByLabelText(/Your feedback/i), {
-      target: { value: 'Clean breaker repair and clear communication.' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: /Submit review/i }))
+    fireEvent.click(screen.getByRole('button',{name:/Sign out/i}))
+    fireEvent.click((await screen.findAllByRole('link',{name:/Sign in/i}))[0])
+    fireEvent.click(screen.getByRole('button',{name:/Ayesha Khan/i}))
+    await screen.findByRole('heading',{name:'Ayesha Khan'})
+    fireEvent.click(screen.getByRole('link',{name:/Write review/i}))
+    fireEvent.click(await screen.findByRole('button',{name:'5 stars'}))
+    fireEvent.click(screen.getByRole('button',{name:/Submit review/i}))
     expect(await screen.findByText(/Review recorded/i)).toBeInTheDocument()
 
     // 10. Admin signs in and approves Tariq Mahmood verification
@@ -144,3 +87,4 @@ describe('End-to-End Customer -> Worker -> Chat -> Review -> Admin Workflow', ()
     })
   })
 })
+

@@ -150,6 +150,7 @@ export function WorkerDashboardPage() {
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
+              disabled={currentWorkerProfile.busy}
               onClick={() => void toggleWorkerAvailability(!currentWorkerProfile.available)}
               aria-pressed={currentWorkerProfile.available}
               className={`min-h-12 rounded-full px-6 text-sm font-bold transition-colors ${
@@ -158,7 +159,7 @@ export function WorkerDashboardPage() {
                   : 'border border-[#FFFFFF]/35 text-[#FFFFFF]'
               }`}
             >
-              {currentWorkerProfile.available
+              {currentWorkerProfile.busy?t('pro.working'):currentWorkerProfile.available
                 ? t('worker.statusAvailable')
                 : t('worker.statusUnavailable')}
             </button>
@@ -538,3 +539,4 @@ export function WorkerDashboardPage() {
     </div>
   )
 }
+

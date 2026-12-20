@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { useApp } from '../context/useApp'
-import { formatDateTime } from '../lib/formatting'
+import { JobActions } from '../components/jobs/JobActions'
+import { formatDateTime, getInitials } from '../lib/formatting'
 
 export function MessagesPage() {
   const { t, i18n } = useTranslation()
@@ -50,6 +51,8 @@ export function MessagesPage() {
     ? bookings.find((b) => b.id === activeConversation.bookingId)
     : undefined
 
+  const [search,setSearch]=useState('')
+  const [sending,setSending]=useState(false)
   const [draft, setDraft] = useState('')
   const [attachment, setAttachment] = useState<string | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
@@ -60,14 +63,14 @@ export function MessagesPage() {
   const endRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    if (activeConversation) {
-      markConversationRead(activeConversation.id)
-    }
-  }, [activeConversation, threadMessages.length, markConversationRead])
+    if (activeConversation && currentUser && threadMessages.some(m=>!m.readBy.includes(currentUser.id))) markConversationRead(activeConversation.id)
+  }, [activeConversation, threadMessages, currentUser, markConversationRead])
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [threadMessages.length])
+
+  useEffect(()=>{const timer=window.setTimeout(()=>{setDraft('');setAttachment(undefined);setError(null);setReportOpen(false)},0);return ()=>clearTimeout(timer)},[activeConversation?.id])
 
   const handleAttach = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -91,15 +94,15 @@ export function MessagesPage() {
 
   const handleSend = async (e: FormEvent) => {
     e.preventDefault()
-    if (!activeConversation) return
-    setError(null)
+    if (!activeConversation||sending||(!draft.trim()&&!attachment)) return
+    setError(null);setSending(true)
     try {
       await sendMessage(activeConversation.id, draft, attachment)
       setDraft('')
       setAttachment(undefined)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to send message.')
-    }
+    } finally {setSending(false)}
   }
 
   const handleReportSubmit = async (e: FormEvent) => {
@@ -123,6 +126,7 @@ export function MessagesPage() {
   const otherParticipantName =
     activeConversation?.participantNames[otherParticipantId] ?? 'Participant'
 
+  const filteredConversations=myConversations.filter(conv=>{const id=conv.participantIds.find(x=>x!==currentUser?.id)??'';return (conv.participantNames[id]??'').toLowerCase().includes(search.toLowerCase())||conv.lastMessagePreview.toLowerCase().includes(search.toLowerCase())})
   const isBlocked = Boolean(activeConversation && activeConversation.blockedBy.length > 0)
   const showThreadOnMobile = Boolean(conversationId && activeConversation)
 
@@ -130,23 +134,24 @@ export function MessagesPage() {
     <div className="flex h-dvh flex-col bg-[#F6F6F1] text-[#161822]">
       <SiteHeader />
 
-      <main className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 px-[4%] pt-22 pb-4 sm:pt-24 lg:grid-cols-12">
+      <main className="mx-auto grid min-h-0 w-full max-w-[1600px] flex-1 grid-cols-1 gap-3 px-3 pt-22 pb-3 sm:px-6 sm:pt-24 lg:grid-cols-12">
         {/* Conversation List */}
         <aside
-          className={`rr-card self-start overflow-hidden lg:col-span-4 lg:self-stretch ${
-            showThreadOnMobile ? 'hidden lg:block' : 'block'
+          className={`rr-card flex min-h-0 flex-col overflow-hidden lg:col-span-4 lg:self-stretch ${
+            showThreadOnMobile ? 'hidden lg:flex' : 'flex'
           }`}
         >
           <div className="border-b border-[#DCDDD5] p-5">
             <h1 className="font-display text-2xl font-bold">{t('chat.title')}</h1>
-            <p className="mt-1 text-xs text-[#757781]">{t('chat.subtitle')}</p>
+            <input aria-label={isUrdu?"پیغامات تلاش کریں":"Search conversations"} value={search} onChange={e=>setSearch(e.target.value)} placeholder={isUrdu?"پیغامات تلاش کریں":"Search conversations"} className="mt-3 min-h-11 w-full rounded-xl border border-[#DCDDD5] bg-[#F6F6F1] px-3 text-sm"/>
           </div>
 
           {myConversations.length === 0 ? (
             <div className="p-6 text-sm text-[#757781]">{t('chat.emptyList')}</div>
           ) : (
-            <div className="divide-y divide-[#DCDDD5]">
-              {myConversations.map((conv) => {
+            <div className="min-h-0 flex-1 overflow-y-auto divide-y divide-[#DCDDD5]">
+              {filteredConversations.length===0&&<p className="p-5 text-sm text-[#757781]">{isUrdu?"کوئی بات چیت نہیں ملی۔":"No matching conversations."}</p>}
+              {filteredConversations.map((conv) => {
                 const otherId =
                   conv.participantIds.find((id) => id !== currentUser?.id) ?? ''
                 const unread = messages.filter(
@@ -165,7 +170,8 @@ export function MessagesPage() {
                       selected ? 'bg-[#3044EE] text-[#FFFFFF]' : 'hover:bg-[#F6F6F1]'
                     }`}
                   >
-                    <div className="min-w-0">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#E6E8FF] text-[#3044EE] font-bold">{getInitials(conv.participantNames[otherId]??"?")}</span>
+                    <div className="min-w-0 flex-1">
                       <p className="truncate font-display text-base font-bold">
                         {conv.participantNames[otherId] ?? 'Participant'}
                       </p>
@@ -214,8 +220,8 @@ export function MessagesPage() {
                   >
                     <ArrowLeft className={`h-4 w-4 ${isUrdu ? 'rotate-180' : ''}`} />
                   </button>
-                  <div>
-                    <h2 className="font-display text-lg font-bold">{otherParticipantName}</h2>
+                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#E6E8FF] text-[#3044EE] font-bold">{getInitials(otherParticipantName)}</span><div className="min-w-0">
+                    <h2 className="font-display text-lg font-bold break-words">{otherParticipantName}</h2>
                     {linkedBooking && (
                       <Link
                         to={`/bookings/${linkedBooking.id}`}
@@ -306,13 +312,13 @@ export function MessagesPage() {
                         className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
                       >
                         <div
-                          className={`max-w-[85%] rounded-3xl p-4 sm:max-w-[70%] ${
+                          className={`max-w-[85%] rounded-2xl px-4 py-3 sm:max-w-[75%] ${
                             isMine
                               ? 'bg-[#3044EE] text-[#FFFFFF]'
                               : 'border border-[#DCDDD5] bg-[#FFFFFF] text-[#161822]'
                           }`}
                         >
-                          <p className="text-sm leading-relaxed">{msg.body}</p>
+                          <p dir="auto" className="whitespace-pre-wrap break-words text-base leading-relaxed">{msg.body}</p>
                           {msg.attachmentUrl && (
                             <img
                               src={msg.attachmentUrl}
@@ -322,12 +328,13 @@ export function MessagesPage() {
                           )}
                         </div>
                         <span className="mt-1 text-[10px] text-[#757781]">
-                          {msg.senderName} · {formatDateTime(msg.createdAt)}
+                          {formatDateTime(msg.createdAt)}
                         </span>
                       </div>
                     )
                   })
                 )}
+                {linkedBooking&&<div className="mx-auto mt-4 max-w-lg"><JobActions key={linkedBooking.id} booking={linkedBooking} compact/></div>}
                 <div ref={endRef} />
               </div>
 
@@ -374,12 +381,13 @@ export function MessagesPage() {
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
                       placeholder={t('chat.placeholder')}
-                      className="min-h-11 flex-1 rounded-full border border-[#DCDDD5] bg-[#F6F6F1] px-4 text-sm"
+                      className="min-h-11 min-w-0 flex-1 rounded-full border border-[#DCDDD5] bg-[#F6F6F1] px-4 text-sm"
                     />
                     <button
                       type="submit"
+                      disabled={sending||(!draft.trim()&&!attachment)}
                       aria-label={t('chat.send')}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#3044EE] px-5 text-xs font-bold text-[#FFFFFF] hover:bg-[#161822]"
+                      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#3044EE] px-4 text-xs font-bold text-[#FFFFFF] hover:bg-[#161822] disabled:opacity-40"
                     >
                       <Send className="h-4 w-4" />
                       <span className="hidden sm:inline">{t('chat.send')}</span>
@@ -394,3 +402,4 @@ export function MessagesPage() {
     </div>
   )
 }
+

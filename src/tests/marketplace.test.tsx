@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '../app/App'
 import { RoziRotiLogo } from '../components/brand/RoziRotiLogo'
-import { findNearestArea, matchSupportedLocation } from '../data/catalog'
+import { coversArea, findNearestArea, matchSupportedLocation } from '../data/catalog'
 import { setAppLanguage } from '../i18n'
 import { formatPkr } from '../lib/formatting'
 import {
@@ -73,8 +73,8 @@ describe('Rozi Roti Brand, i18n & Location Catalog', () => {
 
 describe('Booking Lifecycle & Demo Data Integrity', () => {
   it('enforces strict booking lifecycle transitions', () => {
-    expect(ALLOWED_BOOKING_TRANSITIONS.Requested).toEqual(['Quoted', 'Cancelled'])
-    expect(ALLOWED_BOOKING_TRANSITIONS.Quoted).toEqual(['Confirmed', 'Cancelled'])
+    expect(ALLOWED_BOOKING_TRANSITIONS.Requested).toEqual(['Quoted', 'In progress', 'Cancelled'])
+    expect(ALLOWED_BOOKING_TRANSITIONS.Quoted).toEqual(['Confirmed', 'In progress', 'Cancelled'])
     expect(ALLOWED_BOOKING_TRANSITIONS.Confirmed).toEqual(['In progress', 'Cancelled'])
     expect(ALLOWED_BOOKING_TRANSITIONS['In progress']).toEqual(['Completed', 'Cancelled'])
     expect(ALLOWED_BOOKING_TRANSITIONS.Completed).toEqual([])
@@ -127,7 +127,7 @@ describe('Marketplace, Auth Intent & Authorization Boundaries', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }))
 
-    expect(await screen.findByRole('heading', { name: /Describe your job\./i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Start a conversation\./i })).toBeInTheDocument()
   })
 
   it('blocks unauthorized customer access to /admin route', async () => {
@@ -141,6 +141,15 @@ describe('Marketplace, Auth Intent & Authorization Boundaries', () => {
 })
 
 
+describe('Citywide coverage',()=>{
+  it('covers listed and unlisted neighborhoods only in the selected city',()=>{
+    const w={cityId:'city-ryk',serviceAreaIds:['city-ryk:all']}
+    expect(coversArea(w,'city-ryk','area-ryk-model')).toBe(true)
+    expect(coversArea(w,'city-ryk','city-ryk:other')).toBe(true)
+    expect(coversArea(w,'city-lhr','area-lhr-dha')).toBe(false)
+    expect(coversArea({cityId:'city-ryk',serviceAreaIds:['area-ryk-central']},'city-ryk','city-ryk:other')).toBe(false)
+  })
+})
 describe('Simple registration wizard', () => {
   it('uses three steps, regional choices, and a bilingual CNIC placeholder', async () => {
     window.history.pushState({}, '', '/worker/register')
