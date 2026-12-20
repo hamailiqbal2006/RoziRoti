@@ -1,3 +1,4 @@
+import { SampleWorkers } from '../components/worker/SampleWorkers'
 import { serviceMatches } from '../lib/serviceSearch'
 import { compareWorkers } from '../lib/workerRanking'
 import {
@@ -473,6 +474,7 @@ export function HomePage() {
               {matchingProfessionals.map(pro=><WorkerCard key={pro.userId} worker={pro} reviews={reviews} onRequest={()=>handleRequestPro(pro.userId)}/>)}
             </div>
           )}
+          <SampleWorkers cityId={location.cityId} categories={activeCategories} category={selectedCategory} query={searchQuery} limit={6} />
         </section>
 
         {/* SECTION 11: BOLD ELECTRIC LIME WORKER RECRUITMENT SECTION */}
