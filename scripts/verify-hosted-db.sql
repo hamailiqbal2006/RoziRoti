@@ -5,7 +5,7 @@ begin;
 do $verify$
 declare
  c uuid:=gen_random_uuid(); w uuid:=gen_random_uuid(); o uuid:=gen_random_uuid(); a uuid:=gen_random_uuid();
- ids jsonb; q jsonb; s jsonb; req jsonb; denied boolean;
+ ids jsonb; s jsonb; req jsonb; denied boolean;
 begin
  insert into auth.users(id,email,raw_user_meta_data) values
  (c,c||'@example.test',jsonb_build_object('full_name','QA customer','role','customer','city_id','city-khi','area_id','area-khi-dha')),
@@ -30,20 +30,19 @@ begin
  if not denied then raise exception 'Outsider could message';end if;
  execute 'reset role';perform set_config('request.jwt.claim.sub',w::text,true);execute 'set local role authenticated';
  denied:=false;begin perform public.rr_action('transition',jsonb_build_object('bookingId',ids->>'bookingId','nextStatus','In progress'));exception when others then denied:=true;end;
- if not denied then raise exception 'Started before agreement';end if;
+ if not denied then raise exception 'Started before acceptance';end if;
  if (public.rr_snapshot()->'requests'->0->>'private_address')<>'' then raise exception 'Pending address exposed';end if;
  denied:=false;begin perform public.rr_action('message',jsonb_build_object('conversationId',ids->>'conversationId','body','premature'));exception when others then denied:=true;end;
  if not denied then raise exception 'Chat allowed before acceptance';end if;
  perform public.rr_action('transition',jsonb_build_object('bookingId',ids->>'bookingId','nextStatus','Discussing'));
- q:=public.rr_action('quote',jsonb_build_object('requestId',ids->>'requestId','amountPkr',1500,'estimatedDuration','One hour','note','Labour','workScope','QA repair socket','serviceAddress','QA private custom location','scheduledDate','2099-01-01','scheduledWindow','10 AM'));
+ denied:=false;begin perform public.rr_action('quote',jsonb_build_object('requestId',ids->>'requestId'));exception when others then denied:=true;end;
+ if not denied then raise exception 'Old quotation flow still enabled';end if;
  perform public.rr_action('message',jsonb_build_object('conversationId',ids->>'conversationId','body','QA message'));
  if not exists(select 1 from jsonb_array_elements(public.rr_snapshot()->'workers') h where h->>'user_id'=w::text and (h->>'available')::boolean) then raise exception 'Chat started work';end if;
  execute 'reset role';perform set_config('request.jwt.claim.sub',c::text,true);execute 'set local role authenticated';
  if jsonb_array_length(public.rr_snapshot()->'messages')<2 then raise exception 'Chat missing';end if;
- perform public.rr_action('accept_quote',jsonb_build_object('quotationId',q->>'id'));
- if not exists(select 1 from jsonb_array_elements(public.rr_snapshot()->'workers') h where h->>'user_id'=w::text and (h->>'reserved')::boolean and not (h->>'busy')::boolean) then raise exception 'Reservation failed';end if;
- denied:=false;begin perform public.rr_action('accept_quote',jsonb_build_object('quotationId',q->>'id'));exception when others then denied:=true;end;
- if not denied then raise exception 'Duplicate quote accepted';end if;
+ denied:=false;begin perform public.rr_action('transition',jsonb_build_object('bookingId',ids->>'bookingId','nextStatus','In progress'));exception when others then denied:=true;end;
+ if not denied then raise exception 'Customer could start work';end if;
  execute 'reset role';perform set_config('request.jwt.claim.sub',w::text,true);execute 'set local role authenticated';
  perform public.rr_action('transition',jsonb_build_object('bookingId',ids->>'bookingId','nextStatus','In progress'));
  if not exists(select 1 from jsonb_array_elements(public.rr_snapshot()->'workers') h where h->>'user_id'=w::text and (h->>'busy')::boolean and not (h->>'available')::boolean) then raise exception 'Worker was not marked busy';end if;

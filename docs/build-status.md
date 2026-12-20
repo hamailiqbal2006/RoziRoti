@@ -64,3 +64,8 @@
 - Full-bleed worker section, category grid, tighter homepage headline, reserved badges, redesigned agreement controls in messages, responsive chat panel and bilingual verification/settings. Existing roti brand preserved.
 - Migration `v3_agreement_lifecycle` applied to the dedicated hosted project and the hosted transactional verification returned PASS; all synthetic test records rolled back; 2 pre-existing profiles preserved. PGlite tests cover failed premature start, refusal of chat prior to acceptance, structured proposal/revision, conflicting reservation, participant media, completion, review uniqueness, deactivation and suspension.
 - Remaining launch checks: real-browser visual/animation QA, actual microphone recording and cross-device audio and realtime delivery, deletion request fulfilment, production email sender/redirects, and full translation/accessibility review. No separate production hosting deployment was performed in this pass.
+
+### Simplified chat and job lifecycle (V4)
+- Accept request opens discussion; only an explicit worker Start work action marks the worker busy. Work done completes the request and releases availability. New work agreements/quotes are no longer required or offered; historical accepted agreements remain intact.
+- Chat shows job controls and location directly, with inbox search and filters, inline voice recording, custom audio playback, and photo preview/caption/lightbox.
+- Voice recording stops at 90 seconds and waits for explicit send. Failed sends can be retried.

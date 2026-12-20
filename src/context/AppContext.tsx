@@ -777,7 +777,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
       }
 
       if(['Discussing','In progress'].includes(nextStatus)&&db.conversations.some(c=>c.bookingId===booking.id&&c.blockedBy.length))throw new Error('Conversation blocked.')
-      if(nextStatus==='Discussing'&&!db.workerProfiles.find(w=>w.userId===booking.workerId)?.available)throw new Error('Worker unavailable.')
+      if(['Discussing','In progress'].includes(nextStatus)&&booking.status!=='Confirmed'&&(!db.workerProfiles.find(w=>w.userId===booking.workerId)?.available||db.bookings.some(b=>b.id!==booking.id&&b.workerId===booking.workerId&&['Confirmed','In progress'].includes(b.status))))throw new Error('Worker unavailable.')
       const nowIso = new Date().toISOString()
       const updated: Booking = {
         ...booking,
@@ -799,7 +799,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
       commitDb((prev) => ({
         ...prev,
         bookings: prev.bookings.map((b) => (b.id === bookingId ? updated : b)),
-        quotations:prev.quotations.map(q=>q.requestId===booking.requestId&&['Cancelled','Rejected'].includes(nextStatus)&&q.status==='Pending'?{...q,status:'Declined'}:q),
+        quotations:prev.quotations.map(q=>q.requestId===booking.requestId&&['In progress','Cancelled','Rejected'].includes(nextStatus)&&q.status==='Pending'?{...q,status:'Declined'}:q),
         workerProfiles:prev.workerProfiles.map(w=>w.userId===booking.workerId?(nextStatus==='In progress'?{...w,available:false,reserved:false,busy:true}:['Completed','Cancelled'].includes(nextStatus)&&['Confirmed','In progress'].includes(booking.status)?{...w,available:w.manualAvailable??true,busy:false,reserved:false}:w):w),
         requests: prev.requests.map((r) =>
           r.id === booking.requestId ? { ...r, status: nextStatus } : r,

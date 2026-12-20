@@ -538,8 +538,8 @@ export function createEntityId(prefix: string): string {
 
 export const ALLOWED_BOOKING_TRANSITIONS: Record<BookingStatus, BookingStatus[]> = {
   Requested: ['Discussing', 'Rejected', 'Cancelled'],
-  Discussing: ['Rejected', 'Cancelled'],
-  Quoted: ['Rejected', 'Cancelled'],
+  Discussing: ['In progress', 'Rejected', 'Cancelled'],
+  Quoted: ['In progress', 'Rejected', 'Cancelled'],
   Rejected: [],
   Confirmed: ['In progress', 'Cancelled'],
   'In progress': ['Completed'],

@@ -74,7 +74,7 @@ describe('Rozi Roti Brand, i18n & Location Catalog', () => {
 describe('Booking Lifecycle & Demo Data Integrity', () => {
   it('enforces strict booking lifecycle transitions', () => {
     expect(ALLOWED_BOOKING_TRANSITIONS.Requested).toEqual(['Discussing', 'Rejected', 'Cancelled'])
-    expect(ALLOWED_BOOKING_TRANSITIONS.Quoted).toEqual(['Rejected', 'Cancelled'])
+    expect(ALLOWED_BOOKING_TRANSITIONS.Quoted).toEqual(['In progress', 'Rejected', 'Cancelled'])
     expect(ALLOWED_BOOKING_TRANSITIONS.Confirmed).toEqual(['In progress', 'Cancelled'])
     expect(ALLOWED_BOOKING_TRANSITIONS['In progress']).toEqual(['Completed'])
     expect(ALLOWED_BOOKING_TRANSITIONS.Completed).toEqual([])

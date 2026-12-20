@@ -15,7 +15,6 @@ export function CustomerDashboardPage() {
   const {
     currentUser,
     bookings,
-    quotations,
     conversations,
     messages,
     reviews,
@@ -63,9 +62,7 @@ export function CustomerDashboardPage() {
     [historyBookings, reviews],
   )
 
-  const pendingQuotesCount = activeBookings.filter((b) =>
-    quotations.some((q) => q.requestId === b.requestId && q.status === 'Pending'),
-  ).length
+  const pendingQuotesCount = activeBookings.filter(b=>b.status==='Requested').length
 
   const handleSaveSettings = async (e: FormEvent) => {
     e.preventDefault()
@@ -144,7 +141,7 @@ export function CustomerDashboardPage() {
                   {pendingQuotesCount > 0 ? (
                     <div className="mt-2 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                       <p className="font-display text-xl font-bold">
-                        {t('dashboard.pendingQuotesNotice', { count: pendingQuotesCount })}
+                        {isUrdu? `${pendingQuotesCount} درخواستیں منظوری کی منتظر`: `${pendingQuotesCount} requests awaiting acceptance`}
                       </p>
                       <button
                         type="button"
@@ -192,7 +189,7 @@ export function CustomerDashboardPage() {
                   </div>
                   <div className="rr-card p-6">
                     <p className="text-xs font-bold text-[#757781] uppercase">
-                      {t('dashboard.pendingCount')}
+                      {isUrdu?'زیر التوا درخواستیں':'Pending requests'}
                     </p>
                     <p className="mt-2 font-display text-3xl font-bold">{pendingQuotesCount}</p>
                   </div>

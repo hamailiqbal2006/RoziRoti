@@ -106,3 +106,5 @@ A request creates a pending job record and opens private chat; no address, appoi
 A request is not a hire. Workers accept to discuss, propose a work scope, exact location, date/time, duration and price; the customer confirms the terms. The confirmed agreement reserves the worker; only the worker can start and complete it. One active/reserved job per worker is enforced in PostgreSQL. The Messages page exposes these controls and supports voice notes (private bucket with signed URLs). Customers can rate completed bookings once.
 
 Account settings are at `/settings`, including reversible deactivation and requesting account deletion. Deletion requests require manual fulfilment; no CNIC or police-clearance documents are collected.
+
+**Current work flow (V4):** request → accept and discuss → worker starts work → worker marks work done → customer rates. No separate agreement form. Existing accepted agreement history is retained. Job actions are visible in chat, and availability is enforced in the database.

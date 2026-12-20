@@ -11,7 +11,6 @@ import { formatPkr, formatShortDate } from '../lib/formatting'
 type WorkerTab =
   | 'overview'
   | 'requests'
-  | 'quotations'
   | 'jobs'
   | 'calendar'
   | 'messages'
@@ -23,7 +22,6 @@ export function WorkerDashboardPage() {
     currentUser,
     currentWorkerProfile,
     requests,
-    quotations,
     bookings,
     conversations,
     messages,
@@ -52,10 +50,6 @@ export function WorkerDashboardPage() {
         (r) => r.workerId === currentUser?.id && ['Cancelled','Rejected'].includes(r.status),
       ),
     [currentUser?.id, requests],
-  )
-  const myQuotations = useMemo(
-    () => quotations.filter((q) => q.workerId === currentUser?.id),
-    [currentUser?.id, quotations],
   )
   const activeJobs = useMemo(
     () =>
@@ -182,7 +176,6 @@ export function WorkerDashboardPage() {
                 [
                   ['overview', t('worker.tabs.overview')],
                   ['requests', t('worker.tabs.requests', { count: incomingRequests.length })],
-                  ['quotations', t('worker.tabs.quotations', { count: myQuotations.length })],
                   ['jobs', t('worker.tabs.jobs', { count: activeJobs.length + completedJobs.length })],
                   ['calendar', t('worker.tabs.calendar')],
                   ['messages', t('worker.tabs.messages', { count: myConversations.length })],
@@ -315,38 +308,6 @@ export function WorkerDashboardPage() {
                       </div>
                     ))}
                   </div>
-                )}
-              </div>
-            )}
-
-            {tab === 'quotations' && (
-              <div className="space-y-3">
-                {myQuotations.length === 0 ? (
-                  <p className="rr-card p-6 text-sm text-[#757781]">
-                    No quotations sent yet.
-                  </p>
-                ) : (
-                  myQuotations.map((qt) => {
-                    const booking = myBookings.find((b) => b.requestId === qt.requestId)
-                    return (
-                      <div key={qt.id} className="rr-card flex items-center justify-between p-5">
-                        <div>
-                          <p className="font-display text-xl font-bold">{formatPkr(qt.amountPkr)}</p>
-                          <p className="text-xs text-[#757781]">
-                            {booking?.title ?? 'Request'} · {qt.status}
-                          </p>
-                        </div>
-                        {booking && (
-                          <Link
-                            to={`/bookings/${booking.id}`}
-                            className="min-h-10 rounded-full border border-[#DCDDD5] px-4 py-2 text-xs font-bold"
-                          >
-                            {t('dashboard.openBooking')}
-                          </Link>
-                        )}
-                      </div>
-                    )
-                  })
                 )}
               </div>
             )}
