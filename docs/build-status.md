@@ -69,3 +69,10 @@
 - Accept request opens discussion; only an explicit worker Start work action marks the worker busy. Work done completes the request and releases availability. New work agreements/quotes are no longer required or offered; historical accepted agreements remain intact.
 - Chat shows job controls and location directly, with inbox search and filters, inline voice recording, custom audio playback, and photo preview/caption/lightbox.
 - Voice recording stops at 90 seconds and waits for explicit send. Failed sends can be retried.
+
+### V5 — Branded dialogs and required reviews
+- Shared accessible, bilingual dialog replaces all browser confirm/alert/prompt calls. Job start, completion, cancellation, rejection, account lifecycle, verification notices and chat block/report use the Rozi Roti dialog design.
+- Customer sees a rating dialog automatically whenever a completed booking is not rated; ratings are mandatory (1–5, any score), comments are optional. Pending reviews persist and are shown again on return. Help/account settings remain accessible even with a pending review.
+- Hosted request insert guard and demo validation prevent new requests until every prior completed booking is rated. No change to availability/reservation logic or existing reviews.
+- Typecheck, lint, 13 application tests, production build, isolated database and rollback-only hosted workflow checks passed. Hosted security advisor currently reports leaked-password protection disabled; no new warning from this migration.
+- Final manual browser/mobile check of dialogs and realtime review arrival is still required; prior build size warning remains.

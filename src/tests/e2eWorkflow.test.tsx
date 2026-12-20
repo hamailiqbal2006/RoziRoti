@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '../app/App'
 import { setAppLanguage } from '../i18n'
 import { resetDemoState } from '../services/demoStore'
@@ -62,20 +62,25 @@ describe('End-to-End Customer -> Worker -> Chat -> Review -> Admin Workflow', ()
     expect((await screen.findAllByText('I can help today. Let us discuss the price.')).length).toBeGreaterThan(0)
     expect(await screen.findByRole('button',{name:/^Start work$/i})).toBeEnabled()
     expect(screen.queryByRole('button',{name:/Send work agreement/i})).not.toBeInTheDocument()
-    vi.spyOn(window,'confirm').mockReturnValue(true)
     fireEvent.click(await screen.findByRole('button',{name:/^Start work$/i}))
-    fireEvent.click(await screen.findByRole('button',{name:/Work done/i}))
+    expect(await screen.findByRole('dialog',{name:'Ready to start?'})).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button',{name:'Go back'}))
+    fireEvent.click(screen.getByRole('button',{name:'Start work'}))
+    fireEvent.click(await screen.findByRole('button',{name:'Start work now'}))
+    fireEvent.click(await screen.findByRole('button',{name:/^Work done$/i}))
+    fireEvent.click(await screen.findByRole('button',{name:'Confirm work done'}))
     await waitFor(()=>expect(screen.getAllByText('Completed').length).toBeGreaterThan(0))
-    vi.restoreAllMocks()
 
     fireEvent.click(screen.getByRole('button',{name:/Sign out/i}))
     fireEvent.click((await screen.findAllByRole('link',{name:/Sign in/i}))[0])
     fireEvent.click(screen.getByRole('button',{name:/Ayesha Khan/i}))
     await screen.findByRole('heading',{name:'Ayesha Khan'})
-    fireEvent.click(screen.getByRole('link',{name:/Write review/i}))
+    expect(await screen.findByRole('dialog',{name:'How was the work?'})).toBeInTheDocument()
+    expect(screen.getByRole('button',{name:'Submit review'})).toBeDisabled()
     fireEvent.click(await screen.findByRole('button',{name:'5 stars'}))
     fireEvent.click(screen.getByRole('button',{name:/Submit review/i}))
-    expect(await screen.findByText(/Review recorded/i)).toBeInTheDocument()
+    await waitFor(()=>expect(screen.queryByRole('dialog',{name:'How was the work?'})).not.toBeInTheDocument())
+    expect(screen.queryByRole('link',{name:/Write review/i})).not.toBeInTheDocument()
 
     // 10. Admin signs in and approves Tariq Mahmood verification
     fireEvent.click(screen.getByRole('button', { name: /Sign out/i }))

@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { BrowserRouter, useLocation } from 'react-router-dom'
 import { AppProvider } from '../context/AppContext'
+import { DialogProvider } from '../components/feedback/DialogProvider'
+import { RequiredReview } from '../components/feedback/RequiredReview'
 import { AppRouter } from './router'
 
 function ScrollToTop() {
@@ -16,10 +18,11 @@ export function App() {
     <BrowserRouter>
       <ScrollToTop />
       <AppProvider>
-        <AppRouter />
+        <DialogProvider><AppRouter /><RequiredReview /></DialogProvider>
       </AppProvider>
     </BrowserRouter>
   )
 }
 
 export default App
+

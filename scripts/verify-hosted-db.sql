@@ -5,7 +5,7 @@ begin;
 do $verify$
 declare
  c uuid:=gen_random_uuid(); w uuid:=gen_random_uuid(); o uuid:=gen_random_uuid(); a uuid:=gen_random_uuid();
- ids jsonb; s jsonb; req jsonb; denied boolean;
+ ids jsonb; s jsonb; req jsonb; nextids jsonb; denied boolean;
 begin
  insert into auth.users(id,email,raw_user_meta_data) values
  (c,c||'@example.test',jsonb_build_object('full_name','QA customer','role','customer','city_id','city-khi','area_id','area-khi-dha')),
@@ -58,7 +58,11 @@ begin
  perform public.rr_action('transition',jsonb_build_object('bookingId',ids->>'bookingId','nextStatus','Completed'));
  if not exists(select 1 from jsonb_array_elements(public.rr_snapshot()->'workers') h where h->>'user_id'=w::text and not (h->>'busy')::boolean and (h->>'available')::boolean) then raise exception 'Worker did not become available';end if;
  execute 'reset role';perform set_config('request.jwt.claim.sub',c::text,true);execute 'set local role authenticated';
+ denied:=false;begin perform public.rr_action('request',req);exception when others then denied:=sqlerrm like '%rate your completed work%';end;
+ if not denied then raise exception 'Required review gate failed';end if;
  perform public.rr_action('review',jsonb_build_object('bookingId',ids->>'bookingId','rating',5,'comment',''));
+ nextids:=public.rr_action('request',req);
+ perform public.rr_action('transition',jsonb_build_object('bookingId',nextids->>'bookingId','nextStatus','Cancelled'));
  perform public.rr_action('block',jsonb_build_object('conversationId',ids->>'conversationId'));
  execute 'reset role';perform set_config('request.jwt.claim.sub',w::text,true);execute 'set local role authenticated';
  denied:=false;begin perform public.rr_action('message',jsonb_build_object('conversationId',ids->>'conversationId','body','blocked'));exception when others then denied:=true;end;

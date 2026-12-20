@@ -456,6 +456,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
       if (currentUser.suspended) {
         throw new Error('Suspended accounts cannot submit requests.')
       }
+      if(db.bookings.some(b=>b.customerId===currentUser.id&&b.status==='Completed'&&!db.reviews.some(r=>r.bookingId===b.id)))throw new Error('Please rate your completed work before requesting another worker.')
       const targetWorker = db.workerProfiles.find((w) => w.userId === input.workerId)
       if (!targetWorker) {
         throw new Error('Selected professional was not found.')
@@ -566,7 +567,7 @@ export function DemoAppProvider({ children }: PropsWithChildren) {
 
       return { request, booking, conversation }
     },
-    [commitDb, currentUser, db.conversations, db.workerProfiles, db.requests],
+    [commitDb, currentUser, db.conversations, db.workerProfiles, db.requests, db.bookings, db.reviews],
   )
 
   const submitQuotation = useCallback(

@@ -113,3 +113,8 @@ html[lang="ur"] .rr-display-section {
 .rr-hire-headline {font-size:clamp(3.2rem,7.5vw,7.75rem);line-height:.97}
 html[lang="ur"] .rr-hire-headline {font-size:clamp(2.7rem,6.2vw,6rem);line-height:1.3}
 @media (prefers-reduced-motion: reduce) {*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Shared transactional dialogs: same visual identity throughout the app. */
+@keyframes rr-popup-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.rr-popup[open] { animation: rr-popup-in 180ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .rr-popup[open] { animation: none; } }

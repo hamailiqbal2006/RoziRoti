@@ -7,16 +7,18 @@ import { useApp } from '../context/useApp'
 import { LocationFields } from '../components/location/LocationFields'
 import { PAKISTAN_CITIES,getAreasForCity } from '../data/catalog'
 import { setAppLanguage } from '../i18n'
+import { useDialog } from '../components/feedback/useDialog'
 import { VerificationComingSoon } from '../components/auth/VerificationComingSoon'
 
 export function AccountSettingsPage(){
+ const {ask}=useDialog()
  const {currentUser,updateOwnProfile,setAccountLifecycle}=useApp()
  const {i18n}=useTranslation();const ur=i18n.language==='ur',c=(en:string,u:string)=>ur?u:en
  const [name,setName]=useState(currentUser?.fullName??''),[phone,setPhone]=useState(currentUser?.phone??'')
  const [city,setCity]=useState(currentUser?.cityId??PAKISTAN_CITIES[0].id),[area,setArea]=useState(currentUser?.areaId??getAreasForCity(city)[0]?.id??'')
  const [pending,setPending]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('')
  const run=async(fn:()=>Promise<unknown>,done:string)=>{setPending(true);setError('');setMessage('');try{await fn();setMessage(done)}catch(e){setError(e instanceof Error?e.message:c('Please try again.','دوبارہ کوشش کریں۔'))}finally{setPending(false)}}
- const lifecycle=(op:'deactivate'|'request_deletion'|'reactivate')=>{if(op!=='reactivate'&&!window.confirm(op==='request_deletion'?c('Submit a deletion request and deactivate your account?','اکاؤنٹ حذف کرنے کی درخواست بھیجیں اور غیر فعال کریں؟'):c('Deactivate your account? You can reactivate later.','اکاؤنٹ غیر فعال کریں؟')))return;void run(()=>setAccountLifecycle(op),c('Account status updated.','اکاؤنٹ کی حالت تبدیل ہوگئی۔'))}
+ const lifecycle=async(op:'deactivate'|'request_deletion'|'reactivate')=>{if(op!=='reactivate'&&!await ask({title:op==='request_deletion'?c('Request account deletion?','اکاؤنٹ حذف کرنے کی درخواست؟'):c('Deactivate account?','اکاؤنٹ غیر فعال کریں؟'),description:op==='request_deletion'?c('Your profile will be hidden and support will review your deletion request.','پروفائل چھپ جائے گا اور سپورٹ درخواست کا جائزہ لے گی۔'):c('Your profile will be hidden. You can reactivate later.','پروفائل چھپ جائے گا۔ بعد میں دوبارہ فعال کر سکتے ہیں۔'),confirmLabel:op==='request_deletion'?c('Request deletion','حذف کرنے کی درخواست'):c('Deactivate','غیر فعال کریں'),danger:true}))return;void run(()=>setAccountLifecycle(op),c('Account status updated.','اکاؤنٹ کی حالت تبدیل ہوگئی۔'))}
  const field='min-h-12 rounded-xl border border-[#DCDDD5] px-4 bg-[#F6F6F1] font-normal'
  const card='rounded-3xl border border-[#DCDDD5] bg-white p-5 sm:p-7'
  const home=currentUser?.role==='worker'?'/worker/dashboard':currentUser?.role==='admin'?'/admin':'/dashboard'

@@ -6,11 +6,14 @@ import { SiteHeader } from '../components/layout/SiteHeader'
 import { useApp } from '../context/useApp'
 import { VoiceRecorder } from '../components/chat/VoiceRecorder'
 import { VoiceMessage } from '../components/chat/VoiceMessage'
+import { Dialog } from '../components/feedback/Dialog'
+import { useDialog } from '../components/feedback/useDialog'
 import { JobActions } from '../components/jobs/JobActions'
 import { getInitials } from '../lib/formatting'
 
 export function MessagesPage() {
   const { t, i18n } = useTranslation()
+  const {ask}=useDialog()
   const { conversationId } = useParams<{ conversationId?: string }>()
   const navigate = useNavigate()
   const {
@@ -65,7 +68,8 @@ export function MessagesPage() {
   const [reportOpen, setReportOpen] = useState(false)
   const [reportReason, setReportReason] = useState('Harassment or abusive language')
   const [reportDetails, setReportDetails] = useState('')
-  const [reportSuccess, setReportSuccess] = useState(false)
+  const [reportPending,setReportPending]=useState(false)
+  const [reportError,setReportError]=useState('')
   const endRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -117,13 +121,11 @@ export function MessagesPage() {
     if (!activeConversation || !currentUser) return
     const otherId = activeConversation.participantIds.find((id) => id !== currentUser.id)
     if (!otherId) return
-    await submitReport(otherId, reportReason, reportDetails, activeConversation.id)
-    setReportSuccess(true)
-    setReportDetails('')
-    setTimeout(() => {
-      setReportOpen(false)
-      setReportSuccess(false)
-    }, 1200)
+    if(reportPending)return
+    setReportPending(true);setReportError('')
+    try{await submitReport(otherId,reportReason,reportDetails,activeConversation.id);setReportOpen(false);setReportDetails('');void ask({title:c('Report sent','رپورٹ بھیج دی گئی'),description:c('Our moderation team will review your report.','ہماری ٹیم آپ کی رپورٹ کا جائزہ لے گی۔'),confirmLabel:c('Got it','ٹھیک ہے'),notice:true})}
+    catch(err){setReportError(err instanceof Error?err.message:c('Could not send report.','رپورٹ نہیں بھیجی جا سکی۔'))}
+    finally{setReportPending(false)}
   }
 
   const otherParticipantId =
@@ -135,6 +137,7 @@ export function MessagesPage() {
 
   const filteredConversations=myConversations.filter(conv=>{if(filter==='unread'&&!messages.some(m=>m.conversationId===conv.id&&!m.readBy.includes(currentUser?.id??'')))return false;if(filter==='active'&&(!conv.bookingId||['Completed','Rejected','Cancelled'].includes(bookings.find(b=>b.id===conv.bookingId)?.status??'')))return false;const id=conv.participantIds.find(x=>x!==currentUser?.id)??'';return (conv.participantNames[id]??'').toLowerCase().includes(search.toLowerCase())||conv.lastMessagePreview.toLowerCase().includes(search.toLowerCase())})
   const isBlocked = Boolean(activeConversation && activeConversation.blockedBy.length > 0)
+  const ownBlocked=!!currentUser&&!!activeConversation?.blockedBy.includes(currentUser.id)
   const chatClosed=!!linkedBooking&&['Requested','Rejected','Cancelled'].includes(linkedBooking.status)
   const c=(en:string,ur:string)=>isUrdu?ur:en
   const showThreadOnMobile = Boolean(conversationId && activeConversation)
@@ -244,50 +247,20 @@ export function MessagesPage() {
                   </div>
                 </div>
 
-                <div className="relative"><button type="button" aria-label={c('Conversation options','مزید اختیارات')} aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)} className="grid size-10 place-items-center rounded-full hover:bg-[#F3F4F0]"><MoreVertical className="size-5"/></button>{menuOpen&&<div className="absolute end-0 top-12 z-20 w-44 rounded-2xl border bg-white p-1.5 shadow-lg"><button type="button" onClick={()=>{toggleBlockConversation(activeConversation.id);setMenuOpen(false)}} className="flex w-full items-center gap-2 rounded-xl p-3 text-start text-sm font-semibold hover:bg-[#F3F4F0]"><Ban className="size-4"/>{isBlocked?t('chat.unblock'):t('chat.block')}</button><button type="button" onClick={()=>{setReportOpen(true);setMenuOpen(false)}} className="flex w-full items-center gap-2 rounded-xl p-3 text-start text-sm font-semibold hover:bg-[#F3F4F0]"><Flag className="size-4"/>{t('chat.report')}</button></div>}</div>
+                <div className="relative"><button type="button" aria-label={c('Conversation options','مزید اختیارات')} aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)} className="grid size-10 place-items-center rounded-full hover:bg-[#F3F4F0]"><MoreVertical className="size-5"/></button>{menuOpen&&<div className="absolute end-0 top-12 z-20 w-44 rounded-2xl border bg-white p-1.5 shadow-lg"><button type="button" onClick={()=>{setMenuOpen(false);void ask({title:ownBlocked?c('Unblock conversation?','چیٹ بحال کریں؟'):c('Block conversation?','چیٹ بلاک کریں؟'),description:ownBlocked?c('Remove your block on this person.','اپنی طرف سے بلاک ختم کریں۔'):c('This person will no longer be able to message you.','یہ شخص آپ کو مزید پیغامات نہیں بھیج سکے گا۔'),confirmLabel:ownBlocked?t('chat.unblock'):t('chat.block'),danger:!ownBlocked}).then(ok=>{if(ok)toggleBlockConversation(activeConversation.id)})}} className="flex w-full items-center gap-2 rounded-xl p-3 text-start text-sm font-semibold hover:bg-[#F3F4F0]"><Ban className="size-4"/>{ownBlocked?t('chat.unblock'):t('chat.block')}</button><button type="button" onClick={()=>{setReportError('');setReportOpen(true);setMenuOpen(false)}} className="flex w-full items-center gap-2 rounded-xl p-3 text-start text-sm font-semibold hover:bg-[#F3F4F0]"><Flag className="size-4"/>{t('chat.report')}</button></div>}</div>
               </div>
 
-              {reportOpen && (
-                <form
-                  onSubmit={(e) => void handleReportSubmit(e)}
-                  className="shrink-0 border-b border-[#DCDDD5] bg-[#F6F6F1] p-4 sm:px-6"
-                >
-                  <p className="text-xs font-bold uppercase text-[#161822]">
-                    {t('chat.reportHeading')}
-                  </p>
-                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <select
-                      value={reportReason}
-                      onChange={(e) => setReportReason(e.target.value)}
-                      className="min-h-10 rounded-2xl border border-[#DCDDD5] bg-[#FFFFFF] px-3 text-xs"
-                    >
-                      <option value="Harassment or abusive language">{isUrdu?"ہراسانی یا بدزبانی":"Harassment or abusive language"}</option>
-                      <option value="Misleading pricing or scam attempt">{isUrdu?"دھوکہ دہی یا غلط قیمت":"Misleading pricing or scam attempt"}</option>
-                      <option value="Safety concern">{isUrdu?"حفاظت کا مسئلہ":"Safety concern"}</option>
-                    </select>
-                    <input
-                      type="text"
-                      value={reportDetails}
-                      onChange={(e) => setReportDetails(e.target.value)}
-                      placeholder={isUrdu?"تفصیل":"Details"}
-                      className="min-h-10 rounded-2xl border border-[#DCDDD5] bg-[#FFFFFF] px-3 text-xs"
-                    />
-                  </div>
-                  <div className="mt-2 flex items-center gap-3">
-                    <button
-                      type="submit"
-                      className="min-h-9 rounded-full bg-[#3044EE] px-4 text-xs font-bold text-[#FFFFFF]"
-                    >
-                      {t('chat.reportSubmit')}
-                    </button>
-                    {reportSuccess && (
-                      <span className="text-xs font-bold text-[#3044EE]">
-                        {t('chat.reportSent')}
-                      </span>
-                    )}
-                  </div>
-                </form>
-              )}
+              {reportOpen && <Dialog title={t('chat.reportHeading')} description={c('Tell us what happened. Your report goes to our moderation team.','ہمیں بتائیں کیا ہوا۔ آپ کی رپورٹ ہماری ٹیم کو بھیجی جائے گی۔')} icon={<Flag/>} onDismiss={()=>{if(!reportPending)setReportOpen(false)}}>
+                 <form onSubmit={e=>void handleReportSubmit(e)} className="mt-5 grid gap-3">
+                 <label className="grid gap-2 text-sm font-bold">{c('Reason','وجہ')}<select value={reportReason} onChange={e=>setReportReason(e.target.value)} className="min-h-12 w-full rounded-xl border bg-[#F6F6F1] p-3 text-sm font-normal">
+                 <option value="Harassment or abusive language">{c('Harassment or abusive language','ہراسانی یا بدزبانی')}</option>
+                 <option value="Misleading pricing or scam attempt">{c('Misleading pricing or scam attempt','دھوکہ دہی یا غلط قیمت')}</option>
+                 <option value="Safety concern">{c('Safety concern','حفاظت کا مسئلہ')}</option>
+                 </select></label>
+                 <label className="grid gap-2 text-sm font-bold">{c('Details (optional)','تفصیل (اختیاری)')}<textarea maxLength={1500} rows={3} value={reportDetails} onChange={e=>setReportDetails(e.target.value)} className="w-full rounded-xl border bg-[#F6F6F1] p-3 font-normal"/></label>
+                 {reportError&&<p role="alert" className="text-sm text-red-700">{reportError}</p>}
+                 <div className="mt-2 flex gap-3"><button type="button" disabled={reportPending} onClick={()=>setReportOpen(false)} className="min-h-12 flex-1 rounded-2xl border font-bold">{c('Go back','واپس')}</button><button type="submit" disabled={reportPending} className="min-h-12 flex-1 rounded-2xl bg-[#3044EE] px-3 font-bold text-white disabled:opacity-50">{reportPending?c('Sending…','بھیجا جا رہا ہے…'):t('chat.reportSubmit')}</button></div>
+                 </form></Dialog>}
 
               {linkedBooking&&<div className="shrink-0 border-b border-[#E1E4DA] bg-[#F9FAF5]"><JobActions key={linkedBooking.id} booking={linkedBooking} compact/></div>}
               <div className="relative flex min-h-0 flex-1 overflow-hidden">

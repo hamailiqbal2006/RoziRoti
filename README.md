@@ -108,3 +108,5 @@ A request is not a hire. Workers accept to discuss, propose a work scope, exact 
 Account settings are at `/settings`, including reversible deactivation and requesting account deletion. Deletion requests require manual fulfilment; no CNIC or police-clearance documents are collected.
 
 **Current work flow (V4):** request → accept and discuss → worker starts work → worker marks work done → customer rates. No separate agreement form. Existing accepted agreement history is retained. Job actions are visible in chat, and availability is enforced in the database.
+
+**V5 feedback:** Shared branded confirmation dialogs replace native browser prompts. On completion, the customer automatically receives a required 1–5-star review prompt (comment optional). The database prevents new requests until completed work is rated; help and account settings remain accessible.
